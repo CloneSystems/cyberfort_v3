@@ -1,0 +1,11 @@
+fastapi[standard]
+requests
+sqlalchemy
+python-dotenv
+pydantic
+psycopg2-binary
+email-validator
+passlib[bcrypt]
+bcrypt
+python-jose[cryptography]
+python-multipart

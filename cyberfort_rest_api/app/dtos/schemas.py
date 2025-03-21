@@ -1,0 +1,135 @@
+# schemas.py
+from pydantic import BaseModel, EmailStr
+from typing import Optional, List
+from datetime import datetime
+import uuid
+
+# User schemas
+class UserBase(BaseModel):
+    name: str
+    email: EmailStr
+    role: str = "user"
+    is_active: bool = True
+
+class UserCreate(UserBase):
+    password: str
+
+class UserResponse(UserBase):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Framework schemas
+class FrameworkBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+
+class FrameworkCreate(FrameworkBase):
+    pass
+
+class FrameworkResponse(FrameworkBase):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Question schemas
+class QuestionBase(BaseModel):
+    text: str
+    description: Optional[str] = None
+    section: str
+    isMandatory: bool = False
+
+class QuestionCreate(QuestionBase):
+    pass
+
+class QuestionResponse(QuestionBase):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Assessment schemas
+class AssessmentBase(BaseModel):
+    name: str
+    framework_id: uuid.UUID
+    user_id: uuid.UUID
+    status: str = "draft"
+
+class AssessmentCreate(AssessmentBase):
+    pass
+
+class AssessmentResponse(AssessmentBase):
+    id: uuid.UUID
+    progress: float
+    created_at: datetime
+    updated_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True
+
+# Answer schemas
+class AnswerBase(BaseModel):
+    assessment_id: uuid.UUID
+    question_id: uuid.UUID
+    value: str
+    notes: Optional[str] = None
+
+class AnswerCreate(AnswerBase):
+    pass
+
+class AnswerResponse(AnswerBase):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Evidence schemas
+class EvidenceBase(BaseModel):
+    filename: str
+    file_type: str
+    file_size: int
+    assessment_id: uuid.UUID
+    question_id: uuid.UUID
+    answer_id: Optional[uuid.UUID] = None
+
+class EvidenceCreate(EvidenceBase):
+    filepath: str
+
+class EvidenceResponse(EvidenceBase):
+    id: uuid.UUID
+    filepath: str
+    uploaded_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Notification schemas
+class NotificationBase(BaseModel):
+    user_id: uuid.UUID
+    message: str
+    type: str
+    related_id: Optional[str] = None
+
+class NotificationCreate(NotificationBase):
+    pass
+
+class NotificationResponse(NotificationBase):
+    id: uuid.UUID
+    is_read: bool
+    created_at: datetime
+
+    class Config:
+        orm_mode = True
+
+

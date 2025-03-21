@@ -1,0 +1,116 @@
+# routers/users.py
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from typing import List
+import uuid
+
+from ..repositories import crud
+from ..dtos import schemas
+from ..database.database import get_db
+from ..services.auth_service import get_current_active_user, check_user_role
+
+router = APIRouter(prefix="/users", tags=["users"], responses={404: {"description": "Not found"}})
+
+@router.post("/", response_model=schemas.UserResponse, status_code=status.HTTP_201_CREATED)
+def create_user(
+        user: schemas.UserCreate,
+        db: Session = Depends(get_db),
+        current_user: schemas.UserBase = Depends(check_user_role(["admin"]))  # Only admins can create users
+):
+    try:
+        db_user = crud.get_user_by_email(db, email=str(user.email))
+        if db_user:
+            raise HTTPException(status_code=400, detail="Email already registered")
+        return crud.create_user(db=db, user=user)
+    except HTTPException:
+        # Re-raise HTTP exceptions as they are already handled
+        raise
+    except Exception as e:
+        # Log the exception here if you have logging configured
+        # logger.error(f"Error creating user: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while creating the user: {str(e)}"
+        )
+
+
+@router.get("/", response_model=List[schemas.UserResponse])
+def read_users(
+        skip: int = 0,
+        limit: int = 100,
+        db: Session = Depends(get_db),
+        current_user: schemas.UserBase = Depends(check_user_role(["admin"]))  # Only admins can list all users
+):
+    users = crud.get_users(db, skip=skip, limit=limit)
+    return users
+
+
+@router.get("/{user_id}", response_model=schemas.UserResponse)
+def read_user(
+        user_id: uuid.UUID,
+        db: Session = Depends(get_db),
+        current_user: schemas.UserBase = Depends(get_current_active_user)
+):
+    # Allow users to access their own data or admins to access any user data
+    if str(current_user.id) != str(user_id) and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized to access this user data")
+
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
+
+@router.put("/{user_id}", response_model=schemas.UserResponse)
+def update_user(
+        user_id: uuid.UUID,
+        user_update: schemas.UserCreate,
+        db: Session = Depends(get_db),
+        current_user: schemas.UserBase = Depends(get_current_active_user)
+):
+    # Allow users to update their own data or admins to update any user data
+    if str(current_user.id) != str(user_id) and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized to update this user data")
+
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    try:
+        # Updated to match the crud.update_user function signature from the first code block
+        return crud.update_user(db=db, user_id=user_id, user=user_update)
+    except Exception as e:
+        # Log the exception here if you have logging configured
+        # logger.error(f"Error updating user: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while updating the user: {str(e)}"
+        )
+
+
+@router.delete("/{user_id}") #status_code=status.HTTP_204_NO_CONTENT
+def delete_user(
+        user_id: uuid.UUID,
+        db: Session = Depends(get_db),
+        current_user: schemas.UserBase = Depends(check_user_role(["admin"]))  # Only admins can delete users
+):
+    try:
+        db_user = crud.get_user(db, user_id=user_id)
+        if db_user is None:
+            raise HTTPException(status_code=404, detail="User not found")
+        crud.delete_user(db, user_id=user_id)
+        return {"message": "User deleted successfully"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while deleting the user: {str(e)}"
+        )
+
+
+@router.get("/{user_id}/notifications", response_model=List[schemas.NotificationResponse])
+def read_user_notifications(user_id: uuid.UUID, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    notifications = crud.get_user_notifications(db, user_id=user_id, skip=skip, limit=limit)
+    return notifications

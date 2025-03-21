@@ -1,0 +1,64 @@
+// src/store/useAuthStore.ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type AuthStore = {
+    isAuthenticated: boolean
+    user: { email: string } | null
+    token: string | null
+    login: (email: string, password: string) => Promise<boolean>
+    logout: () => void
+    getAuthHeader: () => { Authorization: string } | undefined
+}
+
+const useAuthStore = create<AuthStore>()(
+    // The `persist` function is used to automatically save and sync the store’s state with the browser’s storage (in this case under the key `"auth-storage"`).
+    // This ensures that authentication details are preserved across page reloads.
+    persist(
+        (set, get) => ({
+            isAuthenticated: false,
+            user: null,
+            token: null,
+            login: async (email: string, password: string) => {
+                try {
+                    const response = await fetch('http://localhost:8000/auth/token', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded',},
+                        body: new URLSearchParams({ username:email, password }),
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.access_token) {
+                            set({
+                                isAuthenticated: true,
+                                user: { email },
+                                token: data.access_token
+                            });
+                            return true;
+                        }
+                    }
+                    return false;
+                } catch (error) {
+                    console.error('Login error:', error);
+                    return false;
+                }
+            },
+            logout: () => {
+                // Update state
+                set({ isAuthenticated: false, user: null, token: null });
+                // Remove from localStorage if needed
+                localStorage.removeItem('auth-storage');
+            },
+            getAuthHeader: () => {
+                const token = get().token;
+                return token ? { Authorization: `Bearer ${token}` } : undefined;
+            }
+        }),
+        {
+            name: 'auth-storage', // unique name for localStorage
+        }
+    )
+)
+
+export default useAuthStore

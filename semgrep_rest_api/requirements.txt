@@ -1,0 +1,5 @@
+fastapi[standard]
+requests
+pydantic
+semgrep
+python-multipart

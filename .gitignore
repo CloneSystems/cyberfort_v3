@@ -1,0 +1,28 @@
+# Node.js dependencies
+node_modules/
+
+# Python virtual environments
+.venv/
+venv/
+
+# IDE files
+.idea/
+
+# Environment files
+.env
+*.env
+
+# Build files
+/dist
+/build
+
+# Logs
+*.log
+
+# Cache directories
+.cache/
+__pycache__/
+*.py[cod]
+
+# Package files
+*.egg-info/

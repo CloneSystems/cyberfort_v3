@@ -1,0 +1,135 @@
+.login-input {
+    border: 1px solid lightgrey;
+    margin-top: 1rem;
+    width: 50%;
+    height: 35px;
+    padding: 0 10px;
+}
+
+.login-input::placeholder {
+    color: #cccccc;
+}
+
+.login-button {
+    margin-top: 1rem;
+    width: 53%;
+    height: 40px;
+    border: none;
+    background-color: #1E448A;
+    color: white;
+}
+
+.login-logo {
+    background: url('/src/assets/cra_logo.png') no-repeat center / contain;
+    width: 100%;
+    padding-top: 11.2%;
+    max-width: 776px;
+}
+
+.headerbar-parent {
+    /*border: 1px solid red;*/
+    /*height: 70px;*/
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.headerbar-logo {
+    /*border: 1px solid blue;*/
+    width: 20%;
+    min-width: 150px;
+    max-width: 250px;
+    height: 70px; /* Match parent height */
+    object-fit: contain; /* Preserves aspect ratio */
+    padding-left: 20px;
+}
+
+.headerbar-user {
+    /*border: 1px solid green;*/
+    width: 300px;
+    height: 70px;
+    line-height: 70px;
+    padding: 0 20px;
+    font-size: 0.8rem;
+}
+
+.headerbar-logout-button{
+    /*margin-top: 1rem;*/
+    width: 80px;
+    height: 40px;
+    border: none;
+    background-color: #1E448A;
+    color: white;
+}
+
+.home-metrics{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 1rem;
+}
+
+.home-metric-item {
+    border: 1px solid lightgray;
+    text-align: center;
+    padding: 40px;
+    width: 25%;
+    max-width: 300px;
+    min-width: 125px;
+}
+
+.home-action-item{
+    border: 1px solid lightgray;
+    padding: 40px;
+    width: 40%;
+    min-width: 125px;
+    height: 400px;
+    overflow-y: scroll;
+}
+
+.home-action-framework-item{
+    border: 1px solid lightgray;
+    padding: 20px;
+    margin-top: 1rem;
+    width: 90%;
+}
+
+.home-action-framework-item-button{
+        /*margin-top: 1rem;*/
+        width: 120px;
+        height: 40px;
+        border: none;
+        background-color: #1E448A;
+        color: white;
+}
+
+.home-assessment-history{
+    border: 1px solid lightgray;
+    margin-top: 1rem;
+    padding: 40px;
+    min-width: 125px;
+    overflow-y: scroll;
+}
+
+.assessment-input {
+    border: 1px solid lightgrey;
+    border-radius: 7px;
+    width: 300px;
+    height: 35px;
+    padding: 0 10px;
+}
+
+.assessment-input::placeholder {
+    color: #cccccc;
+}
+
+.assessment-button {
+    margin-left: 1rem;
+    width: 150px;
+    height: 40px;
+    border: none;
+    background-color: #1E448A;
+    color: white;
+}

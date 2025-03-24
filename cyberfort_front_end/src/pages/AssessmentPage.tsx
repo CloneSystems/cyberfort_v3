@@ -31,7 +31,7 @@ const AssessmentPage = () => {
         <div>
             <HeaderBar />
             <div className={'page-parent'}>
-                <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
+                <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
                 <div className={'page-content'}>
                     <h3 className={'page-title'}>Assessment</h3>
                     <div className={'flex-column'}>

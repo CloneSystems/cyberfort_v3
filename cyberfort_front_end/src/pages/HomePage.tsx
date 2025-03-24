@@ -61,7 +61,7 @@ const HomePage = () => {
         <div>
             <HeaderBar />
             <div className={'page-parent'}>
-                <Menu onClick={onClick} style={{ width: 256 }} defaultSelectedKeys={['1']} defaultOpenKeys={['sub1']} mode="inline" items={MenuItems()}/>
+                <Menu onClick={onClick} style={{ width: 256 }} defaultSelectedKeys={['1.1']} defaultOpenKeys={['1.1']} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <h3 className={'page-title'}>Dashboard</h3>
                     <div className={'flex-row-wrap-space'}>

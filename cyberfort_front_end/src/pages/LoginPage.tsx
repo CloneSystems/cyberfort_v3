@@ -1,5 +1,5 @@
 // src/pages/LoginPage.tsx
-import { useState } from 'react'
+import {useEffect, useState} from 'react'
 import { useLocation } from 'wouter'
 import useAuthStore from '../store/useAuthStore'
 import * as React from "react";
@@ -10,7 +10,11 @@ export default function LoginPage() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const login = useAuthStore((state) => state.login)
-    const [, setLocation] = useLocation()
+    const [location, setLocation] = useLocation()
+
+    useEffect(() => {
+        console.log(location)
+    })
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

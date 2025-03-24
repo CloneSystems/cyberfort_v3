@@ -5,6 +5,8 @@ import NotFoundPage from "./pages/NotFoundPage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import AssessmentPage from "./pages/AssessmentPage.tsx";
+import UserManagementPage from "./pages/UserManagementPage.tsx";
+import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
 
 function App() {
     return (
@@ -26,6 +28,18 @@ function App() {
                     <Route path="/assessment">
                         <ProtectedRoute>
                             <AssessmentPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/framework_management">
+                        <ProtectedRoute>
+                            <ManageFrameworks />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/user_management">
+                        <ProtectedRoute>
+                            <UserManagementPage />
                         </ProtectedRoute>
                     </Route>
 

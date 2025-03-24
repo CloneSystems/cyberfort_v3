@@ -51,8 +51,8 @@ export const MenuItems = () => {
             label: 'Admin Panel',
             icon: <AppstoreOutlined />,
             children: [
-                { key: '3.1', label: 'Users' },
-                { key: '3.2', label: 'Frameworks' },
+                { key: '3.1', label: <Link href="/user_management">Manage Users</Link> },
+                { key: '3.2', label: <Link href="/framework_management">Manage Frameworks</Link> },
             ],
         });
     }

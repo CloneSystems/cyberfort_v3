@@ -7,6 +7,27 @@
     Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
+.ant-menu-title-content{
+    color: #1E448A;
+}
+
+.ant-select-selector{
+    border-radius: 0px !important;
+}
+
+.ant-select-selection-placeholder{
+    margin-top: 4px !important;
+}
+
+.anticon{
+    color: #1E448A !important;
+    /*background-color: #1E448A !important;*/
+}
+
+.ant-menu-submenu-arrow{
+    color: #1E448A !important;
+}
+
 .flex-row-wrap-space{
     display: flex;
     flex-direction: row;

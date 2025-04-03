@@ -42,8 +42,7 @@ class FrameworkResponse(FrameworkBase):
 class QuestionBase(BaseModel):
     text: str
     description: Optional[str] = None
-    section: str
-    isMandatory: bool = False
+    mandatory: bool = False
 
 class QuestionCreate(QuestionBase):
     pass
@@ -56,19 +55,37 @@ class QuestionResponse(QuestionBase):
     class Config:
         orm_mode = True
 
+class FrameworkIdsRequest(BaseModel):
+    framework_ids: List[str]
+
+
+class FrameworksQuestionsResponse(BaseModel):
+    key: str
+    framework_id: str
+    question_id: str
+    framework_name: str
+    framework_description: str
+    question_text: str
+    is_question_mandatory: bool
+
+
 # Assessment schemas
 class AssessmentBase(BaseModel):
     name: str
     framework_id: uuid.UUID
     user_id: uuid.UUID
-    status: str = "draft"
+    progress: Optional[float] = None
+    status: str = "in Progress"
 
 class AssessmentCreate(AssessmentBase):
     pass
 
 class AssessmentResponse(AssessmentBase):
     id: uuid.UUID
-    progress: float
+    name: str
+    framework_id: uuid.UUID
+    user_id: uuid.UUID
+    progress: Optional[float] = None
     created_at: datetime
     updated_at: datetime
     completed_at: Optional[datetime] = None
@@ -132,4 +149,6 @@ class NotificationResponse(NotificationBase):
     class Config:
         orm_mode = True
 
-
+class FrameworkQuestionsCreate(BaseModel):
+    framework_ids: List[str]
+    questions: List[QuestionBase]

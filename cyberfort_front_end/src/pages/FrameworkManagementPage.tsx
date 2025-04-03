@@ -1,128 +1,174 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu} from "antd";
+import {Menu, Select, notification, Table, type TableProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import { Select, Space } from 'antd';
-
-// Types
-interface Question {
-    id: string;
-    text: string;
-    mandatory: boolean;
-}
-
-// interface Framework {
-//     id: string;
-//     name: string;
-//     questions: Question[];
-// }
+import useQuestionsStore, {FrameworksQuestions} from "../store/useQuestionsStore.ts";
+import useFrameworksStore from "../store/useFrameworksStore.ts";
+import {FrameworksQuestionsGridColumns} from "../constants/FrameworksQuestionsGridColumns.tsx";
 
 const ManageFrameworks: React.FC = () => {
 
-    // State
-    const [newFrameworkName, setNewFrameworkName] = useState<string>('');
+    //====Global State
+    const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions} = useQuestionsStore();
+    const {frameworks, fetchFrameworks, createFramework}  = useFrameworksStore();
+
+    //====Local State
     const [newQuestionText, setNewQuestionText] = useState<string>('');
+    const [newFrameworkName, setNewFrameworkName] = useState<string>('');
+    const [newFrameworkDescription, setNewFrameworkDescription] = useState<string>('');
+    const [frameworkSelectedIds, setFrameworkSelectedIds] = useState<string[]>([]);
+    const [api, contextHolder] = notification.useNotification();
+    const [selectedTableRow, setSelectedTableRow] = useState<FrameworksQuestions>();
 
-    const [questions, setQuestions] = useState<Question[]>([])
-    const [count, setCount] = useState<number>(0)
 
-    const options = [
-        {
-            value: 'ISO 27001',
-            label: 'ISO 27001',
-            id: 1
-        },
-        {
-            value: 'CRA',
-            label: 'CRA',
-            id: 2
-        },
-        {
-            value: 'GDPR',
-            label: 'GDPR',
-            id: 3
-        },
-    ];
+    //====On Component Mount
+    useEffect(() => {
+        fetchFrameworks();
+    }, []);
 
-    const handleChange = (value: string[]) => {
-        // Create an array of just the IDs
-        const selectedIds = value.map(val => {
-            const option = options.find(option => option.value === val);
-            return option?.id;
-        }).filter(Boolean); // Remove any null values
+    //====Constants
+    const options = frameworks.map(framework => ({
+        value: framework.id,
+        label: framework.name,
+        // id: framework.id
+    }));
 
-        console.log("Selected option IDs:", selectedIds);
-        return selectedIds;
+
+    //====Component Functions
+    const handleCreateFramework = async () => {
+
+            if (!newFrameworkName || newFrameworkName.trim() === '') {
+                // Show error notification if name is empty, null, or undefined
+                api.error({
+                    message: 'Framework Creation Failed',
+                    description: 'Framework name cannot be empty!',
+                    duration: 4,
+                });
+                return;
+            }
+
+            //api call
+            const success = await createFramework(newFrameworkName, newFrameworkDescription);
+
+            if (success) {
+                api.success({
+                    message: 'Framework Creation Success',
+                    description: 'Framework created.',
+                    duration: 4,
+                })
+            } else {
+                api.error({
+                    message: 'Framework Creation Failed',
+                    description: 'Api not responding...',
+                    duration: 4,
+                });
+            }
+
+            // Clear the input fields
+            setNewFrameworkName('');
+            setNewFrameworkDescription('');
+
     };
 
-    const addNewQuestion = () => {
-        setCount(count + 1)
-        const newQuestion = {
-            id: count.toString(),
-            text: newQuestionText,
-            mandatory: false
+    const saveQuestionsForSelectedFrameworks = async () => {
+
+        if(frameworkSelectedIds.length <= 0) {
+            api.error({
+                message: 'No Framework Selected',
+                description: 'Please select at least one framework to save questions for!',
+                duration: 4,
+            });
+            return;
         }
-        setQuestions([newQuestion, ...questions])
-    }
 
-    const removeQuestion = (id: string) => {
-        setQuestions(questions.filter(question => question.id !== id))
-    }
+        if (questions && questions.length > 0) {
+            const invalidQuestions = questions.filter(q => !q.text || q.text.trim() === '');
 
-    const changeQuestionsMandatoryStatus = (id: string) => {
-        const updatedQuestions = questions.map(question => {
-            if (question.id === id) {
-                return {
-                    ...question,
-                    mandatory: !question.mandatory
-                };
+            if (invalidQuestions.length > 0) {
+                api.error({
+                    message: 'Invalid Question(s) Found',
+                    description: 'Question text cannot be empty!',
+                    duration: 4,
+                });
+                return;
             }
-            return question;
-        });
 
-        setQuestions(updatedQuestions);
+            //all questions are valid - proceed with api call
+            const success = await saveQuestions(frameworkSelectedIds);
+            if (success) {
+                api.success({
+                    message: 'Questions Creation Success',
+                    description: 'Questions created.',
+                    duration: 4,
+                });
+
+                // Clear questions from the store
+                clearQuestions();
+                setNewQuestionText('');
+                setFrameworkSelectedIds([]);
+            } else {
+                api.error({
+                    message: 'Questions Creation Failed',
+                    description: 'Api not responding...',
+                    duration: 4,
+                });
+            }
+
+        } else {
+            api.error({
+                message: 'No Questions Found',
+                description: 'Please add at least one question.',
+                duration: 4,
+            });
+        }
     }
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleAddingNewQuestion = () => {
+        if (!newQuestionText || newQuestionText.trim() === '') {
+            api.error({
+                message: 'Invalid Question',
+                description: 'Question text cannot be empty!',
+                duration: 4,
+            })
+            return;
+        }
+        addQuestion(newQuestionText);
+        setNewQuestionText('');
+    }
+
+    const handleFrameworkChange = async (value: string[]) => {
+        // Since option.value already contains the ID, we can use the values directly
+        // No need for mapping through options anymore
+        const selectedIds = value.filter(Boolean); // Filter out any falsy values
+        console.log("Selected option IDs:", selectedIds);
+        setFrameworkSelectedIds(selectedIds);
+        await fetchFrameworksQuestions(selectedIds);
+    };
+
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (file) {
+            await uploadQuestionsFromCSV(file);
+            // Reset the file input
+            e.target.value = '';
+        }
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const csvData = event.target?.result as string;
-            if (!csvData) return;
+    };
 
-            // Parse CSV data
-            const lines = csvData.split('\n');
-            // Skip header line (assuming first line is header with "questions")
-            const newQuestions: Question[] = [];
+     const onFrameworksQuestionsChange: TableProps<FrameworksQuestions>['onChange'] = (pagination, filters, sorter, extra) => {
+        console.log('params', pagination, filters, sorter, extra);
+    };
 
-            // Start from index 1 to skip header
-            for (let i = 1; i < lines.length; i++) {
-                const line = lines[i].trim();
-                if (line) {
-                    // Each line represents a question text
-                    setCount(prevCount => prevCount + 1);
-                    newQuestions.push({
-                        id: (count + i - 1).toString(), // Use count + index for unique IDs
-                        text: line,
-                        mandatory: false
-                    });
-                }
-            }
+    // Function to handle row click
+    const handleRowClick = (record: FrameworksQuestions) => {
+        setSelectedTableRow(record);
 
-            // Update questions state with the new questions from CSV
-            setQuestions(prevQuestions => [...prevQuestions, ...newQuestions]);
-        };
-
-        //-When the read operation is complete, the `reader`'s `onload` event will fire
-        reader.readAsText(file);
-        // Reset the file input so the same file can be uploaded again if needed
-        e.target.value = '';
     };
 
     return (
         <div>
+            {/* Add the notification context holder at the top level */}
+            {contextHolder}
             <HeaderBar />
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
@@ -132,23 +178,28 @@ const ManageFrameworks: React.FC = () => {
                     {/* Framework management section */}
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="name" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
-                        <button className="add-button" onClick={()=>console.log('')}>Add New Framework</button>
+                        <input type="text" className="framework-input" placeholder="description" value={newFrameworkDescription} onChange={(e) => setNewFrameworkDescription(e.target.value)}/>
+                        <button className="add-button" onClick={handleCreateFramework}>Add New Framework</button>
+                        {/*<button className="add-button" onClick={handleCreateFramework}>Update Framework</button>*/}
                     </div>
 
                     <div className="framework-controls">
-                        <Select mode="multiple" style={{ width: '20%', height: '40px' }} placeholder="select a framework" onChange={handleChange} options={options} optionRender={(option) => (<Space>{option.data.label}</Space>)}/>
-                        <button className="add-button" onClick={()=>console.log('')}>Save Questions</button>
+                        {/*optionRender={(option) => (<Space>{option.data.label}</Space>)}*/}
+                        <Select mode="multiple" className="framework-dropdown" placeholder="select a framework" onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}/>
+                        <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Questions</button>
                         <button className="delete-button" onClick={()=>console.log('')}>Delete Framework</button>
                     </div>
 
                     {/* Question management section */}
-                    <div className="question-controls" style={{ marginTop: '5rem' }}>
-                        <input type="text" className="question-input" placeholder="question" value={newQuestionText} onChange={(e) => setNewQuestionText(e.target.value)}/>
-                        <button className="add-button" onClick={addNewQuestion}>Add Question</button>
-                        <label className="upload-button">Upload Questions(*.csv)
-                            <input type="file" accept=".csv" className="hidden-input" onChange={(e)=>handleFileUpload(e)}/>
-                        </label>
-
+                    <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Add Questions</h1>
+                        <div style={{display: 'flex',flex:1,gap:'20px'}}>
+                            <input type="text" className="question-input" placeholder="enter your question(request)" value={newQuestionText} onChange={(e) => setNewQuestionText(e.target.value)}/>
+                            <button className="add-button" onClick={handleAddingNewQuestion}>Add Question</button>
+                            <label className="upload-button">Upload Questions(*.csv)
+                                <input type="file" accept=".csv" className="hidden-input" onChange={(e)=>handleFileUpload(e)}/>
+                            </label>
+                        </div>
                     </div>
 
                     {/* Questions list */}
@@ -158,12 +209,31 @@ const ManageFrameworks: React.FC = () => {
                                 <p className="question-text">{question.text}</p>
                                 <div className="question-options">
                                     <span className="mandatory-label">mandatory</span>
-                                    <input type="checkbox" checked={question.mandatory} onChange={() => changeQuestionsMandatoryStatus(question.id)} className="mandatory-checkbox"/>
+                                    <input type="checkbox" checked={question.mandatory} onChange={() => toggleMandatory(question.id)} className="mandatory-checkbox"/>
                                     <button className="delete-button" onClick={() => removeQuestion(question.id)}>Delete</button>
                                 </div>
                             </div>
                         ))}
                     </div>
+
+                    <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Edit Questions</h1>
+                        <div className="framework-controls">
+                            <input type="text" className="framework-input" placeholder="framework" value={selectedTableRow ? selectedTableRow.framework_name : ""} readOnly={true}/>
+                            <input type="text" className="framework-input" placeholder="question" value={selectedTableRow ? selectedTableRow.question_text : ""} readOnly={true}/>
+                            <button className="add-button" onClick={handleCreateFramework}>Delete Question</button>
+                            {/*<button className="add-button" onClick={handleCreateFramework}>Update Question</button>*/}
+                        </div>
+                        <Table <FrameworksQuestions>
+                            columns={FrameworksQuestionsGridColumns()}
+                            dataSource={frameworks_questions}
+                            onChange={onFrameworksQuestionsChange}
+                            showSorterTooltip={{ target: 'sorter-icon' }}
+                            style={{marginTop:'1rem'}}
+                            onRow={(record) => {return { onClick: () => {handleRowClick(record);} }; }}
+                        />
+                    </div>
+
                 </div>
             </div>
         </div>

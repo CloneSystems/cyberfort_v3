@@ -1,10 +1,10 @@
-# routers/answers.py
+# routers/answers_controller.py
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 import uuid
 
-from ..repositories import crud
+from ..repositories import answer_repository
 from ..dtos import schemas
 from .. import models
 from ..database.database import get_db
@@ -19,12 +19,12 @@ router = APIRouter(
 @router.post("/", response_model=schemas.AnswerResponse, status_code=status.HTTP_201_CREATED)
 def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
     # Verify assessment exists
-    db_assessment = crud.get_assessment(db, assessment_id=answer.assessment_id)
+    db_assessment = answer_repository.get_assessment(db, assessment_id=answer.assessment_id)
     if not db_assessment:
         raise HTTPException(status_code=404, detail="Assessment not found")
 
     # Verify question exists
-    db_question = crud.get_question(db, question_id=answer.question_id)
+    db_question = answer_repository.get_question(db, question_id=answer.question_id)
     if not db_question:
         raise HTTPException(status_code=404, detail="Question not found")
 
@@ -43,12 +43,12 @@ def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
         return existing_answer
 
     # Create new answer
-    return crud.create_answer(db=db, answer=answer)
+    return answer_repository.create_answer(db=db, answer=answer)
 
 
 @router.get("/{answer_id}", response_model=schemas.AnswerResponse)
 def read_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_answer = crud.get_answer(db, answer_id=answer_id)
+    db_answer = answer_repository.get_answer(db, answer_id=answer_id)
     if db_answer is None:
         raise HTTPException(status_code=404, detail="Answer not found")
     return db_answer
@@ -56,17 +56,17 @@ def read_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
 
 @router.put("/{answer_id}", response_model=schemas.AnswerResponse)
 def update_answer(answer_id: uuid.UUID, answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
-    db_answer = crud.get_answer(db, answer_id=answer_id)
+    db_answer = answer_repository.get_answer(db, answer_id=answer_id)
     if db_answer is None:
         raise HTTPException(status_code=404, detail="Answer not found")
 
     # Update answer
-    return crud.update_answer(db=db, answer_id=answer_id, answer=answer)
+    return answer_repository.update_answer(db=db, answer_id=answer_id, answer=answer)
 
 
 @router.delete("/{answer_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_answer = crud.get_answer(db, answer_id=answer_id)
+    db_answer = answer_repository.get_answer(db, answer_id=answer_id)
     if db_answer is None:
         raise HTTPException(status_code=404, detail="Answer not found")
 
@@ -78,9 +78,9 @@ def delete_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.get("/assessment/{assessment_id}", response_model=List[schemas.AnswerResponse])
 def read_answers_by_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):
     # Verify assessment exists
-    db_assessment = crud.get_assessment(db, assessment_id=assessment_id)
+    db_assessment = answer_repository.get_assessment(db, assessment_id=assessment_id)
     if not db_assessment:
         raise HTTPException(status_code=404, detail="Assessment not found")
 
-    answers = crud.get_assessment_answers(db, assessment_id=assessment_id)
+    answers = answer_repository.get_assessment_answers(db, assessment_id=assessment_id)
     return answers

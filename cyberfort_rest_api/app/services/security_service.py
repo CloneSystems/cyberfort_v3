@@ -1,7 +1,7 @@
 from passlib.context import CryptContext
 
-# Create a password context using bcrypt
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Create a password context
+pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")
 
 
 # Helper functions for password hashing

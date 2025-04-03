@@ -1,7 +1,7 @@
 import HeaderBar from "../components/HeaderBar.tsx";
 import {Menu, Select, Space} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import React, {useState} from "react";
+import {useState} from "react";
 
 
 const UserManagementPage = () => {

@@ -15,9 +15,13 @@
     border-radius: 0px !important;
 }
 
-.ant-select-selection-placeholder{
-    margin-top: 4px !important;
+.ant-select-selection-wrap{
+    height: 40px !important;
+    line-height: 40px !important;
 }
+/*.ant-select-selection-placeholder{*/
+/*    margin-top: 4px !important;*/
+/*}*/
 
 .anticon{
     color: #1E448A !important;

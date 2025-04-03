@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.models import models
 from app.database.database import Base, engine
-from app.routers import users, frameworks, questions, assessments, answers, evidence, notifications, auth
+from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller
 import logging
 from sqlalchemy import inspect
 
@@ -38,15 +38,13 @@ app.add_middleware(
 )
 
 # Add routers to the application
-app.include_router(users.router)
-app.include_router(auth.router)
+app.include_router(users_controller.router)
+app.include_router(auth_controller.router)
 
-app.include_router(frameworks.router)
-app.include_router(questions.router)
-app.include_router(assessments.router)
-app.include_router(answers.router)
-app.include_router(evidence.router)
-app.include_router(notifications.router)
+app.include_router(frameworks_controller.router)
+app.include_router(questions_controller.router)
+app.include_router(assessments_controller.router)
+app.include_router(answers_controller.router)
 
 @app.get("/")
 def read_root():

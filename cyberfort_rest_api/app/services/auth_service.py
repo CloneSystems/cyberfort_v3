@@ -1,4 +1,4 @@
-# auth.py
+# auth_controller.py
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -10,13 +10,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..database.database import get_db
-from ..repositories import crud
+from ..repositories import user_repository
 from app.services.security_service import verify_password
 
 # JWT settings
 SECRET_KEY = os.getenv("SECRET_KEY", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 120
+ACCESS_TOKEN_EXPIRE_MINUTES = 10
 
 
 # Token model
@@ -35,7 +35,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(db: Session, email: str, password: str):
-    user = crud.get_user_by_email(db, email=email)
+    user = user_repository.get_user_by_email(db, email=email)
     if not user:
         return False
     if not verify_password(password, user.hashed_password):
@@ -69,7 +69,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     except JWTError:
         raise credentials_exception
 
-    user = crud.get_user_by_email(db, email=token_data.email)
+    user = user_repository.get_user_by_email(db, email=token_data.email)
     if user is None:
         raise credentials_exception
     return user

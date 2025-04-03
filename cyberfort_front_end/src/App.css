@@ -114,10 +114,11 @@
 }
 
 .assessment-input {
+    flex: 1;
     border: 1px solid lightgrey;
-    border-radius: 7px;
-    width: 300px;
-    height: 35px;
+    /*border-radius: 7px;*/
+    /*width: 300px;*/
+    height: 30px;
     padding: 0 10px;
 }
 
@@ -162,6 +163,10 @@
     border: 1px solid #ccc;
     outline: none;
     font-size: 16px;
+}
+
+.framework-dropdown{
+    flex: 1;
 }
 
 .framework-input::placeholder,

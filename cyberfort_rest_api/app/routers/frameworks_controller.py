@@ -1,0 +1,66 @@
+# routers/frameworks_controller.py
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from typing import List
+import uuid
+
+from ..repositories import framework_repository, question_repository
+from ..dtos import schemas
+from ..database.database import get_db
+
+router = APIRouter(prefix="/frameworks",tags=["frameworks"],responses={404: {"description": "Not found"}},)
+
+@router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
+def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db)):
+    return framework_repository.create_framework(db=db, framework=framework)
+
+
+@router.get("/", response_model=List[schemas.FrameworkResponse])
+def read_frameworks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    frameworks = framework_repository.get_frameworks(db, skip=skip, limit=limit)
+    return frameworks
+
+
+@router.get("/{framework_id}", response_model=schemas.FrameworkResponse)
+def read_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
+    db_framework = framework_repository.get_framework(db, framework_id=framework_id)
+    if db_framework is None:
+        raise HTTPException(status_code=404, detail="Framework not found")
+    return db_framework
+
+
+@router.post("/questions", status_code=status.HTTP_201_CREATED)
+def add_framework_questions(payload: schemas.FrameworkQuestionsCreate, db: Session = Depends(get_db)):
+    # First, create all questions once and collect their IDs
+    created_question_ids = []
+    for question_data in payload.questions:
+        if not question_data or not any(question_data.model_dump().values()) or not payload.questions:
+            raise HTTPException(status_code=400, detail="Question data cannot be empty or null")
+        created_question = question_repository.create_question(db=db, question=schemas.QuestionCreate(**question_data.model_dump()))
+        created_question_ids.append(created_question.id)
+
+    # Then, verify all frameworks exist
+    for framework_id in payload.framework_ids:
+        if not framework_id or not payload.framework_ids:
+            raise HTTPException(status_code=400, detail="Framework ID cannot be empty or null")
+        framework = framework_repository.get_framework(db, framework_id=framework_id)
+        if not framework:
+            raise HTTPException(status_code=404,detail=f"Framework with ID {framework_id} not found")
+
+    # Finally, associate each question with each framework
+    for framework_id in payload.framework_ids:
+        for question_id in created_question_ids:
+            framework_repository.create_framework_question(db=db,framework_id=framework_id,question_id=question_id)
+
+    return {"message": "Question(s) successfully added to framework(s)"}
+
+
+@router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
+    db_framework = framework_repository.get_framework(db, framework_id=framework_id)
+    if db_framework is None:
+        raise HTTPException(status_code=404, detail="Framework not found")
+
+    db.delete(db_framework)
+    db.commit()
+    return None

@@ -16,7 +16,7 @@ from app.services.security_service import verify_password
 # JWT settings
 SECRET_KEY = os.getenv("SECRET_KEY", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 10
+ACCESS_TOKEN_EXPIRE_MINUTES = 240
 
 
 # Token model

@@ -13,12 +13,17 @@ export interface Assessment {
     completed_at:string;
 }
 
-interface insertAssessment {
+export interface insertAssessment {
     name:string;
     framework_id:string;
     user_id:string;
     progress:number;
     status:string;
+}
+
+export interface FrameworkAndUser {
+    framework_id:string;
+    user_id:string;
 }
 
 interface AssessmentsStore {
@@ -28,6 +33,7 @@ interface AssessmentsStore {
     error: string | null;
     //functions
     fetchAssessments: () => Promise<boolean>;
+    fetchAssessmentsForFrameworkAndUser: (request:FrameworkAndUser) => Promise<boolean>;
     createAssessment: (assessment:insertAssessment) => Promise<boolean>; //I could use -> assessment: Partial<Assessment>
 }
 
@@ -59,6 +65,37 @@ const useAssessmentsStore = create<AssessmentsStore>((set) => ({
             console.error('Error fetching assessments:', error);
             set({
                 error: error instanceof Error ? error.message : 'Failed to fetch assessments',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    fetchAssessmentsForFrameworkAndUser: async (request:FrameworkAndUser) => {
+        set({ loading: true, error: null });
+        try {
+            const response = await fetch('http://localhost:8000/assessments/assessments_for_framework_and_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: JSON.stringify({
+                    framework_id: request.framework_id,
+                    user_id: request.user_id
+                })
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const data = await response.json();
+            set({assessments: data, loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
                 loading: false
             });
             return false;

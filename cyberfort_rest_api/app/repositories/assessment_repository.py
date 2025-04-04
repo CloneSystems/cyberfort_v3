@@ -14,6 +14,12 @@ def get_assessments(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.Assessment).offset(skip).limit(limit).all()
 
 
+def get_assessments_for_framework_and_user(db: Session, request: schemas.FrameworkAndUser, skip: int = 0,limit: int = 100):
+    return (db.query(models.Assessment)
+            .filter(models.Assessment.framework_id == uuid.UUID(request.framework_id),
+                                              models.Assessment.user_id == uuid.UUID(request.user_id))
+            .offset(skip).limit(limit).all())
+
 def get_user_assessments(db: Session, user_id: uuid.UUID, skip: int = 0, limit: int = 100):
     return db.query(models.Assessment).filter(models.Assessment.user_id == user_id).offset(skip).limit(limit).all()
 

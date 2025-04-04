@@ -1,38 +1,93 @@
 // import React from 'react';
 
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, Select, SelectProps} from "antd";
+import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
+import useAssessmentsStore, {FrameworkAndUser} from "../store/useAssessmentsStore.ts";
+import useUserStore from "../store/useUserStore.ts";
 
 const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment} = useAssessmentsStore();
+    const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
+    const [api] = notification.useNotification();
     const [assessmentName, setAssessmentName] = useState<string>('');
+    const [assessmentDropdownIsDisabled, setassessmentDropdownIsDisabled] = useState<boolean>(true);
+    const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
+    const [currentAssessmentId, setCurrentAssessmentId] = useState<string>('');
 
     //Constants
-    const options = frameworks.map(framework => ({
+    const framework_options = frameworks.map(framework => ({
         value:framework.id,
         label: framework.name
-    }))
+    }));
+
+    const assessment_option = assessments.map(assessment => ({
+        value:assessment.id,
+        label: assessment.name
+    }));
 
     //On Component Mount
     useEffect(() => {
+        fetchCurrentUser();
         fetchFrameworks();
     }, []);
+
+    useEffect(() => {
+        if (!currentFrameworkId || currentFrameworkId.length === 0 || !assessments || assessments.length === 0) {
+            setassessmentDropdownIsDisabled(true);
+        } else {
+            setassessmentDropdownIsDisabled(false);
+        }
+    }, [currentFrameworkId, assessments]);
 
     //Component Functions
     const filterOption: SelectProps['filterOption'] = (input, option) =>
         (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase());
 
 
-    const handleChange = (value: string[]) => {
+    const onAssessmentChange = (value: string) => {
         console.log(`selected ${value}`);
+        setCurrentAssessmentId(value);
     };
+
+    const onFrameworkChange = async (value: string) => {
+        // console.log(`framework id : ${value}`);
+        setCurrentFrameworkId(value);
+        const request: FrameworkAndUser = {
+            framework_id: value,
+            user_id: current_user.id,
+        }
+        await fetchAssessmentsForFrameworkAndUser(request);
+    }
+
+    const onCreateAssessment = async () => {
+        if (!assessmentName || assessmentName.trim() === '') {
+            api.error({message: 'Invalid Assessment Name', description: 'Assessment name cannot be empty!', duration: 4,})
+            return;
+        }
+        const newAssessment = {
+            name: assessmentName,
+            framework_id: currentFrameworkId,
+            user_id: '',
+            progress: 0,
+            status: 'in progress',
+        }
+        const success = await createAssessment(newAssessment)
+        if (success) {
+            api.success({message: 'Assessment Creation Success', description: 'Assessment created.', duration: 4,})
+            setAssessmentName('');
+        }else{
+            api.error({message: 'Assessment Creation Failed', description: 'Api not responding...', duration: 4,})
+        }
+
+    }
 
     return (
         <div>
@@ -42,11 +97,11 @@ const AssessmentPage = () => {
                 <div className={'page-content'}>
                     <h3 className={'page-title'}>Assessment</h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
-                            <Select className={'framework-dropdown'} onChange={handleChange} showSearch placeholder="Framework" filterOption={filterOption} options={options} />
-                            <Select className={'framework-dropdown'} onChange={handleChange} showSearch placeholder="Assessment in Progress" filterOption={filterOption} options={options} />
+                            <Select className={'framework-dropdown'} onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
+                            <Select className={'framework-dropdown'} onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_option} disabled={assessmentDropdownIsDisabled}/>
                             <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />
                             <div>
-                                <button className={'assessment-button'}>Create Assessment</button>
+                                <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 <button className={'assessment-button'}>Save Assessment</button>
                                 <button className={'assessment-button'}>Generate Report</button>
                                 <button className={'assessment-button'} style={{backgroundColor:'darkred'}}>Delete Assessment</button>

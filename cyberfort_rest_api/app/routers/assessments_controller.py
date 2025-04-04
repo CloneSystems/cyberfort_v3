@@ -41,6 +41,15 @@ def read_assessments(skip: int = 0, limit: int = 100, db: Session = Depends(get_
     assessments = assessment_repository.get_assessments(db, skip=skip, limit=limit)
     return assessments
 
+@router.post("/assessments_for_framework_and_user", response_model=List[schemas.AssessmentResponse])
+def get_assessments_for_framework(request: schemas.FrameworkAndUser, skip: int = 0, limit: int = 100,db: Session = Depends(get_db)):
+    try:
+        assessments = assessment_repository.get_assessments_for_framework_and_user(db, request=request, skip=skip, limit=limit)
+        return assessments
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
 
 @router.get("/{assessment_id}", response_model=schemas.AssessmentResponse)
 def read_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):

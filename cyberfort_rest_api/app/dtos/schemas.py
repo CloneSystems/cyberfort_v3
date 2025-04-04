@@ -14,6 +14,12 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
 
+class SimpleUserResponse(UserBase):
+    id: uuid.UUID
+
+class UserEmail(BaseModel):
+    email: EmailStr
+
 class UserResponse(UserBase):
     id: uuid.UUID
     created_at: datetime
@@ -29,6 +35,10 @@ class FrameworkBase(BaseModel):
 
 class FrameworkCreate(FrameworkBase):
     pass
+
+class FrameworkAndUser(BaseModel):
+    framework_id: str
+    user_id: str
 
 class FrameworkResponse(FrameworkBase):
     id: uuid.UUID

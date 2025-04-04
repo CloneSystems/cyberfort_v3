@@ -29,6 +29,7 @@ const useAuthStore = create<AuthStore>()(
 
                     if (response.ok) {
                         const data = await response.json();
+                        console.log('Login response:', data);
                         if (data.access_token) {
                             set({
                                 isAuthenticated: true,

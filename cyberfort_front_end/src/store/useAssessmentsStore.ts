@@ -104,14 +104,23 @@ const useAssessmentsStore = create<AssessmentsStore>((set) => ({
 
     createAssessment: async (assessment:insertAssessment) => {
         set({ loading: true, error: null });
+        const payload = JSON.stringify(
+            {
+                name: assessment.name,
+                framework_id: assessment.framework_id,
+                user_id: assessment.user_id,
+                progress: assessment.progress,
+                status: assessment.status,
+            });
+        console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/assessments', {
+            const response = await fetch('http://localhost:8000/assessments/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     ...useAuthStore.getState().getAuthHeader()
                 },
-                body: JSON.stringify({assessment})
+                body: payload
             });
 
             if (!response.ok) {

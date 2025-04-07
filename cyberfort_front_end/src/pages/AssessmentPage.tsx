@@ -12,11 +12,11 @@ const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
-    const [api] = notification.useNotification();
+    const [api, contextHolder] = notification.useNotification();
     const [assessmentName, setAssessmentName] = useState<string>('');
     const [assessmentDropdownIsDisabled, setassessmentDropdownIsDisabled] = useState<boolean>(true);
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
@@ -68,14 +68,14 @@ const AssessmentPage = () => {
     }
 
     const onCreateAssessment = async () => {
-        if (!assessmentName || assessmentName.trim() === '') {
-            api.error({message: 'Invalid Assessment Name', description: 'Assessment name cannot be empty!', duration: 4,})
+        if (!assessmentName || assessmentName.trim() === '' || !currentFrameworkId || currentFrameworkId.trim() === '' || !current_user || !current_user.id || current_user.id.trim() === '') {
+            api.error({message: 'Invalid Assessment Name', description: 'Assessment must include Name, Framework and User!', duration: 4,})
             return;
         }
         const newAssessment = {
             name: assessmentName,
             framework_id: currentFrameworkId,
-            user_id: '',
+            user_id: current_user.id,
             progress: 0,
             status: 'in progress',
         }
@@ -84,13 +84,15 @@ const AssessmentPage = () => {
             api.success({message: 'Assessment Creation Success', description: 'Assessment created.', duration: 4,})
             setAssessmentName('');
         }else{
-            api.error({message: 'Assessment Creation Failed', description: 'Api not responding...', duration: 4,})
+            api.error({message: 'Assessment Creation Failed', description: 'Api not responding...' + error, duration: 4,})
         }
 
     }
 
     return (
         <div>
+            {/* Add the notification context holder at the top level */}
+            {contextHolder}
             <HeaderBar />
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>

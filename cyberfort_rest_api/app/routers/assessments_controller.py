@@ -5,26 +5,39 @@ from typing import List
 import uuid
 from datetime import datetime
 
-from ..repositories import assessment_repository, framework_repository, user_repository
+from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository
 from ..dtos import schemas
 from ..database.database import get_db
+from ..services.auth_service import get_current_active_user
 
-router = APIRouter(prefix="/assessments",tags=["assessments"],responses={404: {"description": "Not found"}},)
+#protect all routes here by adding dependencies attribute to router APIRouter
+# By using `Depends(get_current_active_user)`, you're ensuring that:
+# 1. The JWT token is validated
+# 2. The user is authenticated
+# 3. The user is active
+# 4. The route can only be accessed by authenticated users
+
+router = APIRouter(prefix="/assessments",tags=["assessments"],responses={404: {"description": "Not found"}}, dependencies=[Depends(get_current_active_user)])
 
 @router.post("/", response_model=schemas.AssessmentResponse, status_code=status.HTTP_201_CREATED)
-def create_assessment(assessment: schemas.AssessmentCreate, db: Session = Depends(get_db)):
+def create_assessment(request: schemas.AssessmentCreateRequest, db: Session = Depends(get_db)): # current_user: schemas.UserBase = Depends(get_current_active_user) -> protect route
     try:
         # Verify framework exists
-        db_framework = framework_repository.get_framework(db, framework_id=assessment.framework_id)
+        db_framework = framework_repository.get_framework(db, framework_id=uuid.UUID(request.framework_id))
         if not db_framework:
             raise HTTPException(status_code=404, detail="Framework not found")
 
         # Verify user exists
-        db_user = user_repository.get_user(db, user_id=assessment.user_id)
+        db_user = user_repository.get_user(db, user_id=uuid.UUID(request.user_id))
         if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
 
-        return assessment_repository.create_assessment(db=db, assessment=assessment)
+        request.user_id = uuid.UUID(request.user_id)
+        request.framework_id = uuid.UUID(request.framework_id)
+        created_assessment = assessment_repository.create_assessment(db=db, assessment=request)
+        #create all null answers for the questions of this assessment
+        answer_repository.create_answers_for_assessment(db=db, framework_id=request.framework_id,assessment_id=created_assessment.id)
+        return created_assessment
     except HTTPException:
         # Re-raise HTTP exceptions as they are already properly formatted
         raise

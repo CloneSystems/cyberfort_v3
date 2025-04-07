@@ -30,3 +30,10 @@ def update_answer(db: Session, answer_id: uuid.UUID, answer: schemas.AnswerCreat
         db.commit()
         db.refresh(db_answer)
     return db_answer
+
+
+def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessment_id: uuid.UUID):
+    framework_questions = db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.framework_id == framework_id).all()
+    for framework_question in framework_questions:
+        answer_data = schemas.AnswerCreate(question_id=framework_question.question_id, assessment_id=assessment_id)
+        create_answer(db, answer=answer_data)

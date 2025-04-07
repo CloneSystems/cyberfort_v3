@@ -87,6 +87,13 @@ class AssessmentBase(BaseModel):
     progress: Optional[float] = None
     status: str = "in Progress"
 
+class AssessmentCreateRequest(BaseModel):
+    name: str
+    framework_id: str
+    user_id: str
+    progress: Optional[float] = None
+    status: str = "in Progress"
+
 class AssessmentCreate(AssessmentBase):
     pass
 
@@ -107,7 +114,7 @@ class AssessmentResponse(AssessmentBase):
 class AnswerBase(BaseModel):
     assessment_id: uuid.UUID
     question_id: uuid.UUID
-    value: str
+    value: Optional[str] = None
     notes: Optional[str] = None
 
 class AnswerCreate(AnswerBase):

@@ -128,6 +128,19 @@ class AnswerResponse(AnswerBase):
     class Config:
         orm_mode = True
 
+class AssessmentAnswersRequest(BaseModel):
+    assessment_id: str
+
+class AssessmentAnswersResponse(BaseModel):
+    answer_id: uuid.UUID
+    assessment_id: uuid.UUID
+    question_id: uuid.UUID
+    answer_value: Optional[str]
+    question_text: str
+    question_description: Optional[str]
+    is_question_mandatory: bool
+    framework_names: str
+
 # Evidence schemas
 class EvidenceBase(BaseModel):
     filename: str

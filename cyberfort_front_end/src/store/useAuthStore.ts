@@ -11,6 +11,28 @@ type AuthStore = {
     getAuthHeader: () => { Authorization: string } | undefined
 }
 
+// Helper function to check if token is expired
+function isTokenExpired(token: string): boolean {
+    if (!token) return true;
+
+    try {
+        // Get the payload part of the JWT
+        const payload = JSON.parse(atob(token.split('.')[1]));
+
+        // Check if the token has an expiration time
+        if (payload.exp) {
+            // Convert expiration time to milliseconds and compare with current time
+            return payload.exp * 1000 < Date.now();
+        }
+
+        return false;
+    } catch (error) {
+        console.error('Error parsing JWT:', error);
+        return true;
+    }
+}
+
+
 const useAuthStore = create<AuthStore>()(
     // The `persist` function is used to automatically save and sync the store’s state with the browser’s storage (in this case under the key `"auth-storage"`).
     // This ensures that authentication details are preserved across page reloads.
@@ -53,8 +75,18 @@ const useAuthStore = create<AuthStore>()(
             },
             getAuthHeader: () => {
                 const token = get().token;
-                return token ? { Authorization: `Bearer ${token}` } : undefined;
+
+                // Check if token exists and is not expired
+                if (token && !isTokenExpired(token)) {
+                    return { Authorization: `Bearer ${token}` };
+                } else if (token && isTokenExpired(token)) {
+                    // If token exists but is expired, logout
+                    get().logout();
+                }
+
+                return undefined;
             }
+
         }),
         {
             name: 'auth-storage', // unique name for localStorage

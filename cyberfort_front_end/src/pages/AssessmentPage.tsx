@@ -5,14 +5,14 @@ import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
-import useAssessmentsStore, {FrameworkAndUser} from "../store/useAssessmentsStore.ts";
+import useAssessmentsStore, {Answer, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
 
 const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, clearAnswers} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -20,7 +20,6 @@ const AssessmentPage = () => {
     const [assessmentName, setAssessmentName] = useState<string>('');
     const [assessmentDropdownIsDisabled, setassessmentDropdownIsDisabled] = useState<boolean>(true);
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
-    const [currentAssessmentId, setCurrentAssessmentId] = useState<string>('');
 
     //Constants
     const framework_options = frameworks.map(framework => ({
@@ -52,9 +51,13 @@ const AssessmentPage = () => {
         (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase());
 
 
-    const onAssessmentChange = (value: string) => {
-        console.log(`selected ${value}`);
-        setCurrentAssessmentId(value);
+    const onAssessmentChange = async (value: string) => {
+        console.log(`assessment id : ${value}`);
+        // clearAnswers();
+        const success = await fetchAssessmentAnswers(value);
+        if (!success) {
+            api.error({message: 'Answers fetching Failed', description: 'Api not responding...' + error, duration: 4,})
+        }
     };
 
     const onFrameworkChange = async (value: string) => {
@@ -89,6 +92,35 @@ const AssessmentPage = () => {
 
     }
 
+    // Add these functions to your component
+    const handleAnswerChange = (questionId: string, value: string) => {
+        // Update the answer value in your state
+        // This could be a local state update or a store update
+        const updatedAnswers = answers.map(ans =>
+            ans.question_id === questionId ? { ...ans, answer_value: value } : ans
+        );
+        // Update answers in your store or state management
+        // For example, you might have a setAnswers function or dispatch
+    };
+
+    const saveAnswer = (answerId: string, questionId: string, assessmentId: string) => {
+        // Function to save the answer to your backend
+        // You might call an API or update your store
+        const answer = answers.find(a => a.question_id === questionId);
+        if (answer) {
+            console.log(`Saving answer: ${answer.answer_value} for question ${questionId}`);
+            // Call your save function from the store
+            // saveAssessmentAnswer(answerId, answer.answer_value);
+        }
+    };
+
+    const uploadEvidence = (questionId: string, assessmentId: string) => {
+        // Handle evidence upload
+        console.log(`Uploading evidence for question ${questionId} in assessment ${assessmentId}`);
+        // Implementation for file upload
+    };
+
+
     return (
         <div>
             {/* Add the notification context holder at the top level */}
@@ -109,31 +141,29 @@ const AssessmentPage = () => {
                                 <button className={'assessment-button'} style={{backgroundColor:'darkred'}}>Delete Assessment</button>
                             </div>
                         </div>
-                    {
-                        Array.from({ length: 5 }, (_, index) => (
-                            <div key={index} className={'flex-row-wrap-space'} style={{ marginTop: '3rem' }}>
-                                <div className={'flex-column'} style={{ width: '50%' }}>
-                                    <h5 className={'page-title'}>
-                                        <span style={{ color: 'grey' }}>Question {index + 1}: </span>
-                                        [mandatory: <span style={{ color: 'red' }}> YES</span>] |
-                                        [completed: <span style={{ color: 'green' }}>YES</span>] |
-                                        [common in frameworks: <span style={{ color: 'red' }}>ISO27001, GDPR</span>]
-                                    </h5>
-                                    <p>Does your organisation have a documented security policy?</p>
-                                    <div className={'flex-row-wrap-space'}>
-                                        <label><input type="radio" name={`question_answer_${index}`} value="yes"/> Yes</label>
-                                        <label><input type="radio" name={`question_answer_${index}`} value="no"/> No</label>
-                                        <label><input type="radio" name={`question_answer_${index}`} value="partially"/> Partially</label>
-                                        <label><input type="radio" name={`question_answer_${index}`} value="n/a"/> N/A</label>
-                                    </div>
-                                </div>
-                                <div className={'flex-column'} style={{ width: '30%' }}>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }}>Save Answer</button>
-                                    <button className={'assessment-button'} style={{backgroundColor:'darkred'}}>Upload Evidence</button>
+                        {answers.map((answer: Answer, index) => (
+                        <div className={'flex-row-wrap-space'} style={{ marginTop: '3rem', marginBottom:'10rem' }} key={answer.answer_id}>
+                            <div className={'flex-column'} style={{ width: '50%' }}>
+                                <h5 className={'page-title'}>
+                                    <span style={{ color: 'grey' }}>Question {index + 1}: </span>
+                                    [mandatory: <span style={{ color: 'red' }}> {answer.is_question_mandatory ? 'YES' : 'NO'}</span>] |
+                                    [completed: <span style={{ color: 'green' }}>{answer.answer_value ? 'YES' : 'NO'}</span>] |
+                                    [common in frameworks: <span style={{ color: 'red' }}>{answer.framework_names}</span>]
+                                </h5>
+                                <p>{answer.question_text}</p>
+                                <div className={'flex-row-wrap-space'}>
+                                    <label><input type="radio" name={answer.answer_id} value="yes" checked={answer.answer_value === 'yes'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> Yes</label>
+                                    <label><input type="radio" name={answer.answer_id} value="no" checked={answer.answer_value === 'no'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> No</label>
+                                    <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> Partially</label>
+                                    <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
                             </div>
-                        ))
-                    }
+                            <div className={'flex-column'} style={{ width: '30%' }}>
+                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.question_id, answer.assessment_id)}>Save Answer</button>
+                                <button className={'assessment-button'} style={{backgroundColor:'darkred'}} onClick={() => uploadEvidence(answer.question_id, answer.assessment_id)}>Upload Evidence</button>
+                            </div>
+                        </div>
+                        ))}
                 </div>
             </div>
         </div>

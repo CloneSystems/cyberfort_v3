@@ -13,6 +13,17 @@ export interface Assessment {
     completed_at:string;
 }
 
+export interface Answer {
+    answer_id: string;
+    assessment_id: string;
+    question_id: string;
+    answer_value: string | null;
+    question_text: string;
+    question_description: string | null;
+    is_question_mandatory: boolean;
+    framework_names: string;
+}
+
 export interface insertAssessment {
     name:string;
     framework_id:string;
@@ -29,21 +40,27 @@ export interface FrameworkAndUser {
 interface AssessmentsStore {
     //variables
     assessments:Assessment[];
+    answers:Answer[];
     loading: boolean;
     error: string | null;
     //functions
     fetchAssessments: () => Promise<boolean>;
     fetchAssessmentsForFrameworkAndUser: (request:FrameworkAndUser) => Promise<boolean>;
     createAssessment: (assessment:insertAssessment) => Promise<boolean>; //I could use -> assessment: Partial<Assessment>
+    fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
+    clearAnswers: () => void;
 }
 
 const useAssessmentsStore = create<AssessmentsStore>((set) => ({
     //variables
     assessments: [],
+    answers: [],
     loading: false,
     error: null,
 
     //functions
+    clearAnswers: () => set({answers: []}),
+
     fetchAssessments: async () => {
         set({ loading: true, error: null });
         try {
@@ -141,6 +158,42 @@ const useAssessmentsStore = create<AssessmentsStore>((set) => ({
             return false;
         }
     },
+
+    fetchAssessmentAnswers: async (assessment_id:string) => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify(
+            {
+                assessment_id: assessment_id,
+            });
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch('http://localhost:8000/assessments/fetch_assessment_answers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: payload
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const answers = await response.json();
+            set({
+                answers: answers,
+                loading: false
+            });
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
+    }
 
 
 }));

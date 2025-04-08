@@ -1,4 +1,5 @@
 # crud.py
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 import uuid
 from app.services.security_service import get_password_hash
@@ -37,3 +38,33 @@ def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessme
     for framework_question in framework_questions:
         answer_data = schemas.AnswerCreate(question_id=framework_question.question_id, assessment_id=assessment_id)
         create_answer(db, answer=answer_data)
+
+def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
+    results = (
+        db.query(
+            models.Answer.id.label('answer_id'),
+            models.Answer.assessment_id,
+            models.Answer.question_id,
+            models.Answer.value.label('answer_value'),
+            models.Question.text.label('question_text'),
+            models.Question.description.label('question_description'),
+            models.Question.mandatory.label('is_question_mandatory'),
+            func.string_agg(models.Framework.name, ', ').label('framework_names')
+        )
+        .join(models.Question, models.Answer.question_id == models.Question.id)
+        .join(models.FrameworkQuestion, models.Question.id == models.FrameworkQuestion.question_id)
+        .join(models.Framework, models.FrameworkQuestion.framework_id == models.Framework.id)
+        .filter(models.Answer.assessment_id == assessment_id)
+        .group_by(
+            models.Answer.id,
+            models.Answer.assessment_id,
+            models.Answer.question_id,
+            models.Answer.value,
+            models.Question.text,
+            models.Question.description,
+            models.Question.mandatory
+        )
+        .all()
+    )
+
+    return results

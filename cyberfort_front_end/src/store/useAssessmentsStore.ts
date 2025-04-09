@@ -24,6 +24,11 @@ export interface Answer {
     framework_names: string;
 }
 
+export interface AnswerUpdateRequest {
+    answer_id: string
+    answer_value: string | null;
+}
+
 export interface insertAssessment {
     name:string;
     framework_id:string;
@@ -49,9 +54,12 @@ interface AssessmentsStore {
     createAssessment: (assessment:insertAssessment) => Promise<boolean>; //I could use -> assessment: Partial<Assessment>
     fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
     clearAnswers: () => void;
+    updateAnswerLocally: (questionId: string, value: string | null) => void;
+    updateAnswerPermanently: (answer: AnswerUpdateRequest) => Promise<boolean>;
+    saveAssessmentAnswers: () => Promise<boolean>;
 }
 
-const useAssessmentsStore = create<AssessmentsStore>((set) => ({
+const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
     //variables
     assessments: [],
     answers: [],
@@ -60,6 +68,67 @@ const useAssessmentsStore = create<AssessmentsStore>((set) => ({
 
     //functions
     clearAnswers: () => set({answers: []}),
+
+    updateAnswerLocally: (questionId: string, value: string | null) => {
+        set((state) => ({
+            answers: state.answers.map(answer =>
+                answer.question_id === questionId
+                    ? { ...answer, answer_value: value }
+                    : answer
+            )
+        }));
+    },
+
+    updateAnswerPermanently: async (answer: AnswerUpdateRequest) => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify(answer);
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch('http://localhost:8000/answers/update_answer', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
+                body: payload
+            });
+            if (!response.ok) {return false;}
+            // const answers = await response.json();
+            set({loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    saveAssessmentAnswers: async () => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify(
+            get().answers.map(answer => ({
+                answer_id: answer.answer_id,
+                answer_value: answer.answer_value
+            }))
+        );
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch('http://localhost:8000/answers/update_assessment_answers', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
+                body: payload
+            });
+            if (!response.ok) {return false;}
+            // const answers = await response.json();
+            set({loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
+    },
 
     fetchAssessments: async () => {
         set({ loading: true, error: null });

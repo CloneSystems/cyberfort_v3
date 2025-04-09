@@ -9,12 +9,7 @@ from ..dtos import schemas
 from .. import models
 from ..database.database import get_db
 
-router = APIRouter(
-    prefix="/answers",
-    tags=["answers"],
-    responses={404: {"description": "Not found"}},
-)
-
+router = APIRouter(prefix="/answers",tags=["answers"],responses={404: {"description": "Not found"}},)
 
 @router.post("/", response_model=schemas.AnswerResponse, status_code=status.HTTP_201_CREATED)
 def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
@@ -45,6 +40,20 @@ def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
     # Create new answer
     return answer_repository.create_answer(db=db, answer=answer)
 
+@router.post("/update_answer", response_model=schemas.AnswerResponse)
+def update_answer(request: schemas.UpdateAnswerRequest, db: Session = Depends(get_db)):
+    try:
+        db_answer = answer_repository.update_answer(answer=request, db=db)
+        return db_answer
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error updating answer: {str(e)}")
+
+@router.post("/update_assessment_answers")
+def update_assessment_answers(request: List[schemas.UpdateAnswerRequest], db: Session = Depends(get_db)):
+    try:
+        answer_repository.update_assessment_answers(db=db, answers=request)
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error updating assessment answers: {str(e)}")
 
 @router.get("/{answer_id}", response_model=schemas.AnswerResponse)
 def read_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):

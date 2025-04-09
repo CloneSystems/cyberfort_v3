@@ -5,14 +5,14 @@ import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
-import useAssessmentsStore, {Answer, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
+import useAssessmentsStore, {Answer, AnswerUpdateRequest, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
 
 const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, clearAnswers} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -92,27 +92,25 @@ const AssessmentPage = () => {
 
     }
 
-    // Add these functions to your component
-    const handleAnswerChange = (questionId: string, value: string) => {
-        // Update the answer value in your state
-        // This could be a local state update or a store update
-        const updatedAnswers = answers.map(ans =>
-            ans.question_id === questionId ? { ...ans, answer_value: value } : ans
-        );
-        // Update answers in your store or state management
-        // For example, you might have a setAnswers function or dispatch
-    };
-
-    const saveAnswer = (answerId: string, questionId: string, assessmentId: string) => {
-        // Function to save the answer to your backend
-        // You might call an API or update your store
-        const answer = answers.find(a => a.question_id === questionId);
-        if (answer) {
-            console.log(`Saving answer: ${answer.answer_value} for question ${questionId}`);
-            // Call your save function from the store
-            // saveAssessmentAnswer(answerId, answer.answer_value);
+    const saveAnswer = async (answerId: string, answerValue: string | null) => {
+        console.log(answerId, answerValue);
+        const ans: AnswerUpdateRequest = { answer_id: answerId, answer_value: answerValue };
+        const success = await updateAnswerPermanently(ans);
+        if (!success) {
+            api.error({message: 'Answer Update Failed', description: 'Api not responding...' + error, duration: 4,})
+        }else {
+            api.success({message: 'Answer Update Success', description: 'Answer updated.', duration: 4,})
         }
     };
+
+    const saveAssessment = async () => {
+        const success = await saveAssessmentAnswers();
+        if (!success) {
+            api.error({message: 'Assessment Update Failed', description: 'Api not responding...' + error, duration: 4,})
+        }else {
+            api.success({message: 'Assessment Update Success', description: 'Assessment updated.', duration: 4,})
+        }
+    }
 
     const uploadEvidence = (questionId: string, assessmentId: string) => {
         // Handle evidence upload
@@ -136,30 +134,31 @@ const AssessmentPage = () => {
                             <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />
                             <div>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
-                                <button className={'assessment-button'}>Save Assessment</button>
+                                <button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>
                                 <button className={'assessment-button'}>Generate Report</button>
                                 <button className={'assessment-button'} style={{backgroundColor:'darkred'}}>Delete Assessment</button>
                             </div>
                         </div>
                         {answers.map((answer: Answer, index) => (
-                        <div className={'flex-row-wrap-space'} style={{ marginTop: '3rem', marginBottom:'10rem' }} key={answer.answer_id}>
+                        <div className={'flex-row-wrap-space'} style={{ marginTop: '3rem', marginBottom:'5rem' }} key={answer.answer_id}>
                             <div className={'flex-column'} style={{ width: '50%' }}>
                                 <h5 className={'page-title'}>
                                     <span style={{ color: 'grey' }}>Question {index + 1}: </span>
-                                    [mandatory: <span style={{ color: 'red' }}> {answer.is_question_mandatory ? 'YES' : 'NO'}</span>] |
-                                    [completed: <span style={{ color: 'green' }}>{answer.answer_value ? 'YES' : 'NO'}</span>] |
-                                    [common in frameworks: <span style={{ color: 'red' }}>{answer.framework_names}</span>]
+                                    [mandatory: <span style={answer.is_question_mandatory ? { color: 'red' } : { color: 'green' }}> {answer.is_question_mandatory ? 'YES' : 'NO'}</span>] |
+                                    [completed: <span style={answer.answer_value ? { color: 'green' } : { color: 'red' }}>{answer.answer_value ? 'YES' : 'NO'}</span>] |
+                                    [common in frameworks: <span style={{ color: 'grey' }}>{answer.framework_names}</span>]
                                 </h5>
                                 <p>{answer.question_text}</p>
                                 <div className={'flex-row-wrap-space'}>
-                                    <label><input type="radio" name={answer.answer_id} value="yes" checked={answer.answer_value === 'yes'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> Yes</label>
-                                    <label><input type="radio" name={answer.answer_id} value="no" checked={answer.answer_value === 'no'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> No</label>
-                                    <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> Partially</label>
-                                    <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => handleAnswerChange(answer.question_id, e.target.value)}/> N/A</label>
+                                    <label><input type="radio" name={answer.answer_id} value="yes" checked={answer.answer_value === 'yes'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Yes</label>
+                                    <label><input type="radio" name={answer.answer_id} value="no" checked={answer.answer_value === 'no'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> No</label>
+                                    <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
+                                    <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
                             </div>
                             <div className={'flex-column'} style={{ width: '30%' }}>
-                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.question_id, answer.assessment_id)}>Save Answer</button>
+                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value)}>Save Answer</button>
+                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null)}>Clear Answer</button>
                                 <button className={'assessment-button'} style={{backgroundColor:'darkred'}} onClick={() => uploadEvidence(answer.question_id, answer.assessment_id)}>Upload Evidence</button>
                             </div>
                         </div>

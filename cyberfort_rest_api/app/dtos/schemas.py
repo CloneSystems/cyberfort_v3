@@ -128,6 +128,11 @@ class AnswerResponse(AnswerBase):
     class Config:
         orm_mode = True
 
+class UpdateAnswerRequest(BaseModel):
+    answer_id: str
+    answer_value: Optional[str] = None
+    notes: Optional[str] = None
+
 class AssessmentAnswersRequest(BaseModel):
     assessment_id: str
 

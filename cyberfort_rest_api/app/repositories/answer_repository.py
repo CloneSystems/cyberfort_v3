@@ -2,6 +2,8 @@
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 import uuid
+
+from app.dtos.schemas import UpdateAnswerRequest
 from app.services.security_service import get_password_hash
 from app.models import models
 from app.dtos import schemas
@@ -23,15 +25,17 @@ def create_answer(db: Session, answer: schemas.AnswerCreate):
     return db_answer
 
 
-def update_answer(db: Session, answer_id: uuid.UUID, answer: schemas.AnswerCreate):
-    db_answer = db.query(models.Answer).filter(models.Answer.id == answer_id).first()
+def update_answer(answer: UpdateAnswerRequest, db: Session):
+    db_answer = db.query(models.Answer).filter(models.Answer.id == uuid.UUID(answer.answer_id)).first()
     if db_answer:
-        for key, value in answer.model_dump().items():
-            setattr(db_answer, key, value)
+        db_answer.value = answer.answer_value
         db.commit()
         db.refresh(db_answer)
     return db_answer
 
+def update_assessment_answers(db: Session, answers: list[UpdateAnswerRequest]):
+    for answer in answers:
+        update_answer(answer, db)
 
 def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessment_id: uuid.UUID):
     framework_questions = db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.framework_id == framework_id).all()

@@ -43,6 +43,7 @@ def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessme
         answer_data = schemas.AnswerCreate(question_id=framework_question.question_id, assessment_id=assessment_id)
         create_answer(db, answer=answer_data)
 
+
 def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
     results = (
         db.query(

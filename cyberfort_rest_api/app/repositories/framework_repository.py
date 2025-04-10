@@ -28,3 +28,7 @@ def create_framework_question(db, framework_id, question_id):
     db.commit()
     db.refresh(db_question)
     return db_question
+
+
+def get_framework_assessments(db, framework_id):
+    return db.query(models.Assessment).filter(models.Assessment.framework_id == framework_id).all()

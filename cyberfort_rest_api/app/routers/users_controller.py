@@ -43,6 +43,28 @@ def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db),
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
 
+@router.get("/truncate_all_database_tables")
+def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))):
+    try:
+        user_repository.truncate_all_database_tables(db)
+        return {"message": "All tables truncated successfully"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while truncating all database tables: {str(e)}"
+        )
+
+@router.get("/drop_all_database_tables")
+def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))):
+    try:
+        user_repository.drop_all_database_tables(db)
+        return {"message": "All tables truncated successfully"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while truncating all database tables: {str(e)}"
+        )
+
 @router.get("/{user_id}", response_model=schemas.UserResponse)
 def read_user(user_id: uuid.UUID, db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(get_current_active_user)):
     # Allow users to access their own data or admins to access any user data

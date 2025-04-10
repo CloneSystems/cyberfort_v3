@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from typing import List
 import uuid
 
-from ..repositories import framework_repository, question_repository
+from ..repositories import framework_repository, question_repository, answer_repository
 from ..dtos import schemas
 from ..database.database import get_db
 
@@ -51,6 +51,15 @@ def add_framework_questions(payload: schemas.FrameworkQuestionsCreate, db: Sessi
     for framework_id in payload.framework_ids:
         for question_id in created_question_ids:
             framework_repository.create_framework_question(db=db,framework_id=framework_id,question_id=question_id)
+
+    #for all framework_ids collect all assessment_ids. If found then for all assessment_ids and question id create answers_ids
+    for framework_id in payload.framework_ids:
+        framework_assessments = framework_repository.get_framework_assessments(db, framework_id=framework_id)
+        if framework_assessments:
+            for assessment in framework_assessments:
+                for question_id in created_question_ids:
+                    answer_data = schemas.AnswerCreate(question_id=question_id,assessment_id=assessment.id)
+                    answer_repository.create_answer(db=db, answer=answer_data)
 
     return {"message": "Question(s) successfully added to framework(s)"}
 

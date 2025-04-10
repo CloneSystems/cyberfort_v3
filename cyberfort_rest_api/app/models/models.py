@@ -42,8 +42,8 @@ class Question(Base):
 class FrameworkQuestion(Base):
     __tablename__ = "framework_questions"
 
-    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id", ondelete="CASCADE"), primary_key=True)
-    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id", ondelete="CASCADE"), primary_key=True)
+    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), primary_key=True)
+    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id"), primary_key=True)
     order = Column(Integer, default=0)
 
 
@@ -52,8 +52,8 @@ class Assessment(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False)
-    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id", ondelete="CASCADE"), nullable=False)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     progress = Column(Float, default=0.0)
     status = Column(String(50), default="draft")
     created_at = Column(DateTime, default=func.now())
@@ -65,8 +65,8 @@ class Answer(Base):
     __tablename__ = "answers"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    assessment_id = Column(UUID(as_uuid=True), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False)
-    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id", ondelete="CASCADE"), nullable=False)
+    assessment_id = Column(UUID(as_uuid=True), ForeignKey("assessments.id"), nullable=False)
+    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id"), nullable=False)
     value = Column(String(50), nullable=True)
     notes = Column(Text)
     created_at = Column(DateTime, default=func.now())
@@ -81,8 +81,8 @@ class Evidence(Base):
     filepath = Column(String(255), nullable=False)
     file_type = Column(String(100), nullable=False)
     file_size = Column(Integer, nullable=False)
-    assessment_id = Column(UUID(as_uuid=True), ForeignKey("assessments.id", ondelete="CASCADE"))
-    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id", ondelete="CASCADE"))
+    assessment_id = Column(UUID(as_uuid=True), ForeignKey("assessments.id"))
+    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id"))
     answer_id = Column(UUID(as_uuid=True), ForeignKey("answers.id", ondelete="SET NULL"), nullable=True)
     uploaded_at = Column(DateTime, default=func.now())
 
@@ -91,7 +91,7 @@ class Notification(Base):
     __tablename__ = "notifications"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     message = Column(Text, nullable=False)
     type = Column(String(50), nullable=False)
     is_read = Column(Boolean, default=False)

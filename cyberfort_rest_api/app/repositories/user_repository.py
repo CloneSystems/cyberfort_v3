@@ -1,4 +1,5 @@
 # crud.py
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 import uuid
 from app.services.security_service import get_password_hash
@@ -67,3 +68,42 @@ def delete_user(db: Session, user_id: uuid.UUID):
         db.commit()
         return True
     return False
+
+
+def truncate_all_database_tables(db: Session):
+    try:
+        # First, truncate dependent tables
+        db.execute(text("TRUNCATE TABLE compliance_assessments.answers RESTART IDENTITY CASCADE;"))
+        db.execute(text("TRUNCATE TABLE compliance_assessments.evidence RESTART IDENTITY CASCADE;"))
+        db.execute(text("TRUNCATE TABLE compliance_assessments.framework_questions RESTART IDENTITY CASCADE;"))
+
+        # Then truncate the main tables
+        db.execute(text("TRUNCATE TABLE compliance_assessments.questions RESTART IDENTITY CASCADE;"))
+        db.execute(text("TRUNCATE TABLE compliance_assessments.frameworks RESTART IDENTITY CASCADE;"))
+        db.execute(text("TRUNCATE TABLE compliance_assessments.assessments RESTART IDENTITY CASCADE;"))
+
+        db.commit()
+        print("All tables truncated successfully with identity sequences reset.")
+    except Exception as e:
+        db.rollback()
+        print(f"Error truncating tables: {e}")
+        raise
+
+def drop_all_database_tables(db: Session):
+    try:
+        # Drop tables in the specified order
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.framework_questions ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.notifications ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.evidence ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.answers ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.questions ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.assessments ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.users ;"))
+        db.execute(text("DROP TABLE IF EXISTS compliance_assessments.frameworks ;"))
+
+        db.commit()
+        print("All tables dropped successfully.")
+    except Exception as e:
+        db.rollback()
+        print(f"Error dropping tables: {e}")
+        raise

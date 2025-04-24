@@ -3,16 +3,18 @@
 import HeaderBar from "../components/HeaderBar.tsx";
 import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
 import useAssessmentsStore, {Answer, AnswerUpdateRequest, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -20,6 +22,8 @@ const AssessmentPage = () => {
     const [assessmentName, setAssessmentName] = useState<string>('');
     const [assessmentDropdownIsDisabled, setassessmentDropdownIsDisabled] = useState<boolean>(true);
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
+    const [selectedAssessment, setSelectedAssessment] = useState<string | undefined>(undefined);
+    const [showElement, setShowElement] = useState<boolean>(true);
 
     //Constants
     const framework_options = frameworks.map(framework => ({
@@ -27,15 +31,18 @@ const AssessmentPage = () => {
         label: framework.name
     }));
 
-    const assessment_option = assessments.map(assessment => ({
+    const assessment_options = assessments.map(assessment => ({
         value:assessment.id,
         label: assessment.name
     }));
 
-    //On Component Mount
+    const exportToPdfRef = useRef<HTMLDivElement>(null);
+
+    //On Component Mount -> YOU SHOULD FETCH FRAMEWORKS AND ASSESSMENTS FROM BACKEND ONLY ON PAGE REFRESH. LOAD THEM FROM THE APP LAUNCH! NOT HERE
     useEffect(() => {
         fetchCurrentUser();
         fetchFrameworks();
+        clearAnswers();
     }, []);
 
     useEffect(() => {
@@ -54,6 +61,7 @@ const AssessmentPage = () => {
     const onAssessmentChange = async (value: string) => {
         console.log(`assessment id : ${value}`);
         // clearAnswers();
+        setSelectedAssessment(value);
         const success = await fetchAssessmentAnswers(value);
         if (!success) {
             api.error({message: 'Answers fetching Failed', description: 'Api not responding...' + error, duration: 4,})
@@ -63,6 +71,11 @@ const AssessmentPage = () => {
     const onFrameworkChange = async (value: string) => {
         // console.log(`framework id : ${value}`);
         setCurrentFrameworkId(value);
+        //clear assessments and questions
+        setSelectedAssessment(undefined);
+        // clearAssessments();
+        clearAnswers();
+
         const request: FrameworkAndUser = {
             framework_id: value,
             user_id: current_user.id,
@@ -112,12 +125,94 @@ const AssessmentPage = () => {
         }
     }
 
+    const deleteAssessmentAndAnswers = async () => {
+        if (!selectedAssessment) {
+            api.error({message: 'Invalid Assessment', description: 'Please select an assessment to delete!', duration: 4,});
+            return;
+        }
+
+        // Use native browser confirm - guaranteed to work regardless of React version
+        const confirmed = window.confirm('This action will delete the selected assessment and its answers. Do you want to proceed?');
+
+        if (confirmed) {
+            const success = await deleteAssessment(selectedAssessment);
+            if (!success) {
+                api.error({message: 'Assessment Deletion Failed', description: 'Api not responding...' + error, duration: 4,});
+            } else {
+                setSelectedAssessment(undefined);
+                removeAssessmentFromState(selectedAssessment);
+                clearAnswers();
+                api.success({message: 'Assessment Deletion Success', description: 'Assessment deleted.', duration: 4,});
+            }
+        } else {
+            console.log('Deletion cancelled');
+        }
+    };
+
     const uploadEvidence = (questionId: string, assessmentId: string) => {
         // Handle evidence upload
         console.log(`Uploading evidence for question ${questionId} in assessment ${assessmentId}`);
         // Implementation for file upload
     };
 
+    const hideElements = () => {
+        setShowElement(!showElement);
+    }
+
+    const exportToPdf = async () => {
+        const element = exportToPdfRef.current;
+        if (!element) return;
+
+        const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+        });
+
+        const leftMargin = 10;
+        const topMargin = 10;
+        const rightMargin = 10;
+        const bottomMargin = 10;
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const contentWidth = pageWidth - leftMargin - rightMargin;
+        const contentHeight = pageHeight - topMargin - bottomMargin;
+
+        // Render the full element once
+        const fullCanvas = await html2canvas(element, {
+            scale: 2,
+            scrollY: -window.scrollY,
+        });
+
+        const imgData = fullCanvas.toDataURL('image/png');
+
+        const imgProps = pdf.getImageProperties(imgData);
+        const imgHeight = (imgProps.height * contentWidth) / imgProps.width;
+
+        let remainingHeight = imgHeight;
+        let position = 0;
+
+        while (remainingHeight > 0) {
+            if (position > 0) {
+                pdf.addPage();
+            }
+
+            pdf.addImage(
+                imgData,
+                'PNG',
+                leftMargin,
+                topMargin - position,
+                contentWidth,
+                imgHeight
+            );
+
+            position += contentHeight;
+            remainingHeight -= contentHeight;
+        }
+
+        pdf.save('assessment_report.pdf');
+    };
 
     return (
         <div>
@@ -126,18 +221,23 @@ const AssessmentPage = () => {
             <HeaderBar />
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
-                <div className={'page-content'}>
-                    <h3 className={'page-title'}>Assessment</h3>
+
+                <div className={'page-content'} ref={exportToPdfRef}>
+                    <h3 className={'page-title'}>Assessment
+                        <span>
+                            <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
+                            <button className={'assessment-button-small'} onClick={exportToPdf}>Generate Report</button>
+                        </span>
+                    </h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
                             <Select className={'framework-dropdown'} onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
-                            <Select className={'framework-dropdown'} onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_option} disabled={assessmentDropdownIsDisabled}/>
-                            <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />
-                            <div>
+                            <Select className={'framework-dropdown'} onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
+                            {showElement && <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
+                            {showElement && <div>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 <button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>
-                                <button className={'assessment-button'}>Generate Report</button>
-                                <button className={'assessment-button'} style={{backgroundColor:'darkred'}}>Delete Assessment</button>
-                            </div>
+                                <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'darkred'}}>Delete Assessment</button>
+                            </div>}
                         </div>
                         {answers.map((answer: Answer, index) => (
                         <div className={'flex-row-wrap-space'} style={{ marginTop: '3rem', marginBottom:'5rem' }} key={answer.answer_id}>
@@ -156,11 +256,11 @@ const AssessmentPage = () => {
                                     <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
                             </div>
-                            <div className={'flex-column'} style={{ width: '30%' }}>
+                            {showElement && <div className={'flex-column'} style={{ width: '30%' }}>
                                 <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value)}>Save Answer</button>
                                 <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null)}>Clear Answer</button>
                                 <button className={'assessment-button'} style={{backgroundColor:'darkred'}} onClick={() => uploadEvidence(answer.question_id, answer.assessment_id)}>Upload Evidence</button>
-                            </div>
+                            </div>}
                         </div>
                         ))}
                 </div>

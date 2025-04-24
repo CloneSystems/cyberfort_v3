@@ -80,6 +80,9 @@ class FrameworksQuestionsResponse(BaseModel):
 
 
 # Assessment schemas
+class OnlyIdInStringFormat(BaseModel):
+    id: str
+
 class AssessmentBase(BaseModel):
     name: str
     framework_id: uuid.UUID

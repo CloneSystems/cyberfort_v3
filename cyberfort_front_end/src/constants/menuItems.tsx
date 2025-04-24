@@ -40,6 +40,10 @@ export const MenuItems = () => {
                         { key: '2.2.2', label: 'Osv Scanner' },
                     ],
                 },
+                {
+                    key: '2.3',
+                    label: 'AI Assistant',
+                },
             ],
         },
     ];

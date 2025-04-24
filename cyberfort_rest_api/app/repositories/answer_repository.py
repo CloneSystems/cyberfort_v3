@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 import uuid
 
 from app.dtos.schemas import UpdateAnswerRequest
+from app.repositories import assessment_repository
 from app.services.security_service import get_password_hash
 from app.models import models
 from app.dtos import schemas
@@ -73,3 +74,15 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
     )
 
     return results
+
+
+def delete_answers_for_assessment(db, assessment_id):
+    db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
+    if db_assessment:
+        db.delete(db_assessment)
+        db_answers_for_assessment = db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).all()
+        for db_answer in db_answers_for_assessment:
+            db.delete(db_answer)
+        db.commit()
+
+    return db_assessment

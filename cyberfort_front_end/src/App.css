@@ -135,6 +135,16 @@
     color: white;
 }
 
+.assessment-button-small {
+    margin-left: 1rem;
+    width: 100px;
+    height: 25px;
+    border: none;
+    background-color: #1E448A;
+    color: white;
+    font-size: 0.6rem;
+}
+
 /* ======ManageFrameworks.css===== */
 
 /* Title */

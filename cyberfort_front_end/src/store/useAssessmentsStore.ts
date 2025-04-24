@@ -52,11 +52,14 @@ interface AssessmentsStore {
     fetchAssessments: () => Promise<boolean>;
     fetchAssessmentsForFrameworkAndUser: (request:FrameworkAndUser) => Promise<boolean>;
     createAssessment: (assessment:insertAssessment) => Promise<boolean>; //I could use -> assessment: Partial<Assessment>
+    clearAssessments: () => void;
     fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
     clearAnswers: () => void;
     updateAnswerLocally: (questionId: string, value: string | null) => void;
     updateAnswerPermanently: (answer: AnswerUpdateRequest) => Promise<boolean>;
     saveAssessmentAnswers: () => Promise<boolean>;
+    deleteAssessment: (assessment_id:string | undefined) => Promise<boolean>;
+    removeAssessmentFromState: (assessment_id:string) => void;
 }
 
 const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
@@ -68,6 +71,35 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
 
     //functions
     clearAnswers: () => set({answers: []}),
+    clearAssessments: () => set({assessments: []}),
+    removeAssessmentFromState: (assessment_id:string) => {
+        set(state => ({
+            assessments: state.assessments.filter(assessment => assessment.id !== assessment_id)
+        }));
+    },
+
+    deleteAssessment: async (assessment_id:string | undefined) => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify({id: assessment_id});
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch('http://localhost:8000/assessments/delete_assessment_answers', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
+                body: payload
+            });
+            if (!response.ok) {return false;}
+            // const data = await response.json();
+            set({loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
+    },
 
     updateAnswerLocally: (questionId: string, value: string | null) => {
         set((state) => ({

@@ -5,6 +5,7 @@ from typing import List
 import uuid
 from datetime import datetime
 
+from ..dtos.schemas import OnlyIdInStringFormat
 from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository
 from ..dtos import schemas
 from ..database.database import get_db
@@ -74,6 +75,17 @@ def fetch_assessment_answers(request: schemas.AssessmentAnswersRequest, db: Sess
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
 
+@router.post("/delete_assessment_answers", response_model=schemas.AssessmentResponse)
+def delete_assessment_answers(request: OnlyIdInStringFormat, db: Session = Depends(get_db)):
+    try:
+        db_assessment = answer_repository.delete_answers_for_assessment(db, assessment_id=uuid.UUID(request.id))
+        return db_assessment
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
+
+
 @router.get("/{assessment_id}", response_model=schemas.AssessmentResponse)
 def read_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):
     db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
@@ -121,17 +133,6 @@ def complete_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db))
     db.commit()
     db.refresh(db_assessment)
     return db_assessment
-
-
-@router.delete("/{assessment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
-    if db_assessment is None:
-        raise HTTPException(status_code=404, detail="Assessment not found")
-
-    db.delete(db_assessment)
-    db.commit()
-    return None
 
 
 @router.get("/{assessment_id}/answers", response_model=List[schemas.AnswerResponse])

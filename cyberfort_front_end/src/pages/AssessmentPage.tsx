@@ -3,12 +3,14 @@
 import HeaderBar from "../components/HeaderBar.tsx";
 import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import {useEffect, useRef, useState} from "react";
+import {ChangeEvent, useEffect, useRef, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
 import useAssessmentsStore, {Answer, AnswerUpdateRequest, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import {exportToPdf} from "../utils/pdfUtils.ts";
+import {paddingLeft} from "html2canvas/dist/types/css/property-descriptors/padding";
+// import html2canvas from 'html2canvas';
+// import jsPDF from 'jspdf';
 
 const AssessmentPage = () => {
 
@@ -24,6 +26,7 @@ const AssessmentPage = () => {
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
     const [selectedAssessment, setSelectedAssessment] = useState<string | undefined>(undefined);
     const [showElement, setShowElement] = useState<boolean>(true);
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
     //Constants
     const framework_options = frameworks.map(framework => ({
@@ -149,70 +152,21 @@ const AssessmentPage = () => {
         }
     };
 
-    const uploadEvidence = (questionId: string, assessmentId: string) => {
-        // Handle evidence upload
-        console.log(`Uploading evidence for question ${questionId} in assessment ${assessmentId}`);
-        // Implementation for file upload
+    const uploadEvidence = (event: ChangeEvent<HTMLInputElement>, answer_id: string, question_id: string, assessment_id: string) => {
+        if (event.target.files) {
+            // Convert FileList to array and store in state
+            const filesArray = Array.from(event.target.files);
+            setSelectedFiles(filesArray);
+            console.log(filesArray, answer_id, question_id, assessment_id);
+            // Here you would handle the actual upload to your backend
+            // For example: sendFilesToServer(filesArray, answer.answer_id, answer.question_id, answer.assessment_id);
+        }
     };
+
 
     const hideElements = () => {
         setShowElement(!showElement);
     }
-
-    const exportToPdf = async () => {
-        const element = exportToPdfRef.current;
-        if (!element) return;
-
-        const pdf = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4',
-        });
-
-        const leftMargin = 10;
-        const topMargin = 10;
-        const rightMargin = 10;
-        const bottomMargin = 10;
-
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-        const contentWidth = pageWidth - leftMargin - rightMargin;
-        const contentHeight = pageHeight - topMargin - bottomMargin;
-
-        // Render the full element once
-        const fullCanvas = await html2canvas(element, {
-            scale: 2,
-            scrollY: -window.scrollY,
-        });
-
-        const imgData = fullCanvas.toDataURL('image/png');
-
-        const imgProps = pdf.getImageProperties(imgData);
-        const imgHeight = (imgProps.height * contentWidth) / imgProps.width;
-
-        let remainingHeight = imgHeight;
-        let position = 0;
-
-        while (remainingHeight > 0) {
-            if (position > 0) {
-                pdf.addPage();
-            }
-
-            pdf.addImage(
-                imgData,
-                'PNG',
-                leftMargin,
-                topMargin - position,
-                contentWidth,
-                imgHeight
-            );
-
-            position += contentHeight;
-            remainingHeight -= contentHeight;
-        }
-
-        pdf.save('assessment_report.pdf');
-    };
 
     return (
         <div>
@@ -226,7 +180,7 @@ const AssessmentPage = () => {
                     <h3 className={'page-title'}>Assessment
                         <span>
                             <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
-                            <button className={'assessment-button-small'} onClick={exportToPdf}>Generate Report</button>
+                            <button className={'assessment-button-small'} onClick={()=>exportToPdf(exportToPdfRef.current, "assessment_report")}>Generate Report</button>
                         </span>
                     </h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
@@ -255,12 +209,25 @@ const AssessmentPage = () => {
                                     <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
                                     <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
+                                <div className="selected-files">
+                                    {selectedFiles.length > 0 && (
+                                        <div style={{overflowY:'scroll', maxHeight:'6rem'}}>
+                                            <p style={{paddingLeft:'1rem'}}>{selectedFiles.length} file(s) selected:</p>
+                                            <ul>
+                                                {selectedFiles.map((file, index) => (
+                                                    <li key={index}>{file.name}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                            {showElement && <div className={'flex-column'} style={{ width: '30%' }}>
-                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value)}>Save Answer</button>
-                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null)}>Clear Answer</button>
-                                <button className={'assessment-button'} style={{backgroundColor:'darkred'}} onClick={() => uploadEvidence(answer.question_id, answer.assessment_id)}>Upload Evidence</button>
-                            </div>}
+                            {showElement &&
+                                <div className={'flex-column'} style={{ width: '30%' }}>
+                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value)}>Save Answer</button>
+                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null)}>Clear Answer</button>
+                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Upload Evidence <input type="file" multiple onChange={(e) => {uploadEvidence(e, answer.answer_id, answer.question_id, answer.assessment_id);}} style={{display: 'none'}}/></label>
+                                </div>}
                         </div>
                         ))}
                 </div>

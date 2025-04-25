@@ -135,6 +135,21 @@
     color: white;
 }
 
+.assessment-button-file-upload {
+    margin-left: 1rem;
+    background-color: darkred;
+    width: 150px;
+    height: 40px;
+    color: white;
+    /*padding: 8px 16px;*/
+    cursor: pointer;
+    /*display: inline-block;*/
+    border: none;
+    text-align: center;
+    font-size: 13.3px;
+    line-height: 40px;
+}
+
 .assessment-button-small {
     margin-left: 1rem;
     width: 100px;
@@ -143,6 +158,13 @@
     background-color: #1E448A;
     color: white;
     font-size: 0.6rem;
+}
+
+.selected-files{
+    border: 1px solid lightgray;
+    margin-top: 3rem;
+    padding: 5px;
+    min-width: 125px;
 }
 
 /* ======ManageFrameworks.css===== */

@@ -1,7 +1,10 @@
 # routers/answers_controller.py
-from fastapi import APIRouter, Depends, HTTPException, status
+import os
+import shutil
+
+from fastapi import APIRouter, Depends, HTTPException, status, Form, UploadFile, File
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 import uuid
 
 from ..repositories import answer_repository
@@ -41,9 +44,29 @@ def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
     return answer_repository.create_answer(db=db, answer=answer)
 
 @router.post("/update_answer", response_model=schemas.AnswerResponse)
-def update_answer(request: schemas.UpdateAnswerRequest, db: Session = Depends(get_db)):
+def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form(None), files: List[UploadFile] = File(None) , db: Session = Depends(get_db)):
     try:
+        request = schemas.UpdateAnswerRequest(answer_id=answer_id, answer_value=answer_value)
         db_answer = answer_repository.update_answer(answer=request, db=db)
+        if files and any(file.filename for file in files):
+            answer_repository.delete_existing_evidences(db=db, answer_id=db_answer.id)
+            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            evidence_directory = os.path.join(project_root, "uploads", str(db_answer.id))
+            os.makedirs(evidence_directory, exist_ok=True)
+            for file in files:
+                if file.filename:
+                    file_path = os.path.join(evidence_directory, file.filename)
+                    with open(file_path, "wb") as buffer:
+                        buffer.write(file.file.read())
+                        #alternative: shutil.copyfileobj(file.file, buffer)
+
+                    # Save file metadata to the database
+                    file_size = os.path.getsize(file_path)
+                    file_type = file.content_type or "application/octet-stream"
+
+                    evidence = schemas.EvidenceCreate(filename=file.filename, file_size=file_size, file_type=file_type, filepath=file_path, answer_id=db_answer.id)
+                    answer_repository.update_evidence(evidence=evidence, db=db)
+
         return db_answer
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error updating answer: {str(e)}")

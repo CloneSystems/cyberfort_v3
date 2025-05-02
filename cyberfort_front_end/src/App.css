@@ -160,11 +160,16 @@
     font-size: 0.6rem;
 }
 
-.selected-files{
+.upload-evidence-box {
     border: 1px solid lightgray;
-    margin-top: 3rem;
-    padding: 5px;
-    min-width: 125px;
+    display: flex;
+    min-height: 3rem;
+    overflow-x: scroll;
+    list-style-type: none;
+    white-space: nowrap;
+    line-height: 3rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 /* ======ManageFrameworks.css===== */

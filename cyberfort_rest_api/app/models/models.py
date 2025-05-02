@@ -81,8 +81,6 @@ class Evidence(Base):
     filepath = Column(String(255), nullable=False)
     file_type = Column(String(100), nullable=False)
     file_size = Column(Integer, nullable=False)
-    assessment_id = Column(UUID(as_uuid=True), ForeignKey("assessments.id"))
-    question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id"))
     answer_id = Column(UUID(as_uuid=True), ForeignKey("answers.id", ondelete="SET NULL"), nullable=True)
     uploaded_at = Column(DateTime, default=func.now())
 

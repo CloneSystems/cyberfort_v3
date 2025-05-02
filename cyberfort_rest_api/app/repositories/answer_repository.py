@@ -1,4 +1,7 @@
 # crud.py
+import os
+import shutil
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 import uuid
@@ -33,6 +36,29 @@ def update_answer(answer: UpdateAnswerRequest, db: Session):
         db.commit()
         db.refresh(db_answer)
     return db_answer
+
+def delete_existing_evidences(answer_id: uuid.UUID, db: Session):
+    # Delete database records
+    db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id).delete()
+    db.commit()
+
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    evidence_directory = os.path.join(project_root, "uploads", str(answer_id))
+
+    # Check if directory exists before attempting to delete it
+    if os.path.exists(evidence_directory):
+        shutil.rmtree(evidence_directory)  # This removes the folder and all its contents
+
+    return
+
+def update_evidence(evidence: schemas.EvidenceCreate ,db: Session):
+    # Create new evidence
+    db_evidence = models.Evidence(**evidence.model_dump())
+    db.add(db_evidence)
+    db.commit()
+    db.refresh(db_evidence)
+    return db_evidence
+
 
 def update_assessment_answers(db: Session, answers: list[UpdateAnswerRequest]):
     for answer in answers:
@@ -73,7 +99,26 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
         .all()
     )
 
-    return results
+    # Convert SQLAlchemy results to a list of dictionaries that we can modify
+    result_list = [result._asdict() for result in results]
+
+    # Add evidence files for each answer
+    for result_dict in result_list:
+        evidence_files = db.query(models.Evidence).filter(models.Evidence.answer_id == result_dict['answer_id']).all()
+
+        # Convert evidence files to serializable dictionaries
+        result_dict['files'] = [
+            {
+                'id': str(file.id),
+                'name': file.filename,
+                'type': file.file_type,
+                'size': file.file_size,
+                'path': file.filepath
+            }
+            for file in evidence_files
+        ]
+
+    return result_list
 
 
 def delete_answers_for_assessment(db, assessment_id):

@@ -8,9 +8,6 @@ import useFrameworksStore from "../store/useFrameworksStore.ts";
 import useAssessmentsStore, {Answer, AnswerUpdateRequest, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
-import {paddingLeft} from "html2canvas/dist/types/css/property-descriptors/padding";
-// import html2canvas from 'html2canvas';
-// import jsPDF from 'jspdf';
 
 const AssessmentPage = () => {
 
@@ -26,7 +23,6 @@ const AssessmentPage = () => {
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
     const [selectedAssessment, setSelectedAssessment] = useState<string | undefined>(undefined);
     const [showElement, setShowElement] = useState<boolean>(true);
-    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
     //Constants
     const framework_options = frameworks.map(framework => ({
@@ -108,12 +104,12 @@ const AssessmentPage = () => {
 
     }
 
-    const saveAnswer = async (answerId: string, answerValue: string | null) => {
-        console.log(answerId, answerValue);
-        const ans: AnswerUpdateRequest = { answer_id: answerId, answer_value: answerValue };
+    const saveAnswer = async (answerId: string, answerValue: string | null, files: File[] | null) => {
+        console.log(answerId, answerValue, files);
+        const ans: AnswerUpdateRequest = { answer_id: answerId, answer_value: answerValue, files: files };
         const success = await updateAnswerPermanently(ans);
         if (!success) {
-            api.error({message: 'Answer Update Failed', description: 'Api not responding...' + error, duration: 4,})
+            api.error({message: 'Answer Update Failed', description: 'Save Answer Failed!' + error, duration: 4,})
         }else {
             api.success({message: 'Answer Update Success', description: 'Answer updated.', duration: 4,})
         }
@@ -152,14 +148,15 @@ const AssessmentPage = () => {
         }
     };
 
-    const uploadEvidence = (event: ChangeEvent<HTMLInputElement>, answer_id: string, question_id: string, assessment_id: string) => {
-        if (event.target.files) {
-            // Convert FileList to array and store in state
-            const filesArray = Array.from(event.target.files);
-            setSelectedFiles(filesArray);
-            console.log(filesArray, answer_id, question_id, assessment_id);
-            // Here you would handle the actual upload to your backend
-            // For example: sendFilesToServer(filesArray, answer.answer_id, answer.question_id, answer.assessment_id);
+    const attachFilesToAnswer = (e: ChangeEvent<HTMLInputElement>, question_id: string) => {
+        const files = e.target.files;
+        if (files) {
+            // Get the current answer value for this question
+            const answer = answers.find(a => a.question_id === question_id);
+            const currentValue = answer ? answer.answer_value : null;
+
+            // Update the answer with both the current value and new files
+            updateAnswerLocally(question_id, currentValue, Array.from(files));
         }
     };
 
@@ -209,24 +206,19 @@ const AssessmentPage = () => {
                                     <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
                                     <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
-                                <div className="selected-files">
-                                    {selectedFiles.length > 0 && (
-                                        <div style={{overflowY:'scroll', maxHeight:'6rem'}}>
-                                            <p style={{paddingLeft:'1rem'}}>{selectedFiles.length} file(s) selected:</p>
-                                            <ul>
-                                                {selectedFiles.map((file, index) => (
-                                                    <li key={index}>{file.name}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </div>
+                                <p style={{paddingLeft:'1rem', marginTop:'3rem', marginBottom:'0'}}>{answer.files?.length} file(s) selected:</p>
+                                <ul className={'upload-evidence-box'}>
+                                    {answer.files?.map((file, index) => (
+                                        <li key={index}>{file.name} {index !== (answer.files?.length ?? 0) - 1 ? <span> ,</span> : null}</li>
+                                    ))}
+                                </ul>
                             </div>
                             {showElement &&
                                 <div className={'flex-column'} style={{ width: '30%' }}>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value)}>Save Answer</button>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null)}>Clear Answer</button>
-                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Upload Evidence <input type="file" multiple onChange={(e) => {uploadEvidence(e, answer.answer_id, answer.question_id, answer.assessment_id);}} style={{display: 'none'}}/></label>
+                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value, answer.files)}>Save Answer</button>
+                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null, null)}>Clear Answer</button>
+                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach Evidence(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
+                                    {(answer.files?.length ?? 0) > 0 ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => console.log('downloading files')}>Download Files</button>) : null}
                                 </div>}
                         </div>
                         ))}

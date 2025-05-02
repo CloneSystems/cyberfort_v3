@@ -139,6 +139,14 @@ class UpdateAnswerRequest(BaseModel):
 class AssessmentAnswersRequest(BaseModel):
     assessment_id: str
 
+class EvidenceFileResponse(BaseModel):
+    id: str
+    name: str
+    type: str
+    size: int
+    path: str
+
+
 class AssessmentAnswersResponse(BaseModel):
     answer_id: uuid.UUID
     assessment_id: uuid.UUID
@@ -148,15 +156,14 @@ class AssessmentAnswersResponse(BaseModel):
     question_description: Optional[str]
     is_question_mandatory: bool
     framework_names: str
+    files: List[EvidenceFileResponse] = []
 
 # Evidence schemas
 class EvidenceBase(BaseModel):
     filename: str
     file_type: str
     file_size: int
-    assessment_id: uuid.UUID
-    question_id: uuid.UUID
-    answer_id: Optional[uuid.UUID] = None
+    answer_id: uuid.UUID
 
 class EvidenceCreate(EvidenceBase):
     filepath: str

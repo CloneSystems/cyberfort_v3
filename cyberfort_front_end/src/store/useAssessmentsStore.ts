@@ -22,11 +22,13 @@ export interface Answer {
     question_description: string | null;
     is_question_mandatory: boolean;
     framework_names: string;
+    files: File[] | null;
 }
 
 export interface AnswerUpdateRequest {
     answer_id: string
     answer_value: string | null;
+    files: File[] | null;
 }
 
 export interface insertAssessment {
@@ -55,7 +57,7 @@ interface AssessmentsStore {
     clearAssessments: () => void;
     fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
     clearAnswers: () => void;
-    updateAnswerLocally: (questionId: string, value: string | null) => void;
+    updateAnswerLocally: (questionId: string, value: string | null, files?: File[] | null) => void;
     updateAnswerPermanently: (answer: AnswerUpdateRequest) => Promise<boolean>;
     saveAssessmentAnswers: () => Promise<boolean>;
     deleteAssessment: (assessment_id:string | undefined) => Promise<boolean>;
@@ -101,33 +103,48 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         }
     },
 
-    updateAnswerLocally: (questionId: string, value: string | null) => {
+    updateAnswerLocally: (questionId: string, value: string | null, files?: File[] | null) => {
         set((state) => ({
             answers: state.answers.map(answer =>
                 answer.question_id === questionId
-                    ? { ...answer, answer_value: value }
+                    ? { ...answer, answer_value: value, ...(files !== undefined && {files}) }
                     : answer
             )
         }));
+        console.log(get().answers);
     },
 
     updateAnswerPermanently: async (answer: AnswerUpdateRequest) => {
         set({ loading: true, error: null });
-        const payload = JSON.stringify(answer);
-        console.log('Request payload:', payload);
+
+        // const answer_payload = JSON.stringify({answer_id: answer.answer_id, answer_value: answer.answer_value});
+
+        const formData = new FormData();
+        formData.append('answer_id', answer.answer_id);
+        formData.append('answer_value', answer.answer_value === null ? '' : answer.answer_value);
+        if(answer.files && answer.files.length > 0 && answer.files[0].id) {
+            answer.files.forEach(file => formData.append('files', file));
+        }
+
+        console.log('Request payload:', answer);
+        console.log('Files to upload:', answer.files ? answer.files.map(file => ({
+            name: file.name,
+            type: file.type,
+            size: file.size
+        })) : 'No files');
+
         try {
             const response = await fetch('http://localhost:8000/answers/update_answer', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
-                body: payload
+                headers: {...useAuthStore.getState().getAuthHeader()},
+                body: formData
             });
             if (!response.ok) {return false;}
-            // const answers = await response.json();
             set({loading: false});
             return true;
         } catch (error) {
             set({
-                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                error: error instanceof Error ? error.message : 'Failed to save answer!',
                 loading: false
             });
             return false;
@@ -282,6 +299,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
             }
 
             const answers = await response.json();
+            console.log('Answers:', answers);
             set({
                 answers: answers,
                 loading: false

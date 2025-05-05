@@ -32,7 +32,7 @@ def create_answer(db: Session, answer: schemas.AnswerCreate):
 def update_answer(answer: UpdateAnswerRequest, db: Session):
     db_answer = db.query(models.Answer).filter(models.Answer.id == uuid.UUID(answer.answer_id)).first()
     if db_answer:
-        db_answer.value = answer.answer_value
+        db_answer.value = answer.answer_value if answer.answer_value != "" else None
         db.commit()
         db.refresh(db_answer)
     return db_answer

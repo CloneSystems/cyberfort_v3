@@ -71,6 +71,14 @@ def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error updating answer: {str(e)}")
 
+@router.post("/delete_answer")
+def delete_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
+    try:
+        db_answer = answer_repository.delete_answer(db=db, answer_id=answer_id)
+        return db_answer
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error deleting answer: {str(e)}")
+
 @router.post("/update_assessment_answers")
 def update_assessment_answers(request: List[schemas.UpdateAnswerRequest], db: Session = Depends(get_db)):
     try:

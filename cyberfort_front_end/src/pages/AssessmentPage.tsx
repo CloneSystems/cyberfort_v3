@@ -13,7 +13,7 @@ const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -115,6 +115,16 @@ const AssessmentPage = () => {
         }
     };
 
+    const clearAnswer = async (questionId: string, answerId: string) => {
+        const success = await deleteAnswerPermanently(answerId);
+        if (!success) {
+            api.error({message: 'Answer Cleared Failed', description: 'Clear Answer Failed!' + error, duration: 4,})
+        }else {
+            updateAnswerLocally(questionId, null, null);
+            api.success({message: 'Answer Cleared Success', description: 'Answer Cleared.', duration: 4,})
+        }
+    }
+
     const saveAssessment = async () => {
         const success = await saveAssessmentAnswers();
         if (!success) {
@@ -159,7 +169,6 @@ const AssessmentPage = () => {
             updateAnswerLocally(question_id, currentValue, Array.from(files));
         }
     };
-
 
     const hideElements = () => {
         setShowElement(!showElement);
@@ -216,7 +225,7 @@ const AssessmentPage = () => {
                             {showElement &&
                                 <div className={'flex-column'} style={{ width: '30%' }}>
                                     <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value, answer.files)}>Save Answer</button>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => updateAnswerLocally(answer.question_id, null, null)}>Clear Answer</button>
+                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => clearAnswer(answer.question_id, answer.answer_id)}>Clear Answer</button>
                                     <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach Evidence(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
                                     {(answer.files?.length ?? 0) > 0 ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => console.log('downloading files')}>Download Files</button>) : null}
                                 </div>}

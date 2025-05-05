@@ -59,6 +59,7 @@ interface AssessmentsStore {
     clearAnswers: () => void;
     updateAnswerLocally: (questionId: string, value: string | null, files?: File[] | null) => void;
     updateAnswerPermanently: (answer: AnswerUpdateRequest) => Promise<boolean>;
+    deleteAnswerPermanently: (answer_id: string) => Promise<boolean>;
     saveAssessmentAnswers: () => Promise<boolean>;
     deleteAssessment: (assessment_id:string | undefined) => Promise<boolean>;
     removeAssessmentFromState: (assessment_id:string) => void;
@@ -114,6 +115,29 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         console.log(get().answers);
     },
 
+    deleteAnswerPermanently: async (answer_id: string) => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify({id: answer_id});
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch('http://localhost:8000/answers/delete_answer', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
+                body: payload
+            });
+            if (!response.ok) {return false;}
+            // const data = await response.json();
+            set({loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
+    },
+
     updateAnswerPermanently: async (answer: AnswerUpdateRequest) => {
         set({ loading: true, error: null });
 
@@ -122,7 +146,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         const formData = new FormData();
         formData.append('answer_id', answer.answer_id);
         formData.append('answer_value', answer.answer_value === null ? '' : answer.answer_value);
-        if(answer.files && answer.files.length > 0 && answer.files[0].id) {
+        if(answer.files && answer.files.length > 0 && answer.files[0].lastModified) {
             answer.files.forEach(file => formData.append('files', file));
         }
 

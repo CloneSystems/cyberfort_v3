@@ -1,8 +1,11 @@
 # crud.py
 import os
 import shutil
+import zipfile
+from io import BytesIO
+from typing import List
 
-from sqlalchemy import func
+from sqlalchemy import func, distinct
 from sqlalchemy.orm import Session
 import uuid
 
@@ -50,6 +53,57 @@ def delete_existing_evidences(answer_id: uuid.UUID, db: Session):
         shutil.rmtree(evidence_directory)  # This removes the folder and all its contents
 
     return
+
+
+def get_answer_id_for_evidences(db: Session, evidence_ids: List[str]) -> str:
+    """
+    Get the common answer_id for a list of evidence IDs.
+    Returns None if evidences belong to different answers or don't exist.
+    """
+    result = db.query(distinct(models.Evidence.answer_id)) \
+        .filter(models.Evidence.id.in_(evidence_ids)) \
+        .all()
+
+    # Check if there's exactly one answer_id (all evidence belongs to same answer)
+    if len(result) == 1:
+        return str(result[0][0])
+    return None
+
+
+def create_zip_file(db: Session, evidence_ids: List[str]) -> BytesIO:
+    """
+    Creates a zip file containing all evidence files for the given evidence IDs.
+    Assumes all evidence IDs belong to the same answer.
+    """
+    # Get the common answer_id for all evidence
+    answer_id = get_answer_id_for_evidences(db, evidence_ids)
+    if not answer_id:
+        raise ValueError("The selected files don't belong to the same answer or don't exist")
+
+    # Create in-memory zip buffer
+    zip_buffer = BytesIO()
+
+    # Path to the uploads folder for this answer
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    answer_directory = os.path.join(project_root, "uploads", answer_id)
+
+    # Check if directory exists
+    if not os.path.exists(answer_directory):
+        raise ValueError(f"Upload directory for answer {answer_id} not found")
+
+    # Create zip file from the answer directory
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        # Walk through the directory
+        for root, _, files in os.walk(answer_directory):
+            for file in files:
+                file_path = os.path.join(root, file)
+                # Calculate arcname (path within zip) relative to parent directory
+                arcname = os.path.relpath(file_path, os.path.dirname(answer_directory))
+                zip_file.write(file_path, arcname=arcname)
+
+    zip_buffer.seek(0)
+    return zip_buffer
+
 
 def update_evidence(evidence: schemas.EvidenceCreate ,db: Session):
     # Create new evidence

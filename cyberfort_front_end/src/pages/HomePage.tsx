@@ -1,6 +1,4 @@
 // src/pages/HomePage.tsx
-import { useEffect, useState } from "react";
-import useAuthStore from "../store/useAuthStore";
 import HeaderBar from "../components/HeaderBar.tsx";
 import {MenuProps, Table} from 'antd';
 import { Menu } from 'antd';
@@ -12,46 +10,7 @@ import {columns, data, DataType, onChange} from "../data/homeAssessmentHistoryDa
 
 
 const HomePage = () => {
-    const [, setUserData] = useState<never>();
-    const [, setLoading] = useState<boolean>(false);
-    const [, setError] = useState<string | null>(null);
 
-    // Get token and authentication status from auth store
-    const { isAuthenticated, getAuthHeader } = useAuthStore();
-
-    const fetchProtectedData = async () => {
-        setLoading(true);
-        setError(null);
-
-        try {
-            const authHeader = getAuthHeader();
-
-            const response = await fetch('http://localhost:8000/api/user/profile', {
-                headers: {
-                    ...authHeader,
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch user data');
-            }
-
-            const data = await response.json();
-            setUserData(data);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Something went wrong');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // Automatically fetch user data when the component mounts if authenticated
-    useEffect(() => {
-        if (isAuthenticated) {
-            fetchProtectedData().then(r => console.log(r));
-        }
-    }, [isAuthenticated]);
 
     const onClick: MenuProps['onClick'] = (e) => {
         console.log('click ', e);

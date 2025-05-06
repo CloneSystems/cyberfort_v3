@@ -83,6 +83,9 @@ class FrameworksQuestionsResponse(BaseModel):
 class OnlyIdInStringFormat(BaseModel):
     id: str
 
+class OnlyIdsInStringFormat(BaseModel):
+    ids: List[str]
+
 class AssessmentBase(BaseModel):
     name: str
     framework_id: uuid.UUID

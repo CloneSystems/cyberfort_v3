@@ -5,7 +5,12 @@ import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {ChangeEvent, useEffect, useRef, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
-import useAssessmentsStore, {Answer, AnswerUpdateRequest, FrameworkAndUser} from "../store/useAssessmentsStore.ts";
+import useAssessmentsStore, {
+    Answer,
+    AnswerUpdateRequest,
+    CustomFile,
+    FrameworkAndUser
+} from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
 
@@ -13,7 +18,7 @@ const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -170,6 +175,22 @@ const AssessmentPage = () => {
         }
     };
 
+    const downloadAnswerFilesAsZip = async (files: CustomFile[] | null) => {
+        if (!files || files.length === 0 || files.some(file => !file.id)){
+            api.error({message: 'Download Files Failed!', description: 'There are no files or file(s) id missing!' + error, duration: 4,})
+            return;
+        }
+        const fileIds = files.map(file => file.id);
+        console.log('fileIds: ' + fileIds);
+
+        const success = await downloadZip(fileIds);
+        if (!success) {
+            api.error({message: 'Assessment Update Failed', description: 'Api not responding...' + error, duration: 4,})
+        }else {
+            api.success({message: 'Assessment Update Success', description: 'Assessment updated.', duration: 4,})
+        }
+    }
+
     const hideElements = () => {
         setShowElement(!showElement);
     }
@@ -226,8 +247,8 @@ const AssessmentPage = () => {
                                 <div className={'flex-column'} style={{ width: '30%' }}>
                                     <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value, answer.files)}>Save Answer</button>
                                     <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => clearAnswer(answer.question_id, answer.answer_id)}>Clear Answer</button>
-                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach Evidence(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
-                                    {(answer.files?.length ?? 0) > 0 ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => console.log('downloading files')}>Download Files</button>) : null}
+                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach File(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
+                                    { (answer.files?.length ?? 0) > 0 && answer.files?.some(file => !file.lastModified) ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => downloadAnswerFilesAsZip(answer.files)}>Download File(s)</button>) : null}
                                 </div>}
                         </div>
                         ))}

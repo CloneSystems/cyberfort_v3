@@ -5,12 +5,15 @@ node_modules/
 .venv/
 venv/
 
+#Fastapi uploaded files
+cyberfort_rest_api/app/uploads/*
+
 # IDE files
 .idea/
 
 # Environment files
-.env
-*.env
+# .env
+# *.env
 
 # Build files
 /dist

@@ -6,7 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException, status, Form, UploadFile,
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import uuid
+from fastapi.responses import StreamingResponse
+from starlette.responses import FileResponse
 
+from ..dtos.schemas import OnlyIdInStringFormat, OnlyIdsInStringFormat
 from ..repositories import answer_repository
 from ..dtos import schemas
 from .. import models
@@ -72,12 +75,29 @@ def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error updating answer: {str(e)}")
 
 @router.post("/delete_answer")
-def delete_answer(answer_id: uuid.UUID, db: Session = Depends(get_db)):
+def delete_answer(request: OnlyIdInStringFormat, db: Session = Depends(get_db)):
     try:
-        db_answer = answer_repository.delete_answer(db=db, answer_id=answer_id)
+        request = schemas.UpdateAnswerRequest(answer_id=request.id, answer_value=None)
+        db_answer = answer_repository.update_answer(answer=request, db=db)
+        if db_answer:
+            answer_repository.delete_existing_evidences(db=db, answer_id=db_answer.id)
         return db_answer
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error deleting answer: {str(e)}")
+
+
+@router.post("/download_zip")
+def download_zip(request: OnlyIdsInStringFormat, db: Session = Depends(get_db)):
+    if not request.ids or len(request.ids) == 0:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No file IDs provided")
+    try:
+        zip_buffer = answer_repository.create_zip_file(db, evidence_ids=request.ids)
+        return StreamingResponse(zip_buffer,media_type="application/zip",headers={"Content-Disposition": "attachment; filename=evidence.zip"})
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"Error downloading ZIP file: {str(e)}")
+
 
 @router.post("/update_assessment_answers")
 def update_assessment_answers(request: List[schemas.UpdateAnswerRequest], db: Session = Depends(get_db)):

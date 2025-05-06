@@ -13,6 +13,12 @@ export interface Assessment {
     completed_at:string;
 }
 
+// Custom File type with path property
+export interface CustomFile extends File {
+    path?: string;
+    id?: string;
+}
+
 export interface Answer {
     answer_id: string;
     assessment_id: string;
@@ -22,13 +28,13 @@ export interface Answer {
     question_description: string | null;
     is_question_mandatory: boolean;
     framework_names: string;
-    files: File[] | null;
+    files: CustomFile[] | null;
 }
 
 export interface AnswerUpdateRequest {
     answer_id: string
     answer_value: string | null;
-    files: File[] | null;
+    files: CustomFile[] | null;
 }
 
 export interface insertAssessment {
@@ -63,6 +69,7 @@ interface AssessmentsStore {
     saveAssessmentAnswers: () => Promise<boolean>;
     deleteAssessment: (assessment_id:string | undefined) => Promise<boolean>;
     removeAssessmentFromState: (assessment_id:string) => void;
+    downloadZip: (fileIds: (string | undefined)[]) => Promise<boolean>;
 }
 
 const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
@@ -79,6 +86,41 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         set(state => ({
             assessments: state.assessments.filter(assessment => assessment.id !== assessment_id)
         }));
+    },
+
+    downloadZip : async ( fileIds: (string | undefined)[] ) => {
+        set({ loading: true, error: null });
+        const payload = JSON.stringify({ids: fileIds});
+        console.log('Request payload:', payload);
+        try {
+            const response = await fetch("http://localhost:8000/answers/download_zip", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: payload,
+            });
+
+            if (!response.ok) {return false;}
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", "files.zip");
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            set({loading: false});
+            return true;
+        }
+        catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create assessment',
+                loading: false
+            });
+            return false;
+        }
     },
 
     deleteAssessment: async (assessment_id:string | undefined) => {

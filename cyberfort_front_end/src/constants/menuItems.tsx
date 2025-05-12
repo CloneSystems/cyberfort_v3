@@ -20,6 +20,16 @@ export const MenuItems = () => {
             ],
         },
         {
+            key: '4.0',
+            label: <Link href="/policy_registration">Policy Registration</Link>,
+            icon: <AppstoreOutlined />,
+        },
+        {
+            key: '5.0',
+            label: <Link href="/risk_assessment">Risk Assessment</Link>,
+            icon: <AppstoreOutlined />,
+        },
+        {
             key: '2.0',
             label: 'Scanning Tools',
             icon: <SettingOutlined />,

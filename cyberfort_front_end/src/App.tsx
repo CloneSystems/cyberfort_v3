@@ -7,6 +7,8 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import AssessmentPage from "./pages/AssessmentPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
 import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
+import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
+import RiskAssessmentPage from "./pages/RiskAssessmentPage.tsx";
 
 function App() {
     return (
@@ -28,6 +30,18 @@ function App() {
                     <Route path="/assessment">
                         <ProtectedRoute>
                             <AssessmentPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/policy_registration">
+                        <ProtectedRoute>
+                            <PolicyRegistrationPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/risk_assessment">
+                        <ProtectedRoute>
+                            <RiskAssessmentPage />
                         </ProtectedRoute>
                     </Route>
 

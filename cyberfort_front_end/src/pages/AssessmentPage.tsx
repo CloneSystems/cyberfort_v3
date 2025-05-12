@@ -18,7 +18,7 @@ const AssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, saveAssessmentAnswers, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
+    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -130,14 +130,14 @@ const AssessmentPage = () => {
         }
     }
 
-    const saveAssessment = async () => {
-        const success = await saveAssessmentAnswers();
-        if (!success) {
-            api.error({message: 'Assessment Update Failed', description: 'Api not responding...' + error, duration: 4,})
-        }else {
-            api.success({message: 'Assessment Update Success', description: 'Assessment updated.', duration: 4,})
-        }
-    }
+    // const saveAssessment = async () => {
+    //     const success = await saveAssessmentAnswers();
+    //     if (!success) {
+    //         api.error({message: 'Assessment Update Failed', description: 'Api not responding...' + error, duration: 4,})
+    //     }else {
+    //         api.success({message: 'Assessment Update Success', description: 'Assessment updated.', duration: 4,})
+    //     }
+    // }
 
     const deleteAssessmentAndAnswers = async () => {
         if (!selectedAssessment) {
@@ -146,7 +146,7 @@ const AssessmentPage = () => {
         }
 
         // Use native browser confirm - guaranteed to work regardless of React version
-        const confirmed = window.confirm('This action will delete the selected assessment and its answers. Do you want to proceed?');
+        const confirmed = window.confirm('This action will delete the selected assessment and its answers with all uploaded files! Do you want to proceed?');
 
         if (confirmed) {
             const success = await deleteAssessment(selectedAssessment);
@@ -216,7 +216,7 @@ const AssessmentPage = () => {
                             {showElement && <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
                             {showElement && <div>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
-                                <button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>
+                                {/*<button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>*/}
                                 <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'darkred'}}>Delete Assessment</button>
                             </div>}
                         </div>

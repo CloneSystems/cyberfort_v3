@@ -177,11 +177,15 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
 
 def delete_answers_for_assessment(db, assessment_id):
     db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
-    if db_assessment:
-        db.delete(db_assessment)
-        db_answers_for_assessment = db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).all()
-        for db_answer in db_answers_for_assessment:
-            db.delete(db_answer)
-        db.commit()
+    if not db_assessment:
+        return None
+
+    db_answers_for_assessment = db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).all()
+    for db_answer in db_answers_for_assessment:
+        delete_existing_evidences(db_answer.id, db)
+        db.delete(db_answer)
+
+    db.delete(db_assessment)
+    db.commit()
 
     return db_assessment

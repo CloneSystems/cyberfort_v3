@@ -13,6 +13,7 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     role = Column(String(50), default="user")
+    organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"))
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
@@ -24,6 +25,7 @@ class Framework(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False)
     description = Column(Text)
+    organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"))
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -84,6 +86,15 @@ class Evidence(Base):
     answer_id = Column(UUID(as_uuid=True), ForeignKey("answers.id", ondelete="SET NULL"), nullable=True)
     uploaded_at = Column(DateTime, default=func.now())
 
+class Organisations(Base):
+    __tablename__ = "organisations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(255), nullable=False)
+    domain = Column(String(255), nullable=True)
+    logopath = Column(String(255), nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
 class Notification(Base):
     __tablename__ = "notifications"

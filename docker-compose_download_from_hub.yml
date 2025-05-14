@@ -3,7 +3,7 @@ version: '3.8'
 
 services:
   zap-service:
-    image: miaritisnestor/zap-proxy-rest-api-wrapper:v1
+    image: miaritisnestor/zap-proxy-rest-api-wrapper:v1.1.0
     ports:
       - "8000:8000"
       - "8080:8080"

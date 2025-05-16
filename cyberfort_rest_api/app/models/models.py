@@ -92,7 +92,7 @@ class Organisations(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False)
     domain = Column(String(255), nullable=True)
-    logopath = Column(String(255), nullable=True)
+    logo = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

@@ -30,7 +30,7 @@ def create_user(user: schemas.UserCreate,db: Session = Depends(get_db),current_u
         )
 
 
-@router.get("/", response_model=List[schemas.UserResponse])
+@router.get("/", response_model=List[schemas.FullUserResponse])
 def read_users(skip: int = 0,limit: int = 100,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"])) ): # Only admins can list all users
     users = user_repository.get_users(db, skip=skip, limit=limit)
     return users
@@ -42,6 +42,35 @@ def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db),
         return user
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
+
+@router.post("/create_organisation", response_model=schemas.OrganisationResponse)
+def create_organisation(request: schemas.OrganisationRequest, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        # Check if id is provided in the request
+        if hasattr(request, 'id') and request.id is not None:
+            # Call update_organisation function if id exists
+            organisation = user_repository.update_organisation(db, organisation_id=uuid.UUID(request.id), request=request)
+        else:
+            # Call create_organisation if no id is provided
+            organisation = user_repository.create_organisation(db, request=request)
+        return organisation
+    except ValueError as e:
+        # Catch the specific ValueError and return it as a 400 Bad Request
+        if "Organisation with this name already exists" in str(e):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        # Re-raise other ValueErrors as 500 errors
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while processing the organisation: {str(e)}")
+
+@router.get("/get_all_organisations", response_model=List[schemas.OrganisationResponse])
+def get_all_organisations(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        organisations = user_repository.get_all_organisations(db)
+        return organisations
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all organisations: {str(e)}")
 
 @router.get("/truncate_all_database_tables")
 def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))):

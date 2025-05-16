@@ -1,4 +1,5 @@
 # crud.py
+from fastapi import HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 import uuid
@@ -18,7 +19,18 @@ def get_current_user_by_email(db: Session, email: str):
     return db.query(models.User).filter(models.User.email == email, models.User.is_active == True).first()
 
 def get_users(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.User).offset(skip).limit(limit).all()
+    return db.query(
+        models.User.id,
+        models.User.email,
+        models.User.role,
+        models.User.is_active,
+        models.Organisations.name.label("organisation"),  # Match FullUserResponse field name
+        models.Organisations.logo.label("organisationLogo")  # Match FullUserResponse field name with camelCase
+    ).join(
+        models.Organisations,
+        models.User.organisation_id == models.Organisations.id,
+        isouter=True
+    ).offset(skip).limit(limit).all()
 
 
 def create_user(db: Session, user: schemas.UserCreate):
@@ -107,3 +119,43 @@ def drop_all_database_tables(db: Session):
         db.rollback()
         print(f"Error dropping tables: {e}")
         raise
+
+
+def check_organization_name_exists(db: Session, org_name: str) -> bool:
+    return db.query(models.Organisations).filter(models.Organisations.name == org_name).first() is not None
+
+
+def create_organisation(db: Session, request: schemas.OrganisationRequest):
+    if check_organization_name_exists(db, request.name):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="Organisation with this name already exists")
+
+    db_organisation = models.Organisations(
+        name=request.name,
+        domain=request.domain,
+        logo=request.logo,
+    )
+    db.add(db_organisation)
+    db.commit()
+    db.refresh(db_organisation)
+    return db_organisation
+
+
+def get_all_organisations(db):
+    return db.query(models.Organisations).all()
+
+
+def update_organisation(db: Session, organisation_id: uuid.UUID, request: schemas.OrganisationRequest):
+    # Get the organisation by id
+    db_organisation = db.query(models.Organisations).filter(models.Organisations.id == organisation_id).first()
+    if db_organisation is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"Organisation with id {organisation_id} not found")
+
+    # Update the organisation attributes
+    db_organisation.name = request.name
+    db_organisation.domain = request.domain
+    db_organisation.logo = request.logo
+
+    # Commit the changes
+    db.commit()
+    db.refresh(db_organisation)
+    return db_organisation

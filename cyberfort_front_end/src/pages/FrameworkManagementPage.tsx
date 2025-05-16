@@ -39,29 +39,16 @@ const ManageFrameworks: React.FC = () => {
 
             if (!newFrameworkName || newFrameworkName.trim() === '') {
                 // Show error notification if name is empty, null, or undefined
-                api.error({
-                    message: 'Framework Creation Failed',
-                    description: 'Framework name cannot be empty!',
-                    duration: 4,
-                });
+                api.error({message: 'Framework Creation Failed', description: 'Framework name cannot be empty!', duration: 4,});
                 return;
             }
-
             //api call
             const success = await createFramework(newFrameworkName, newFrameworkDescription);
 
             if (success) {
-                api.success({
-                    message: 'Framework Creation Success',
-                    description: 'Framework created.',
-                    duration: 4,
-                })
+                api.success({message: 'Framework Creation Success', description: 'Framework created.', duration: 4,})
             } else {
-                api.error({
-                    message: 'Framework Creation Failed',
-                    description: 'Api not responding...',
-                    duration: 4,
-                });
+                api.error({message: 'Framework Creation Failed', description: 'Api not responding...', duration: 4,});
             }
 
             // Clear the input fields

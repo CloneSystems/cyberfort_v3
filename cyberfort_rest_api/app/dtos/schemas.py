@@ -28,6 +28,26 @@ class UserResponse(UserBase):
     class Config:
         orm_mode = True
 
+class FullUserResponse(BaseModel):
+    id: uuid.UUID
+    email: EmailStr
+    role: str
+    is_active: bool
+    organisation: str
+    organisationLogo: str
+
+class OrganisationRequest(BaseModel):
+    id: Optional[str] = None
+    name: str
+    domain: str
+    logo: Optional[str] = None
+
+class OrganisationResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    domain: str
+    logo: Optional[str] = None
+
 # Framework schemas
 class FrameworkBase(BaseModel):
     name: str

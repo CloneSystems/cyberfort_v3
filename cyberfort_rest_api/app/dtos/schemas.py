@@ -8,7 +8,8 @@ import uuid
 class UserBase(BaseModel):
     name: str
     email: EmailStr
-    role: str = "user"
+    role_id: str
+    organisation_id: str
     is_active: bool = True
 
 class UserCreate(UserBase):
@@ -31,10 +32,12 @@ class UserResponse(UserBase):
 class FullUserResponse(BaseModel):
     id: uuid.UUID
     email: EmailStr
-    role: str
+    role_id: uuid.UUID
+    organisation_id: uuid.UUID
     is_active: bool
-    organisation: str
-    organisationLogo: str
+    role_name: str
+    organisation_name: str
+    organisation_logo: Optional[str] = None
 
 class OrganisationRequest(BaseModel):
     id: Optional[str] = None
@@ -47,6 +50,12 @@ class OrganisationResponse(BaseModel):
     name: str
     domain: str
     logo: Optional[str] = None
+
+
+class RoleResponse(BaseModel):
+    id: uuid.UUID
+    role_name: str
+
 
 # Framework schemas
 class FrameworkBase(BaseModel):
@@ -220,3 +229,5 @@ class NotificationResponse(NotificationBase):
 class FrameworkQuestionsCreate(BaseModel):
     framework_ids: List[str]
     questions: List[QuestionBase]
+
+

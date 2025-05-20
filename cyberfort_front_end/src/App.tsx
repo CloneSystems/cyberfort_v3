@@ -10,6 +10,7 @@ import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
 import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
 import RiskAssessmentPage from "./pages/RiskAssessmentPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
+import SelfEvaluationPage from "./pages/SelfEvaluationPage.tsx";
 
 function App() {
     return (
@@ -31,6 +32,12 @@ function App() {
                     <Route path="/assessment">
                         <ProtectedRoute>
                             <AssessmentPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/self_evaluation">
+                        <ProtectedRoute>
+                            <SelfEvaluationPage />
                         </ProtectedRoute>
                     </Route>
 

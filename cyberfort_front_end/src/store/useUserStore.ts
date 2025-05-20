@@ -8,19 +8,26 @@ export interface Organisation{
     logo: string;
 }
 
+export interface Role{
+    id: string;
+    role_name: string;
+}
+
 export interface User {
     id: string;
     email: string;
-    role: string;
+    role_id: string;
+    organisation_id: string;
     is_active: boolean;
-    organisation: string;
-    organisationLogo: string | undefined;
+    role_name: string;
+    organisation_name: string;
+    organisation_logo: string | undefined;
 }
 
 export interface UseUserStore {
     //variables
     organisations: Organisation[];
-    // currentOrg: Organisation;
+    roles: Role[];
     current_user: User;
     users: User[];
     loading: boolean;
@@ -28,13 +35,18 @@ export interface UseUserStore {
     //functions
     fetchCurrentUser: () => Promise<boolean>;
     fetchUsers: () => Promise<boolean>;
+    fetchOrganisationUsers: (id: string) => Promise<boolean>;
+    fetchRoles: () => Promise<boolean>;
     fetchOrganisations: () => Promise<boolean>;
     createOrUpdateOrganisation: (name:string, domain:string, logo:string, id: string | null) => Promise<boolean>;
+    createUser: (email:string, password:string,role_id:string, organisation_id:string) => Promise<boolean>;
+    updateUser: (email:string, password:string, role_id:string, user_id:string) => Promise<boolean>;
 }
 
 const useUserStore = create<UseUserStore>(set => ({
     //variables
     organisations: [],
+    roles: [],
     // currentOrg: {} as Organisation,
     current_user: {} as User,
     users: [],
@@ -59,6 +71,7 @@ const useUserStore = create<UseUserStore>(set => ({
                 return false
             }
             const data = await response.json();
+            console.log(data);
             set({current_user: data, loading: false});
             return true;
         } catch (error) {
@@ -90,6 +103,121 @@ const useUserStore = create<UseUserStore>(set => ({
             console.error('Error fetching users:', error);
             set({
                 error: error instanceof Error ? error.message : 'Failed to fetch users',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    fetchOrganisationUsers: async (id: string) => {
+        set({loading:true, error: null});
+        const payload = JSON.stringify({id: id});
+        console.log('Request payload:', payload);
+        try{
+            const response = await fetch('http://localhost:8000/users/fetch_organisation_users',{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: payload
+            });
+
+            if(!response.ok){
+                return false;
+            }
+
+            const data = await response.json();
+            set({users: data, loading: false});
+            return true;
+        }catch (error){
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch Οrganisation users',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    fetchRoles: async () => {
+        set({ loading: true, error: null });
+        try{
+            const response = await fetch('http://localhost:8000/users/get_all_roles', {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+            if (!response.ok) {
+                return false
+            }
+            const data = await response.json();
+            console.log(data);
+            set({roles: data, loading: false});
+            return true;
+        } catch (error) {
+            console.error('Error fetching roles:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch roles',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    createUser: async (email:string, password:string,role_id:string, organisation_id:string) => {
+        set({loading:true, error: null});
+        const payload = JSON.stringify({email:email, password:password, role_id:role_id, organisation_id:organisation_id, is_active:true});
+        console.log('Request payload:', payload);
+        try{
+            const response = await fetch('http://localhost:8000/users/create_user_in_organisation',{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: payload
+            });
+
+            if(!response.ok){
+                return false;
+            }
+
+            const data = await response.json();
+            set({users: data, loading: false});
+            return true;
+        }catch (error){
+            set({
+                error: error instanceof Error ? error.message : 'Failed to create user',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    updateUser: async (email:string, password:string,role_id:string, user_id:string) => {
+        const payload = JSON.stringify({email:email, password:password, role_id:role_id, user_id:user_id});
+        set({loading:true, error: null});
+        console.log('Request payload:', payload);
+        try{
+            const response = await fetch('http://localhost:8000/users/update_user_in_organisation',{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: payload
+            });
+
+            if(!response.ok){
+                return false;
+            }
+
+            const data = await response.json();
+            set({users: data, loading: false});
+            return true;
+        }catch (error){
+            set({
+                error: error instanceof Error ? error.message : 'Failed to update user',
                 loading: false
             });
             return false;

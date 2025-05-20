@@ -12,7 +12,7 @@ from ..services.auth_service import get_current_active_user, check_user_role
 router = APIRouter(prefix="/users", tags=["users"], responses={404: {"description": "Not found"}})
 
 @router.post("/", response_model=schemas.UserResponse, status_code=status.HTTP_201_CREATED)
-def create_user(user: schemas.UserCreate,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))): # Only admins can create users
+def create_user(user: schemas.UserCreate,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))): # Only admins can create users
     try:
         db_user = user_repository.get_user_by_email(db, email=str(user.email))
         if db_user:
@@ -31,15 +31,25 @@ def create_user(user: schemas.UserCreate,db: Session = Depends(get_db),current_u
 
 
 @router.get("/", response_model=List[schemas.FullUserResponse])
-def read_users(skip: int = 0,limit: int = 100,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"])) ): # Only admins can list all users
+def read_users(skip: int = 0,limit: int = 100,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"])) ): # Only admins can list all users
     users = user_repository.get_users(db, skip=skip, limit=limit)
     return users
 
-@router.post("/get_current_user_by_email", response_model=schemas.SimpleUserResponse)
+@router.post("/fetch_organisation_users", response_model=List[schemas.FullUserResponse])
+def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+    try:
+        organisation_id = request.id
+        users = user_repository.get_organisation_users(db, organisation_id=organisation_id)
+        return users
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
+
+@router.post("/get_current_user_by_email", response_model=schemas.FullUserResponse)
 def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)): #check if token is valid! - route protection
     try:
-        user = user_repository.get_current_user_by_email(db, email=str(request.email))
-        return user
+        user = user_repository.get_user_by_email(db, email=str(request.email))
+        response = schemas.FullUserResponse(id=user.id, email=user.email, role_id=user.role_id, organisation_id=user.organisation_id, is_active=user.is_active, role_name=user.role_name, organisation_name=user.organisation_name, organisation_logo=user.organisation_logo)
+        return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
 
@@ -72,8 +82,16 @@ def get_all_organisations(db: Session = Depends(get_db), current_user: schemas.U
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all organisations: {str(e)}")
 
+@router.get("/get_all_roles", response_model=List[schemas.RoleResponse])
+def get_all_roles(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+    try:
+        roles = user_repository.get_all_roles(db)
+        return roles
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all roles: {str(e)}")
+
 @router.get("/truncate_all_database_tables")
-def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))):
+def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
     try:
         user_repository.truncate_all_database_tables(db)
         return {"message": "All tables truncated successfully"}
@@ -84,7 +102,7 @@ def truncate_all_database_tables(db: Session = Depends(get_db),current_user: sch
         )
 
 @router.get("/drop_all_database_tables")
-def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))):
+def truncate_all_database_tables(db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
     try:
         user_repository.drop_all_database_tables(db)
         return {"message": "All tables truncated successfully"}
@@ -129,7 +147,7 @@ def update_user(user_id: uuid.UUID,user_update: schemas.UserCreate,db: Session =
 
 
 @router.delete("/{user_id}") #status_code=status.HTTP_204_NO_CONTENT
-def delete_user(user_id: uuid.UUID,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["admin"]))): # Only admins can delete users
+def delete_user(user_id: uuid.UUID,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))): # Only admins can delete users
     try:
         db_user = user_repository.get_user(db, user_id=user_id)
         if db_user is None:

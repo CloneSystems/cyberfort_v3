@@ -12,12 +12,19 @@ class User(Base):
     name = Column(String(255), nullable=False)
     email = Column(String(255), unique=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(String(50), default="user")
+    role_id = Column(UUID(as_uuid=True), ForeignKey("roles.id"))
     organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"))
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    role_name = Column(String(50), unique=True, nullable=False)
+    created_at = Column(DateTime, default=func.now())
 
 class Framework(Base):
     __tablename__ = "frameworks"

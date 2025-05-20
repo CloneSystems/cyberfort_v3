@@ -42,21 +42,59 @@ env_path = current_dir / ".env"
 load_dotenv(dotenv_path=env_path)
 
 # Get admin credentials from environment or config
-admin_email = EmailStr(os.getenv("ADMIN_EMAIL", "admin@clone-systems.com"))
-admin_password = os.getenv("ADMIN_PASSWORD", "admin")  # Always provide a default value
+super_admin_email = EmailStr(os.getenv("ADMIN_EMAIL", "superadmin@clone-systems.com"))
+super_admin_password = os.getenv("ADMIN_PASSWORD", "superadmin")  # Always provide a default value
 
 # Check if admin password is set
-if not admin_password:
+if not super_admin_password:
     logger.warning("ADMIN_PASSWORD environment variable is not set. Using DEFAULT password. Consider setting a secure password in production.")
 
 # Create the super admin only for the first time.
 db = next(get_db())  # Ensure get_db() is properly iterated to retrieve the session
 try:
-    db_user = user_repository.get_user_by_email(db, email="admin@clone-systems.com")
+    # Create initial roles if they don't exist
+    logger.info("Creating initial roles...if they don't exist already.")
+    roles = [
+        {"role_name": "super_admin"},
+        {"role_name": "org_admin"},
+        {"role_name": "org_user"}
+    ]
+
+    role_ids = {}
+    for role in roles:
+        db_role = db.query(models.Role).filter(models.Role.role_name == role["role_name"]).first()
+        if not db_role:
+            new_role = models.Role(role_name=role["role_name"])
+            db.add(new_role)
+            db.commit()
+            db.refresh(new_role)
+            logger.info(f"Created role: {role['role_name']} with ID: {new_role.id}")
+            role_ids[role["role_name"]] = new_role.id
+        else:
+            logger.info(f"Role {role['role_name']} already exists with ID: {db_role.id}")
+            role_ids[role["role_name"]] = db_role.id
+
+    # Create initial organization if it doesn't exist
+    logger.info("Creating initial organization... if it doesn't exist already.")
+    db_org = db.query(models.Organisations).filter(models.Organisations.name == "Clone Systems").first()
+    if not db_org:
+        org_request = schemas.OrganisationRequest(name="Clone Systems",domain="Cyber Security")
+        db_org = user_repository.create_organisation(db, org_request)
+        logger.info(f"Created organization: Clone Systems with ID: {db_org.id}")
+    else:
+        logger.info(f"Organization Clone Systems already exists with ID: {db_org.id}")
+
+    db_user = user_repository.get_user_by_email(db, email="superadmin@clone-systems.com")
     if not db_user:
-        super_admin = schemas.UserCreate(name="Super Admin",email=admin_email,password=admin_password,role="admin",is_active=True)
+        super_admin = schemas.UserCreate(
+            name="Super Admin",
+            email=super_admin_email,
+            password=super_admin_password,
+            role_id=str(role_ids["super_admin"]),
+            organisation_id=str(db_org.id),
+            is_active=True)
         user_repository.create_user(db, user=super_admin)
-        logger.info(f"Super Admin user created with email: {admin_email}")
+        logger.info(f"Super Admin user created with email: {super_admin_email}")
     else:
         logger.info("Super Admin user already exists, skipping creation")
 except Exception as e:

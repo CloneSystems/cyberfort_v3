@@ -4,7 +4,7 @@ import {
     EditOutlined,
     HomeOutlined,
     LockOutlined, PaperClipOutlined,
-    SettingOutlined, UsergroupAddOutlined
+    SettingOutlined, SnippetsOutlined, UsergroupAddOutlined
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
@@ -19,6 +19,7 @@ export const MenuItems = () => {
 
         { key: '1.1', label: <Link href="/home">Dashboard</Link>, icon: <HomeOutlined />},
         { key: '1.2', label: <Link href="/assessment">New Assessment</Link>, icon: <EditOutlined />},
+        { key: '1.3', label: <Link href="/self_evaluation">Self Evaluation</Link>, icon: <SnippetsOutlined />},
         {key: '4.0', label: <Link href="/policy_registration">Policy Registration</Link>, icon: <AuditOutlined />,},
         {key: '5.0', label: <Link href="/risk_assessment">Risk Assessment</Link>, icon: <CompassOutlined />,},
         {key: '6.0', label: <Link href="/update_password">Update Password</Link>, icon: <LockOutlined />,},

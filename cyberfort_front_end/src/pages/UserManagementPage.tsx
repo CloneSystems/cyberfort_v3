@@ -1,5 +1,5 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, notification, Select, SelectProps, Space} from "antd";
+import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useUserStore from "../store/useUserStore.ts";
@@ -7,7 +7,7 @@ import useUserStore from "../store/useUserStore.ts";
 
 const UserManagementPage = () => {
 
-    const {createOrUpdateOrganisation, fetchOrganisations, organisations, fetchUsers, error, users} = useUserStore();
+    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser} = useUserStore();
 
     const [api, contextHolder] = notification.useNotification();
     const [orgName, setOrgName] = useState<string>('');
@@ -16,16 +16,26 @@ const UserManagementPage = () => {
 
 
     // State Declarations
-    const [newFrameworkName, setNewFrameworkName] = useState<string>('');
     const [orgSelectedId, setOrgSelectedId] = useState<string>('');
     const [userSelectedId, setUserSelectedId] = useState<string>('');
     const [userEmail, setUserEmail] = useState<string>('');
+    const [userPassword, setUserPassword] = useState<string>('');
+    const [roleSelectedId, setRoleSelectedId] = useState<string>('');
     const [userRole, setUserRole] = useState<string>('');
+    const [elementIsDisabled, setElementIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
         fetchOrganisations();
-        fetchUsers();
+        fetchRoles();
     }, []);
+
+    useEffect(() => {
+        if(!orgSelectedId) {
+            setElementIsDisabled(true);
+        } else {
+            setElementIsDisabled(false);
+        }
+    }, [orgSelectedId]);
 
     //====Constants
     const optionsOrg = organisations.map(org => ({
@@ -36,23 +46,39 @@ const UserManagementPage = () => {
     const optionsUser = users.map(user => ({
         value: user.id,
         label: user.email,
-    }))
+    }));
+
+    const optionsRole = roles.map(role => ({
+        value: role.id,
+        label: role.role_name,
+    }));
 
     //Component Functions
     const filterOption: SelectProps['filterOption'] = (input, option) =>
         (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase());
 
-    const handleOrgChange = (value: string) => {
+    const handleOrgChange = async (value: string) => {
         setOrgSelectedId(value);
         console.log(organisations);
         setOrgName(organisations.find(org => org.id === value)?.name ?? '');
         setOrgDomain(organisations.find(org => org.id === value)?.domain ?? '');
         setLogoImage(organisations.find(org => org.id === value)?.logo ?? '');
+        const success = await fetchOrganisationUsers(value);
+        if(!success){
+            api.error({message: 'fetch organisation users failed!', description: error, duration: 4,});
+        }
     };
 
     const handleUserChange = (value: string) => {
         setUserSelectedId(value);
         setUserEmail(users.find(user => user.id === value)?.email ?? '');
+        setRoleSelectedId(users.find(user => user.id === value)?.role_id ?? '');
+        setUserRole(users.find(user => user.id === value)?.role_name ?? '');
+    }
+
+    const handleRoleChange = (value: string) => {
+        setRoleSelectedId(value);
+        setUserRole(roles.find(role => role.id === value)?.role_name ?? '');
     }
 
     const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -98,17 +124,45 @@ const UserManagementPage = () => {
         setLogoImage(undefined);
     }
 
+    const handleAddOrUpdateUser = async () => {
+        if(!userEmail || userEmail.trim() === '' || !userPassword || userPassword.trim() === '' || !roleSelectedId || roleSelectedId.trim() === '' || !orgSelectedId || orgSelectedId.trim() === '') {
+            api.error({message: 'Fill User Fields.', description: 'Email, Password, Role cannot be empty!', duration: 4,});
+            return;
+        }
+
+        let success = false;
+
+        if(!userSelectedId){
+            success = await createUser(userEmail, userPassword, roleSelectedId, orgSelectedId); //create user
+        }else{
+            success = await updateUser(userEmail, userPassword, roleSelectedId, userSelectedId); //update user
+        }
+
+        if (success) {
+            api.success({message: 'User Creation Success', description: 'User created/updated.', duration: 4,});
+        } else {
+            api.error({message: 'User Creation Failed', description: error, duration: 4,});
+        }
+        setUserEmail('');
+        setUserPassword('');
+        setRoleSelectedId('');
+
+    }
+
     const clearOrg = () => {
         setOrgSelectedId('');
         setOrgName('');
         setOrgDomain('');
         setLogoImage(undefined);
+        clearUser();
     }
 
     const clearUser = () => {
         setUserSelectedId('');
         setUserEmail('');
+        setRoleSelectedId('');
         setUserRole('');
+        setUserPassword('');
     }
 
     return (
@@ -134,16 +188,16 @@ const UserManagementPage = () => {
                     </div>
                     <h1 className="framework-title" style={{marginTop:'4rem'}}>Manage Users</h1>
                     <div className="framework-controls">
-                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="email" onChange={handleUserChange} options={optionsUser} filterOption={filterOption} value={userSelectedId || undefined}/>
+                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="email" onChange={handleUserChange} options={optionsUser} filterOption={filterOption} value={userSelectedId || undefined} disabled={elementIsDisabled}/>
                         <button className="add-button" onClick={clearUser}>Clear User</button>
                         <button className="delete-button" onClick={()=>console.log('')}>Delete User</button>
                     </div>
                     <div className="framework-controls">
-                        <input type="text" className="framework-input" placeholder="email" value={userEmail} onChange={(e) => console.log(e.target.value)}/>
-                        <input type="password" className="framework-input" placeholder="password" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
-                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="role" onChange={()=>console.log('')} options={optionsOrg} optionRender={(option) => (<Space>{option.data.label}</Space>)}/>
-                        <button className="add-button" onClick={()=>console.log('')}>Add New User</button>
-                        <button className="add-button" onClick={()=>console.log('')}>Update User</button>
+                        <input type="text" className="framework-input" placeholder="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} disabled={elementIsDisabled}/>
+                        <input type="password" className="framework-input" placeholder="password" value={userPassword} onChange={(e) => setUserPassword(e.target.value)} disabled={elementIsDisabled}/>
+                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="role" onChange={()=>handleRoleChange} options={optionsRole} filterOption={filterOption} value={roleSelectedId || undefined} disabled={elementIsDisabled}/>
+                        <button className="add-button" onClick={()=>handleAddOrUpdateUser}>Add New User</button>
+                        <button className="add-button" onClick={()=>handleAddOrUpdateUser}>Update User</button>
 
                     </div>
                 </div>

@@ -13,7 +13,28 @@ def get_user(db: Session, user_id: uuid.UUID):
 
 
 def get_user_by_email(db: Session, email: str):
-    return db.query(models.User).filter(models.User.email == email).first()
+    result = db.query(models.User.id,models.User.email,models.User.hashed_password,models.User.role_id,models.User.organisation_id,models.User.is_active,models.Role.role_name,models.Organisations.name.label("organisation_name"),models.Organisations.logo.label("organisation_logo")
+    ).join(
+        models.Role, models.User.role_id == models.Role.id
+    ).join(
+        models.Organisations, models.User.organisation_id == models.Organisations.id, isouter=True
+    ).filter(models.User.email == email).first()
+
+    if not result:
+        return None
+
+    user = models.User()
+    user.id = result.id
+    user.email = result.email
+    user.hashed_password = result.hashed_password
+    user.role_id = result.role_id
+    user.organisation_id = result.organisation_id
+    user.is_active = result.is_active
+    user.role_name = result.role_name
+    user.organisation_name = result.organisation_name
+    user.organisation_logo = result.organisation_logo
+
+    return user
 
 def get_current_user_by_email(db: Session, email: str):
     return db.query(models.User).filter(models.User.email == email, models.User.is_active == True).first()
@@ -22,14 +43,20 @@ def get_users(db: Session, skip: int = 0, limit: int = 100):
     return db.query(
         models.User.id,
         models.User.email,
-        models.User.role,
+        models.User.role_id,
         models.User.is_active,
-        models.Organisations.name.label("organisation"),  # Match FullUserResponse field name
-        models.Organisations.logo.label("organisationLogo")  # Match FullUserResponse field name with camelCase
+        models.Role.role_name,
+        models.Organisations.id.label("organisation_id"),
+        models.Organisations.name.label("organisation_name"),
+        models.Organisations.logo.label("organisation_logo")
     ).join(
         models.Organisations,
         models.User.organisation_id == models.Organisations.id,
         isouter=True
+    ).join(
+        models.Role,
+        models.User.role_id == models.Role.id,
+        isouter=True  # Using outer join in case some users don't have a role assigned
     ).offset(skip).limit(limit).all()
 
 
@@ -38,13 +65,7 @@ def create_user(db: Session, user: schemas.UserCreate):
     # Hash the password securely
     hashed_password = get_password_hash(user.password)
 
-    db_user = models.User(
-        name=user.name,
-        email=str(user.email),
-        hashed_password=hashed_password,
-        role=user.role,
-        is_active=user.is_active
-    )
+    db_user = models.User(name=user.name,email=str(user.email),hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id,is_active=user.is_active)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -159,3 +180,28 @@ def update_organisation(db: Session, organisation_id: uuid.UUID, request: schema
     db.commit()
     db.refresh(db_organisation)
     return db_organisation
+
+
+def get_all_roles(db):
+    return db.query(models.Role).all()
+
+
+def get_organisation_users(db, organisation_id):
+    return db.query(
+        models.User.id,
+        models.User.email,
+        models.User.role_id,
+        models.User.is_active,
+        models.Role.role_name,
+        models.Organisations.id.label("organisation_id"),
+        models.Organisations.name.label("organisation_name"),
+        models.Organisations.logo.label("organisation_logo")
+    ).join(
+        models.Organisations,
+        models.User.organisation_id == models.Organisations.id,
+        isouter=True
+    ).join(
+        models.Role,
+        models.User.role_id == models.Role.id,
+        isouter=True
+    ).filter(models.User.organisation_id == organisation_id).all()

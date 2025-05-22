@@ -56,9 +56,9 @@ def read_assessments(skip: int = 0, limit: int = 100, db: Session = Depends(get_
     return assessments
 
 @router.post("/assessments_for_framework_and_user", response_model=List[schemas.AssessmentResponse])
-def get_assessments_for_framework(request: schemas.FrameworkAndUser, skip: int = 0, limit: int = 100,db: Session = Depends(get_db)):
+def get_assessments_for_framework(request: schemas.FrameworkAndUser, skip: int = 0, limit: int = 100,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        assessments = assessment_repository.get_assessments_for_framework_and_user(db, request=request, skip=skip, limit=limit)
+        assessments = assessment_repository.get_assessments_for_framework_and_user(db, request=request, current_user=current_user,skip=skip, limit=limit)
         return assessments
     except HTTPException:
         raise

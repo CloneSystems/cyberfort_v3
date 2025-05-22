@@ -183,7 +183,8 @@ const useUserStore = create<UseUserStore>(set => ({
             }
 
             const data = await response.json();
-            set({users: data, loading: false});
+            set(state => ({users: [...state.users, data], loading: false}));
+            console.log(useUserStore.getState().users);
             return true;
         }catch (error){
             set({
@@ -194,7 +195,7 @@ const useUserStore = create<UseUserStore>(set => ({
         }
     },
 
-    updateUser: async (email:string, password:string,role_id:string, user_id:string) => {
+    updateUser: async (email:string | null, password:string | null ,role_id:string | null, user_id:string) => {
         const payload = JSON.stringify({email:email, password:password, role_id:role_id, user_id:user_id});
         set({loading:true, error: null});
         console.log('Request payload:', payload);
@@ -213,7 +214,8 @@ const useUserStore = create<UseUserStore>(set => ({
             }
 
             const data = await response.json();
-            set({users: data, loading: false});
+            set(state => ({users: state.users.map(u => u.id === data.id ? data : u), loading: false}));
+            console.log(useUserStore.getState().users);
             return true;
         }catch (error){
             set({

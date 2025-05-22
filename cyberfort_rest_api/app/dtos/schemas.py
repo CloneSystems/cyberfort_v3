@@ -39,6 +39,20 @@ class FullUserResponse(BaseModel):
     organisation_name: str
     organisation_logo: Optional[str] = None
 
+
+class UserCreateInOrganisation(BaseModel):
+    email: EmailStr
+    password: str
+    role_id: str
+    organisation_id: str
+    is_active: bool
+
+class UserUpdateInOrganisation(BaseModel):
+    email: EmailStr
+    password: str
+    role_id: str
+    user_id: str
+
 class OrganisationRequest(BaseModel):
     id: Optional[str] = None
     name: str
@@ -229,5 +243,6 @@ class NotificationResponse(NotificationBase):
 class FrameworkQuestionsCreate(BaseModel):
     framework_ids: List[str]
     questions: List[QuestionBase]
+
 
 

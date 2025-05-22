@@ -7,17 +7,18 @@ import uuid
 from ..repositories import framework_repository, question_repository, answer_repository
 from ..dtos import schemas
 from ..database.database import get_db
+from ..services.auth_service import get_current_active_user
 
 router = APIRouter(prefix="/frameworks",tags=["frameworks"],responses={404: {"description": "Not found"}},)
 
 @router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
-def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db)):
-    return framework_repository.create_framework(db=db, framework=framework)
+def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    return framework_repository.create_framework(db=db, framework=framework, current_user=current_user)
 
 
 @router.get("/", response_model=List[schemas.FrameworkResponse])
-def read_frameworks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    frameworks = framework_repository.get_frameworks(db, skip=skip, limit=limit)
+def read_frameworks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    frameworks = framework_repository.get_frameworks(db, current_user=current_user ,skip=skip, limit=limit)
     return frameworks
 
 

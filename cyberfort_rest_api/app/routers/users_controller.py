@@ -36,7 +36,7 @@ def read_users(skip: int = 0,limit: int = 100,db: Session = Depends(get_db),curr
     return users
 
 @router.post("/fetch_organisation_users", response_model=List[schemas.FullUserResponse])
-def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         organisation_id = request.id
         users = user_repository.get_organisation_users(db, organisation_id=organisation_id)
@@ -52,6 +52,22 @@ def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db),
         return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
+
+@router.post("/create_user_in_organisation", response_model=schemas.FullUserResponse)
+def create_user_in_organisation(request: schemas.UserCreateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+    try:
+        user = user_repository.create_user_in_organisation(db, user=request)
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while creating the user in the organisation: {str(e)}")
+
+@router.post("/update_user_in_organisation", response_model=schemas.FullUserResponse)
+def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+    try:
+        user = user_repository.update_user_in_organisation(db, user=request)
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while updating the user in the organisation: {str(e)}")
 
 @router.post("/create_organisation", response_model=schemas.OrganisationResponse)
 def create_organisation(request: schemas.OrganisationRequest, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
@@ -77,13 +93,13 @@ def create_organisation(request: schemas.OrganisationRequest, db: Session = Depe
 @router.get("/get_all_organisations", response_model=List[schemas.OrganisationResponse])
 def get_all_organisations(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        organisations = user_repository.get_all_organisations(db)
+        organisations = user_repository.get_all_organisations(db, current_user= current_user)
         return organisations
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all organisations: {str(e)}")
 
 @router.get("/get_all_roles", response_model=List[schemas.RoleResponse])
-def get_all_roles(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+def get_all_roles(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         roles = user_repository.get_all_roles(db)
         return roles

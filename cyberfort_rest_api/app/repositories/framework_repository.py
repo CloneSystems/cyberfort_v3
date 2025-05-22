@@ -10,12 +10,19 @@ def get_framework(db: Session, framework_id: uuid.UUID):
     return db.query(models.Framework).filter(models.Framework.id == framework_id).first()
 
 
-def get_frameworks(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Framework).offset(skip).limit(limit).all()
+def get_frameworks(db: Session, current_user: schemas.UserBase ,skip: int = 0, limit: int = 100):
+    query = db.query(models.Framework)
+
+    if current_user.role_name != "super_admin":
+        query = query.filter(models.Framework.organisation_id == current_user.organisation_id)
+
+    return query.offset(skip).limit(limit).all()
 
 
-def create_framework(db: Session, framework: schemas.FrameworkCreate):
-    db_framework = models.Framework(**framework.model_dump())
+def create_framework(db: Session, framework: schemas.FrameworkCreate, current_user: schemas.UserBase):
+    # db_framework = models.Framework(**framework.model_dump())
+    # db_framework.organisation_id = current_user.organisation_id
+    db_framework = models.Framework(name=framework.name,description=framework.description,organisation_id=current_user.organisation_id)
     db.add(db_framework)
     db.commit()
     db.refresh(db_framework)

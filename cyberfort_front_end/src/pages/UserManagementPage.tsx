@@ -64,6 +64,7 @@ const UserManagementPage = () => {
         setOrgDomain(organisations.find(org => org.id === value)?.domain ?? '');
         setLogoImage(organisations.find(org => org.id === value)?.logo ?? '');
         const success = await fetchOrganisationUsers(value);
+        console.log('users: ', users);
         if(!success){
             api.error({message: 'fetch organisation users failed!', description: error, duration: 4,});
         }
@@ -124,28 +125,42 @@ const UserManagementPage = () => {
         setLogoImage(undefined);
     }
 
-    const handleAddOrUpdateUser = async () => {
+    const handleAddUser = async () => {
         if(!userEmail || userEmail.trim() === '' || !userPassword || userPassword.trim() === '' || !roleSelectedId || roleSelectedId.trim() === '' || !orgSelectedId || orgSelectedId.trim() === '') {
             api.error({message: 'Fill User Fields.', description: 'Email, Password, Role cannot be empty!', duration: 4,});
             return;
         }
 
-        let success = false;
+        console.log('userSelectedId: ', userSelectedId);
 
-        if(!userSelectedId){
-            success = await createUser(userEmail, userPassword, roleSelectedId, orgSelectedId); //create user
-        }else{
-            success = await updateUser(userEmail, userPassword, roleSelectedId, userSelectedId); //update user
+        if(userSelectedId) {
+            api.error({message: 'There is a user selected.', description: 'Only update action allowed on existing user!', duration: 4,});
+            return;
         }
 
+        const success = await createUser(userEmail, userPassword, roleSelectedId, orgSelectedId); //create user
         if (success) {
-            api.success({message: 'User Creation Success', description: 'User created/updated.', duration: 4,});
+            api.success({message: 'User Creation Success', description: 'User created.', duration: 4,});
         } else {
             api.error({message: 'User Creation Failed', description: error, duration: 4,});
         }
-        setUserEmail('');
-        setUserPassword('');
-        setRoleSelectedId('');
+        clearUser()
+
+    }
+
+    const handleUpdateUser = async () => {
+        if(!userSelectedId || userSelectedId.trim() === ''){
+            api.error({message: 'No User selected.', description: 'You must select an existing user to update!', duration: 4,});
+            return;
+        }
+        console.log('userSelectedId: ', userSelectedId);
+        const success = await updateUser(userEmail, userPassword, roleSelectedId, userSelectedId);
+        if (success) {
+            api.success({message: 'Success', description: 'User updated.', duration: 4,});
+        } else {
+            api.error({message: 'Fail to update user', description: error, duration: 4,});
+        }
+        clearUser()
 
     }
 
@@ -195,9 +210,9 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} disabled={elementIsDisabled}/>
                         <input type="password" className="framework-input" placeholder="password" value={userPassword} onChange={(e) => setUserPassword(e.target.value)} disabled={elementIsDisabled}/>
-                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="role" onChange={()=>handleRoleChange} options={optionsRole} filterOption={filterOption} value={roleSelectedId || undefined} disabled={elementIsDisabled}/>
-                        <button className="add-button" onClick={()=>handleAddOrUpdateUser}>Add New User</button>
-                        <button className="add-button" onClick={()=>handleAddOrUpdateUser}>Update User</button>
+                        <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="role" onChange={handleRoleChange} options={optionsRole} filterOption={filterOption} value={roleSelectedId || undefined} disabled={elementIsDisabled}/>
+                        <button className="add-button" onClick={handleAddUser}>Add New User</button>
+                        <button className="add-button" onClick={handleUpdateUser}>Update User</button>
 
                     </div>
                 </div>

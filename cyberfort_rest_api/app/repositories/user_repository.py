@@ -72,6 +72,68 @@ def create_user(db: Session, user: schemas.UserCreate):
     return db_user
 
 
+def create_user_in_organisation(db, user):
+    #hash the password securely
+    hashed_password = get_password_hash(user.password)
+
+    # Get the role and organisation for names
+    role = db.query(models.Role).filter(models.Role.id == uuid.UUID(user.role_id)).first()
+    organisation = db.query(models.Organisations).filter(models.Organisations.id == uuid.UUID(user.organisation_id)).first()
+
+    #check if user email already exists
+    db_user = db.query(models.User).filter(models.User.email == user.email).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    db_user = models.User(name=user.email.split('@')[0], email=str(user.email), hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id, is_active=user.is_active)
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+
+
+    # Add the additional fields to the user object
+    db_user.role_name = role.role_name
+    db_user.organisation_name = organisation.name
+    db_user.organisation_logo = organisation.logo
+
+    return db_user
+
+
+def update_user_in_organisation(db, user):
+    try:
+        # Get the role and organisation for names
+        role = db.query(models.Role).filter(models.Role.id == uuid.UUID(user.role_id)).first()
+
+        # Find the user with user.user_id and if exists update the user
+        db_user = db.query(models.User).filter(models.User.id == user.user_id).first()
+        if db_user:
+            # Update the user attributes
+            if user.email is not None:
+                db_user.email = str(user.email)
+            if user.password is not None and user.password != "":
+                # Hash the password securely
+                hashed_password = get_password_hash(user.password)
+                db_user.hashed_password = hashed_password
+            if user.role_id is not None:
+                db_user.role_id = user.role_id
+
+            organisation = db.query(models.Organisations).filter(models.Organisations.id == db_user.organisation_id).first()
+
+            # Commit the changes to the database
+            db.commit()
+            db.refresh(db_user)
+
+            # Add the additional fields to the user object for the response
+            db_user.role_name = role.role_name
+            db_user.organisation_name = organisation.name
+            db_user.organisation_logo = organisation.logo
+
+        # Return the updated user object with all required fields
+        return db_user
+    except Exception as e:
+        print(f"Error updating user: {e}")
+        raise HTTPException(status_code=500, detail="Error updating user")
+
+
 def update_user(db: Session, user_id: uuid.UUID, user: schemas.UserCreate):
 
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
@@ -161,8 +223,17 @@ def create_organisation(db: Session, request: schemas.OrganisationRequest):
     return db_organisation
 
 
-def get_all_organisations(db):
-    return db.query(models.Organisations).all()
+def get_all_organisations(db, current_user):
+    user_with_role = db.query(models.User, models.Role.role_name).join(
+        models.Role, models.User.role_id == models.Role.id
+    ).filter(models.User.id == current_user.id).first()
+
+    if user_with_role.role_name == "super_admin":
+        return db.query(models.Organisations).all()
+    else:
+        return db.query(models.Organisations).filter(
+            models.Organisations.id == current_user.organisation_id
+        ).all()
 
 
 def update_organisation(db: Session, organisation_id: uuid.UUID, request: schemas.OrganisationRequest):
@@ -205,3 +276,4 @@ def get_organisation_users(db, organisation_id):
         models.User.role_id == models.Role.id,
         isouter=True
     ).filter(models.User.organisation_id == organisation_id).all()
+

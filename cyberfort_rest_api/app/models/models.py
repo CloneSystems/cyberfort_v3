@@ -103,6 +103,30 @@ class Organisations(Base):
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
+class RuleCategories(Base):
+    __tablename__ = "rule_categories"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    category_name = Column(String(255), nullable=False)
+    created_at = Column(DateTime, default=func.now())
+
+class Rules(Base):
+    __tablename__ = "rules"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    rule_category_id = Column(UUID(as_uuid=True), ForeignKey("rule_categories.id"), nullable=False)
+    rule_title = Column(String(255), nullable=False)
+    rule_text = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=func.now())
+
+class RuleParameters(Base):
+    __tablename__ = "rule_parameters"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    rule_category_id = Column(UUID(as_uuid=True), ForeignKey("rule_categories.id"), nullable=False)
+    parameter_name = Column(String(255), nullable=False)
+    parameter_value = Column(String(255), nullable=False)
+
 class Notification(Base):
     __tablename__ = "notifications"
 

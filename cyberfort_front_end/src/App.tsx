@@ -7,7 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import AssessmentPage from "./pages/AssessmentPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
 import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
-import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
+import RuleRegistrationPage from "./pages/RuleRegistrationPage.tsx";
 import RiskAssessmentPage from "./pages/RiskAssessmentPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
 import SelfEvaluationPage from "./pages/SelfEvaluationPage.tsx";
@@ -41,9 +41,9 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/policy_registration">
+                    <Route path="/rule_registration">
                         <ProtectedRoute>
-                            <PolicyRegistrationPage />
+                            <RuleRegistrationPage />
                         </ProtectedRoute>
                     </Route>
 

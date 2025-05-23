@@ -11,7 +11,7 @@ const SelfEvaluationPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <h3 className={'page-title'}>Self Evaluation</h3>
-
+                    <iframe src="http://localhost:5173" width="1920px" height="1080px" frameborder="0"></iframe>
                 </div>
             </div>
         </div>

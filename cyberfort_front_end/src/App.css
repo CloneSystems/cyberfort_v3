@@ -337,5 +337,23 @@
     box-shadow: 0 0 0 2px rgba(43, 67, 128, 0.2);
 }
 
-/*user management page*/
+/*rule registration page*/
+.left_area{
+    border: 1px solid red;
+    width: 69%;
+    min-width: 500px;
+}
 
+.right_area{
+    border: 1px solid blue;
+    width: 29%;
+    min-width: 300px;
+}
+
+.styled-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #1E448A;
+    font-size: 14px;
+    font-weight: bold;
+}

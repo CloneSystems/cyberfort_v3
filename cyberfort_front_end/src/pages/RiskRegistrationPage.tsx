@@ -3,14 +3,14 @@ import {Menu} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 
 
-const RiskAssessmentPage = () => {
+const RiskRegistrationPage = () => {
     return (
         <div>
             <HeaderBar />
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
-                    <h3 className={'page-title'}>Risk Assessment</h3>
+                    <h3 className={'page-title'}>Risk Registration</h3>
 
                 </div>
             </div>
@@ -18,4 +18,4 @@ const RiskAssessmentPage = () => {
     );
 };
 
-export default RiskAssessmentPage;
+export default RiskRegistrationPage;

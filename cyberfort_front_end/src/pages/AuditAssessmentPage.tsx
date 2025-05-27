@@ -14,7 +14,7 @@ import useAssessmentsStore, {
 import useUserStore from "../store/useUserStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
 
-const AssessmentPage = () => {
+const AuditAssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
@@ -258,4 +258,4 @@ const AssessmentPage = () => {
     );
 };
 
-export default AssessmentPage;
+export default AuditAssessmentPage;

@@ -4,13 +4,13 @@ import HomePage from "./pages/HomePage.tsx"
 import NotFoundPage from "./pages/NotFoundPage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
-import AssessmentPage from "./pages/AssessmentPage.tsx";
+import AuditAssessmentPage from "./pages/AuditAssessmentPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
 import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
-import RuleRegistrationPage from "./pages/RuleRegistrationPage.tsx";
-import RiskAssessmentPage from "./pages/RiskAssessmentPage.tsx";
+import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
+import RiskRegistrationPage from "./pages/RiskRegistrationPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
-import SelfEvaluationPage from "./pages/SelfEvaluationPage.tsx";
+import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
 
 function App() {
     return (
@@ -29,27 +29,27 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/assessment">
+                    <Route path="/audit_assessment">
                         <ProtectedRoute>
-                            <AssessmentPage />
+                            <AuditAssessmentPage />
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/self_evaluation">
+                    <Route path="/product_registration">
                         <ProtectedRoute>
-                            <SelfEvaluationPage />
+                            <ProductRegistrationPage />
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/rule_registration">
+                    <Route path="/policies_registration">
                         <ProtectedRoute>
-                            <RuleRegistrationPage />
+                            <PolicyRegistrationPage />
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/risk_assessment">
+                    <Route path="/risk_registration">
                         <ProtectedRoute>
-                            <RiskAssessmentPage />
+                            <RiskRegistrationPage />
                         </ProtectedRoute>
                     </Route>
 

@@ -4,7 +4,7 @@ import {
     EditOutlined,
     HomeOutlined,
     LockOutlined, PaperClipOutlined, ProductOutlined,
-    SettingOutlined, SnippetsOutlined, UsergroupAddOutlined
+    SettingOutlined, UsergroupAddOutlined
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
@@ -18,11 +18,10 @@ export const MenuItems = () => {
     const items: MenuItem[] = [
 
         { key: '1.1.1', label: <Link href="/home">Dashboard</Link>, icon: <HomeOutlined />},
-        { key: '1.1.2', label: <Link href="/add_product">Add Product</Link>, icon: <ProductOutlined />},
-        { key: '1.2', label: <Link href="/assessment">New Assessment</Link>, icon: <EditOutlined />},
-        { key: '1.3', label: <Link href="/self_evaluation">Self Evaluation</Link>, icon: <SnippetsOutlined />},
-        {key: '4.0', label: <Link href="/rule_registration">Rule Registration</Link>, icon: <AuditOutlined />,},
-        {key: '5.1', label: <Link href="/risk_assessment">Risk Assessment</Link>, icon: <CompassOutlined />,},
+        { key: '1.1.2', label: <Link href="/product_registration">Product Registration</Link>, icon: <ProductOutlined />},
+        { key: '1.2', label: <Link href="/audit_assessment">Audit Assessment</Link>, icon: <EditOutlined />},
+        {key: '4.0', label: <Link href="/policies_registration">Policies Registration</Link>, icon: <AuditOutlined />,},
+        {key: '5.1', label: <Link href="/risk_registration">Risk Registration</Link>, icon: <CompassOutlined />,},
         {key: '5.2', label: <Link href="/compliance_checker">Compliance Checker</Link>, icon: <CheckCircleOutlined />,},
         {key: '6.0', label: <Link href="/update_password">Update Password</Link>, icon: <LockOutlined />,},
         {key: '2.0', label: 'Scanning Tools', icon: <SettingOutlined />,

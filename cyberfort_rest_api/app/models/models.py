@@ -103,29 +103,28 @@ class Organisations(Base):
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
-class RuleCategories(Base):
-    __tablename__ = "rule_categories"
+class Policies(Base):
+    __tablename__ = "policies"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    category_name = Column(String(255), nullable=False)
+    title = Column(String(255), nullable=False)
+    owner = Column(String(255), nullable=True)
+    status_id = Column(UUID(as_uuid=True), ForeignKey("policy_statuses.id"), nullable=False)
+    objective_title = Column(String(255), nullable=True)
+    objective_text = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
 
-class Rules(Base):
-    __tablename__ = "rules"
+class PolicyStatuses(Base):
+    __tablename__ = "policy_statuses"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    rule_category_id = Column(UUID(as_uuid=True), ForeignKey("rule_categories.id"), nullable=False)
-    rule_title = Column(String(255), nullable=False)
-    rule_text = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=func.now())
+    status = Column(String(50), nullable=False)
 
-class RuleParameters(Base):
-    __tablename__ = "rule_parameters"
+class PolicyFrameworks(Base):
+    __tablename__ = "policy_frameworks"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    rule_category_id = Column(UUID(as_uuid=True), ForeignKey("rule_categories.id"), nullable=False)
-    parameter_name = Column(String(255), nullable=False)
-    parameter_value = Column(String(255), nullable=False)
+    policy_id = Column(UUID(as_uuid=True), ForeignKey("policies.id"), primary_key=True)
+    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), primary_key=True)
 
 class Notification(Base):
     __tablename__ = "notifications"

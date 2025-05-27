@@ -339,15 +339,16 @@
 
 /*rule registration page*/
 .left_area{
-    border: 1px solid red;
+    /*border: 1px solid red;*/
     width: 69%;
     min-width: 500px;
 }
 
 .right_area{
-    border: 1px solid blue;
+    /*border: 1px solid #cccccc;*/
     width: 29%;
     min-width: 300px;
+    padding-top: 70px;
 }
 
 .styled-label {
@@ -356,4 +357,72 @@
     color: #1E448A;
     font-size: 14px;
     font-weight: bold;
+}
+
+.param-input-parent{
+    /*border: 1px solid #ccc;*/
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+    max-height: 700px;
+    overflow-y: auto;
+}
+
+.param-input{
+    /*flex: 1;*/
+    height: 40px;
+    min-height: 40px;
+    width: 90%;
+    min-width: 50px;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 16px;
+    margin-bottom: 1rem;
+}
+
+.param-input::placeholder{
+    color: #cccccc;
+}
+
+.standard-input{
+    height: 40px;
+    min-height: 40px;
+    width: 20%;
+    min-width: 150px;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 16px;
+    margin-bottom: 1rem;
+    margin-right: 1rem;
+}
+
+.standard-input::placeholder{
+    color: #cccccc;
+}
+
+.standard-item-row-container{
+    border: 1px solid red;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+
+}
+
+.standard-dropdown{
+    height: 40px;
+    min-height: 40px;
+    width: 20%;
+    min-width: 150px;
+    padding: 0 2px;
+    outline: none;
+    font-size: 16px;
+    margin-bottom: 1rem;
+    margin-right: 1rem;
 }

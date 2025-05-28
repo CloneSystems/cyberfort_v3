@@ -404,11 +404,23 @@
 }
 
 .standard-item-row-container{
-    border: 1px solid red;
+    /*border: 1px solid red;*/
     max-width: 1200px;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+
+}
+
+.simple-item-row-container{
+    /*border: 1px solid red;*/
+    max-width: 1200px;
+    display: flex;
+    flex-direction: row;
+    /*justify-content: space-between;*/
     align-items: center;
     flex-wrap: wrap;
     margin-top: 1rem;

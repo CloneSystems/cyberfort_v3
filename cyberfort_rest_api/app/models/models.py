@@ -110,15 +110,14 @@ class Policies(Base):
     title = Column(String(255), nullable=False)
     owner = Column(String(255), nullable=True)
     status_id = Column(UUID(as_uuid=True), ForeignKey("policy_statuses.id"), nullable=False)
-    objective_title = Column(String(255), nullable=True)
-    objective_text = Column(Text, nullable=True)
+    body = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
 
 class PolicyStatuses(Base):
     __tablename__ = "policy_statuses"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    status = Column(String(50), nullable=False)
+    status = Column(String(50), nullable=False) #Draft, Review, Ready for Approval, Approved
 
 class PolicyFrameworks(Base):
     __tablename__ = "policy_frameworks"
@@ -126,13 +125,51 @@ class PolicyFrameworks(Base):
     policy_id = Column(UUID(as_uuid=True), ForeignKey("policies.id"), primary_key=True)
     framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), primary_key=True)
 
-class Notification(Base):
-    __tablename__ = "notifications"
+class Objectives(Base):
+    __tablename__ = "objectives"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
-    message = Column(Text, nullable=False)
-    type = Column(String(50), nullable=False)
-    is_read = Column(Boolean, default=False)
-    related_id = Column(String(50))
+    title = Column(String(255), nullable=False)
+    body = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class PolicyObjectives(Base):
+    __tablename__ = "policy_objectives"
+
+    policy_id = Column(UUID(as_uuid=True), ForeignKey("policies.id"), primary_key=True)
+    objective_id = Column(UUID(as_uuid=True), ForeignKey("objectives.id"), primary_key=True)
+    order = Column(Integer, default=0)
+
+class Products(Base):
+    __tablename__ = "products"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    product_name = Column(String(255), nullable=False)
+    product_version = Column(String(255), nullable=False)
+    justification = Column(String(255), nullable=False)
+    product_status_id = Column(UUID(as_uuid=True), ForeignKey("product_statuses.id"), nullable=False)
+    economic_operator_id = Column(UUID(as_uuid=True), ForeignKey("economic_operators.id"), nullable=False)
+    product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=False)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class ProcuctStatuses(Base):
+    __tablename__ = "product_statuses"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    status = Column(String(50), nullable=False) #Live, Testing
+
+class EconomicOperators(Base):
+    __tablename__ = "economic_operators"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(255), nullable=False) #Manufacturer, Importer, Distributor
+
+class ProductTypes(Base):
+    __tablename__ = "product_types"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(255), nullable=False) #Hardware, Software
+
+#Criticality, Annexes(class with bullets, is it objective?, na vgazei class or highly critical?)?

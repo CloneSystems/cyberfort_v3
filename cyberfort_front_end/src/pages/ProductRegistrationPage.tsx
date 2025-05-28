@@ -1,6 +1,7 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, Select} from "antd";
+import {Menu, Select, Table} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
+import {columns, data, DataType, onChange} from "../data/homeAssessmentHistoryData.ts";
 
 
 const ProductRegistrationPage = () => {
@@ -22,6 +23,22 @@ const ProductRegistrationPage = () => {
                         <Select showSearch className='standard-dropdown' placeholder="Economic Operator" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select showSearch className='standard-dropdown' placeholder="Type of Prodcut" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select mode="multiple" className='standard-dropdown' placeholder="Criticality" /> {/*onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}*/}
+                    </div>
+                    <div className='simple-item-row-container'>
+                        <button className="add-button" onClick={()=>console.log('')}>Save</button>
+                        <button className="add-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Clear</button>
+                        <button className="delete-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Delete</button>
+                    </div>
+                    <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Products</h1>
+                        <Table <DataType>
+                            columns={columns}
+                            dataSource={data}
+                            onChange={onChange}
+                            showSorterTooltip={{ target: 'sorter-icon' }}
+                            style={{marginTop:'1rem'}}
+                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
+                        />
                     </div>
                 </div>
             </div>

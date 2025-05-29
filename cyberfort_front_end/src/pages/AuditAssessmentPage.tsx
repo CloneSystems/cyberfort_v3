@@ -204,16 +204,16 @@ const AuditAssessmentPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
 
                 <div className={'page-content'} ref={exportToPdfRef}>
-                    <h3 className={'page-title'}>Assessment
+                    <h3 className={'page-title'}>Audit Assessment
                         <span>
                             <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
                             <button className={'assessment-button-small'} onClick={()=>exportToPdf(exportToPdfRef.current, "assessment_report")}>Generate Report</button>
                         </span>
                     </h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
-                            <Select className={'framework-dropdown'} onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
-                            <Select className={'framework-dropdown'} onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
-                            {showElement && <input className={'assessment-input'} type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
+                            <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
+                            <Select className='standard-dropdown' onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
+                            {showElement && <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
                             {showElement && <div>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 {/*<button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>*/}

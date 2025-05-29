@@ -17,8 +17,6 @@ const ProductRegistrationPage = () => {
                         <input type="text" className="standard-input" placeholder="Product Name" />
                         <input type="text" className="standard-input" placeholder="Product Version" />
                         <input type="text" className="standard-input" placeholder="Justification" />
-                    </div>
-                    <div className='standard-item-row-container'>
                         <Select showSearch className='standard-dropdown' placeholder="Status" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select showSearch className='standard-dropdown' placeholder="Economic Operator" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select showSearch className='standard-dropdown' placeholder="Type of Prodcut" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}

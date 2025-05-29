@@ -32,10 +32,9 @@ function isTokenExpired(token: string): boolean {
     }
 }
 
-
+// The `persist` function is used to automatically save and sync the store’s state with the browser’s storage (in this case under the key `"auth-storage"`).
+// This ensures that authentication details are preserved across page reloads.
 const useAuthStore = create<AuthStore>()(
-    // The `persist` function is used to automatically save and sync the store’s state with the browser’s storage (in this case under the key `"auth-storage"`).
-    // This ensures that authentication details are preserved across page reloads.
     persist(
         (set, get) => ({
             isAuthenticated: false,
@@ -70,8 +69,8 @@ const useAuthStore = create<AuthStore>()(
             logout: () => {
                 // Update state
                 set({ isAuthenticated: false, user: null, token: null });
-                // Remove from localStorage if needed
-                localStorage.removeItem('auth-storage');
+                // Remove from sessionStorage
+                sessionStorage.removeItem('auth-storage');
             },
             getAuthHeader: () => {
                 const token = get().token;
@@ -86,10 +85,21 @@ const useAuthStore = create<AuthStore>()(
 
                 return undefined;
             }
-
         }),
         {
-            name: 'auth-storage', // unique name for localStorage
+            name: 'auth-storage',
+            storage: {
+                getItem: (name) => {
+                    const value = sessionStorage.getItem(name);
+                    return value ? JSON.parse(value) : null;
+                },
+                setItem: (name, value) => {
+                    sessionStorage.setItem(name, JSON.stringify(value));
+                },
+                removeItem: (name) => {
+                    sessionStorage.removeItem(name);
+                }
+            }
         }
     )
 )

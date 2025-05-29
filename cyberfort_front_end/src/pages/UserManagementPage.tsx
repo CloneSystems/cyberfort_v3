@@ -213,7 +213,6 @@ const UserManagementPage = () => {
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="role" onChange={handleRoleChange} options={optionsRole} filterOption={filterOption} value={roleSelectedId || undefined} disabled={elementIsDisabled}/>
                         <button className="add-button" onClick={handleAddUser}>Add New User</button>
                         <button className="add-button" onClick={handleUpdateUser}>Update User</button>
-
                     </div>
                 </div>
 

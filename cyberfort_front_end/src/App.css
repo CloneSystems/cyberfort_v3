@@ -387,8 +387,8 @@
 }
 
 .standard-input{
-    height: 40px;
-    min-height: 40px;
+    height: 39px;
+    min-height: 39px;
     width: 20%;
     min-width: 150px;
     padding: 0 12px;
@@ -397,10 +397,12 @@
     font-size: 16px;
     margin-bottom: 1rem;
     margin-right: 1rem;
+    border-radius: 0;
 }
 
 .standard-input::placeholder{
     color: #cccccc;
+    font-size: 14px;
 }
 
 .standard-item-row-container{
@@ -408,10 +410,10 @@
     max-width: 1200px;
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
+    /*justify-content: space-between;*/
     align-items: center;
     flex-wrap: wrap;
-    margin-top: 1rem;
+    margin-top: 2rem;
 
 }
 
@@ -438,3 +440,4 @@
     margin-bottom: 1rem;
     margin-right: 1rem;
 }
+

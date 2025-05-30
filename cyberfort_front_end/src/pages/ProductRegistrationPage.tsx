@@ -5,6 +5,26 @@ import {columns, data, DataType, onChange} from "../data/homeAssessmentHistoryDa
 
 
 const ProductRegistrationPage = () => {
+
+       const options = [
+            {
+                label: <span>Annex I - Class II</span>,
+                title: 'manager',
+                options: [
+                    { label: <span>bullet A</span>, value: '1' },
+                    { label: <span>bullet B</span>, value: '2' },
+                        ]
+            },
+            {
+                label: <span>Annex IV - Class I</span>,
+                    title: 'engineer',
+                options: [
+                { label: <span>bullet C</span>, value: '3' },
+                { label: <span>bullet D</span>, value: '4' },
+                        ]
+            }
+        ];
+
     return (
         <div>
             <HeaderBar />
@@ -20,7 +40,7 @@ const ProductRegistrationPage = () => {
                         <Select showSearch className='standard-dropdown' placeholder="Status" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select showSearch className='standard-dropdown' placeholder="Economic Operator" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
                         <Select showSearch className='standard-dropdown' placeholder="Type of Prodcut" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
-                        <Select mode="multiple" className='standard-dropdown' placeholder="Criticality" /> {/*onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}*/}
+                        <Select mode="multiple" className='standard-dropdown' placeholder="Criticality" options={options}/> {/*onChange={handleFrameworkChange}  value={frameworkSelectedIds}*/}
                     </div>
                     <div className='simple-item-row-container'>
                         <button className="add-button" onClick={()=>console.log('')}>Save</button>

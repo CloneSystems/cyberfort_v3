@@ -1,5 +1,5 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Input, Menu, Select} from "antd";
+import {Input, Menu} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 
 
@@ -15,7 +15,7 @@ const UpdatePasswordPage = () => {
                     <div>
                         <h4>superadmin@clone-systems.com</h4>
                         <Input className='standard-input' placeholder="New Password" />
-                        <button className="add-button">Update User</button>
+                        <button className="add-button">Update Password</button>
                     </div>
                 </div>
             </div>

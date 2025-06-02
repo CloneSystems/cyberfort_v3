@@ -11,6 +11,7 @@ import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
 import RiskRegistrationPage from "./pages/RiskRegistrationPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
 import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
+import ConformityAssessmentPage from "./pages/ConformityAssessmentPage.tsx";
 
 function App() {
     return (
@@ -44,6 +45,12 @@ function App() {
                     <Route path="/policies_registration">
                         <ProtectedRoute>
                             <PolicyRegistrationPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/conformity_assessment">
+                        <ProtectedRoute>
+                            <ConformityAssessmentPage />
                         </ProtectedRoute>
                     </Route>
 

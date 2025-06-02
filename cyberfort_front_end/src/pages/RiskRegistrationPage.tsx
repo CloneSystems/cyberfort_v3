@@ -24,6 +24,17 @@ const RiskRegistrationPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
+                    <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Risks</h1>
+                        <Table <DataType>
+                            columns={columns}
+                            dataSource={data}
+                            onChange={onChange}
+                            showSorterTooltip={{ target: 'sorter-icon' }}
+                            style={{marginTop:'1rem'}}
+                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
+                        />
+                    </div>
                     <h3 className={'page-title'}>Risk Registration/Assessment</h3>
                     {/*<iframe src="http://localhost:5173" width="1920px" height="1080px" frameborder="0"></iframe>*/}
                     <div className='standard-item-row-container'>
@@ -41,17 +52,6 @@ const RiskRegistrationPage = () => {
                         <button className="add-button" onClick={()=>console.log('')}>Save</button>
                         <button className="add-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Clear</button>
                         <button className="delete-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Delete</button>
-                    </div>
-                    <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Risks</h1>
-                        <Table <DataType>
-                            columns={columns}
-                            dataSource={data}
-                            onChange={onChange}
-                            showSorterTooltip={{ target: 'sorter-icon' }}
-                            style={{marginTop:'1rem'}}
-                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
-                        />
                     </div>
                 </div>
             </div>

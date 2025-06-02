@@ -125,12 +125,24 @@ class PolicyFrameworks(Base):
     policy_id = Column(UUID(as_uuid=True), ForeignKey("policies.id"), primary_key=True)
     framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), primary_key=True)
 
+class Chapters(Base):
+    __tablename__ = "chapters"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    title = Column(String(255), nullable=False)
+    framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), nullable=False)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
 class Objectives(Base):
     __tablename__ = "objectives"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     title = Column(String(255), nullable=False)
     body = Column(Text, nullable=True)
+    chapter_id = Column(UUID(as_uuid=True), ForeignKey("chapters.id"), nullable=False)
+    requirement_description = Column(Text, nullable=True)
+    objective_needs = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -148,6 +160,8 @@ class Products(Base):
     product_name = Column(String(255), nullable=False)
     product_version = Column(String(255), nullable=False)
     justification = Column(String(255), nullable=False)
+    license_model = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False)
     product_status_id = Column(UUID(as_uuid=True), ForeignKey("product_statuses.id"), nullable=False)
     economic_operator_id = Column(UUID(as_uuid=True), ForeignKey("economic_operators.id"), nullable=False)
     product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=False)
@@ -172,4 +186,4 @@ class ProductTypes(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False) #Hardware, Software
 
-#Criticality, Annexes(class with bullets, is it objective?, na vgazei class or highly critical?)?
+#Criticality

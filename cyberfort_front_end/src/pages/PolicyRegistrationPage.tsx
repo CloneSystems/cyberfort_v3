@@ -12,6 +12,17 @@ const PolicyRegistrationPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
+                    <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Policies</h1>
+                        <Table <DataType>
+                            columns={columns}
+                            dataSource={data}
+                            onChange={onChange}
+                            showSorterTooltip={{ target: 'sorter-icon' }}
+                            style={{marginTop:'1rem'}}
+                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
+                        />
+                    </div>
                     <h3 className={'page-title'}>Policy Registration</h3>
                     <div className={'flex-row-wrap-space'} style={{marginTop:'1rem'}}>
                         <div className={'left_area'}>
@@ -31,7 +42,7 @@ const PolicyRegistrationPage = () => {
                                 </div>
                                 <div style={{marginTop: '2rem'}}>
                                     <label htmlFor="ruleBody" className={'styled-label'}>Body</label>
-                                    <textarea id="ruleBody" className="framework-input" style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '500px', padding:'10px'}}/>
+                                    <textarea id="ruleBody" className="framework-input" style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '300px', padding:'10px'}}/>
                                 </div>
                             </div>
 
@@ -46,17 +57,6 @@ const PolicyRegistrationPage = () => {
                                 <input type="text" className="param-input" placeholder="p_company_domain" /> {/*value={orgName} onChange={(e) => setOrgName(e.target.value)}*/}
                             </div>
                         </div>
-                    </div>
-                    <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Policies</h1>
-                        <Table <DataType>
-                            columns={columns}
-                            dataSource={data}
-                            onChange={onChange}
-                            showSorterTooltip={{ target: 'sorter-icon' }}
-                            style={{marginTop:'1rem'}}
-                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
-                        />
                     </div>
                 </div>
             </div>

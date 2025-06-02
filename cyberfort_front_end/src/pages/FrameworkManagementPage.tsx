@@ -177,6 +177,39 @@ const ManageFrameworks: React.FC = () => {
                         <button className="delete-button" onClick={()=>console.log('')}>Delete Framework</button>
                     </div>
 
+                    <h1 className="framework-title" style={{ marginTop: '5rem', marginBottom: '1rem' }}>Manage Chapters/Objectives</h1>
+                    <div className="framework-controls">
+                        <input type="text" className="framework-input" placeholder="Chapter Name" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
+                        <button className="add-button" onClick={handleCreateFramework}>Add New Chapter</button>
+                    </div>
+
+                    <div className="framework-controls">
+                        <Select mode="multiple" className="framework-dropdown" placeholder="select a Chapter" onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}/>
+                        <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Article</button>
+                        <button className="delete-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Delete Article</button>
+                        <button className="delete-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Delete Chapter</button>
+                        {/*<button className="add-button" onClick={handleCreateFramework}>Update Framework</button>*/}
+                    </div>
+
+                    <div className='framework-controls' style={{marginTop:'1rem'}}>
+                        <input type="text" className="framework-input" placeholder="Objective Title" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
+                        <input type="text" className="framework-input" placeholder="Requirement Description" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
+                        <input type="text" className="framework-input" placeholder="Objective Needs" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
+                    </div>
+
+                    <div style={{ marginTop: '3rem', marginBottom: '1rem' }}>
+                        <h1 className="framework-title">Edit Articles</h1>
+                        <Table <FrameworksQuestions>
+                            columns={FrameworksQuestionsGridColumns()}
+                            dataSource={frameworks_questions}
+                            onChange={onFrameworksQuestionsChange}
+                            showSorterTooltip={{ target: 'sorter-icon' }}
+                            style={{marginTop:'1rem'}}
+                            onRow={(record) => {return { onClick: () => {handleRowClick(record);} }; }}
+                        />
+                    </div>
+
+
                     {/* Question management section */}
                     <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
                         <h1 className="framework-title">Add Questions</h1>

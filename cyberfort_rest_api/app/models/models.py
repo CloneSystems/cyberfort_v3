@@ -142,7 +142,7 @@ class Objectives(Base):
     body = Column(Text, nullable=True)
     chapter_id = Column(UUID(as_uuid=True), ForeignKey("chapters.id"), nullable=False)
     requirement_description = Column(Text, nullable=True)
-    objective_needs = Column(Text, nullable=True)
+    objective_utilities = Column(Text, nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

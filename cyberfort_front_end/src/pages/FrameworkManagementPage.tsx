@@ -5,11 +5,14 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import useQuestionsStore, {FrameworksQuestions} from "../store/useQuestionsStore.ts";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
 import {FrameworksQuestionsGridColumns} from "../constants/FrameworksQuestionsGridColumns.tsx";
+import useObjectiveStore, {Chapter, Objective, ObjectiveStore} from "../store/useObjectiveStore.ts";
 
 const ManageFrameworks: React.FC = () => {
 
     //====Global State
     const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions} = useQuestionsStore();
+    const {chapters, objectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective} = useObjectiveStore();
+
     const {frameworks, fetchFrameworks, createFramework}  = useFrameworksStore();
 
     //====Local State
@@ -19,6 +22,7 @@ const ManageFrameworks: React.FC = () => {
     const [frameworkSelectedIds, setFrameworkSelectedIds] = useState<string[]>([]);
     const [api, contextHolder] = notification.useNotification();
     const [selectedTableRow, setSelectedTableRow] = useState<FrameworksQuestions>();
+    const [newChapterName, setNewChapterName] = useState<string>('');
 
 
     //====On Component Mount
@@ -55,6 +59,29 @@ const ManageFrameworks: React.FC = () => {
             setNewFrameworkName('');
             setNewFrameworkDescription('');
 
+    };
+
+    const handleCreateChapter = async () => {
+        // Check if exactly one framework is selected
+        if (frameworkSelectedIds.length !== 1) {
+            api.error({message: 'Chapter Creation Failed', description: 'Please select exactly one framework to create a chapter!', duration: 4,});
+            return;
+        }
+
+        // Check if chapter name is not empty
+        if (!newChapterName || newChapterName.trim() === '') {
+            api.error({message: 'Chapter Creation Failed', description: 'Chapter name cannot be empty!', duration: 4,});
+            return;
+        }
+
+        // Call the createChapter function with the chapter name and the selected framework ID
+        const success = await createChapter(newChapterName, frameworkSelectedIds[0]);
+
+        if (success) {api.success({message: 'Chapter Creation Success', description: 'Chapter created successfully.', duration: 4,});
+            // Clear the input field
+            setNewChapterName('');
+        } else {api.error({message: 'Chapter Creation Failed', description: 'Failed to create chapter. Please try again.', duration: 4,});
+        }
     };
 
     const saveQuestionsForSelectedFrameworks = async () => {
@@ -173,14 +200,13 @@ const ManageFrameworks: React.FC = () => {
                     <div className="framework-controls">
                         {/*optionRender={(option) => (<Space>{option.data.label}</Space>)}*/}
                         <Select mode="multiple" className="framework-dropdown" placeholder="select a framework" onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}/>
-                        <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Questions</button>
                         <button className="delete-button" onClick={()=>console.log('')}>Delete Framework</button>
                     </div>
 
                     <h1 className="framework-title" style={{ marginTop: '5rem', marginBottom: '1rem' }}>Manage Chapters/Objectives</h1>
                     <div className="framework-controls">
-                        <input type="text" className="framework-input" placeholder="Chapter Name" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
-                        <button className="add-button" onClick={handleCreateFramework}>Add New Chapter</button>
+                        <input type="text" className="framework-input" placeholder="Chapter Name" value={newChapterName} onChange={(e) => setNewChapterName(e.target.value)}/>
+                        <button className="add-button" onClick={handleCreateChapter}>Add New Chapter</button>
                     </div>
 
                     <div className="framework-controls">
@@ -198,7 +224,7 @@ const ManageFrameworks: React.FC = () => {
                     </div>
 
                     <div style={{ marginTop: '3rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Edit Articles</h1>
+                        <h1 className="framework-title">Edit Objectives</h1>
                         <Table <FrameworksQuestions>
                             columns={FrameworksQuestionsGridColumns()}
                             dataSource={frameworks_questions}
@@ -216,6 +242,7 @@ const ManageFrameworks: React.FC = () => {
                         <div style={{display: 'flex',flex:1,gap:'20px'}}>
                             <input type="text" className="question-input" placeholder="enter your question(request)" value={newQuestionText} onChange={(e) => setNewQuestionText(e.target.value)}/>
                             <button className="add-button" onClick={handleAddingNewQuestion}>Add Question</button>
+                            <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Questions</button>
                             <label className="upload-button">Upload Questions(*.csv)
                                 <input type="file" accept=".csv" className="hidden-input" onChange={(e)=>handleFileUpload(e)}/>
                             </label>

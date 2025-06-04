@@ -5,6 +5,7 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import useQuestionsStore, {FrameworksQuestions} from "../store/useQuestionsStore.ts";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
 import {FrameworksQuestionsGridColumns} from "../constants/FrameworksQuestionsGridColumns.tsx";
+import {ObjectivesGridColumns} from "../constants/ObjectivesGridColumns.tsx";
 import useObjectiveStore, {Chapter, Objective, ObjectiveStore} from "../store/useObjectiveStore.ts";
 
 const ManageFrameworks: React.FC = () => {
@@ -20,14 +21,28 @@ const ManageFrameworks: React.FC = () => {
     const [newFrameworkName, setNewFrameworkName] = useState<string>('');
     const [newFrameworkDescription, setNewFrameworkDescription] = useState<string>('');
     const [frameworkSelectedIds, setFrameworkSelectedIds] = useState<string[]>([]);
+    const [chapterSelectedIds, setChapterSelectedIds] = useState<string>('');
     const [api, contextHolder] = notification.useNotification();
     const [selectedTableRow, setSelectedTableRow] = useState<FrameworksQuestions>();
     const [newChapterName, setNewChapterName] = useState<string>('');
+
+    // New state variables for objective creation
+    const [objectiveTitle, setObjectiveTitle] = useState<string>('');
+    const [requirementDescription, setRequirementDescription] = useState<string>('');
+    const [objectiveUtilities, setObjectiveUtilities] = useState<string>('');
+
+    // State for selected objective
+    const [selectedObjective, setSelectedObjective] = useState<Objective | null>(null);
+
+    // State for chapter objectives
+    const [chapterObjectives, setChapterObjectives] = useState<Objective[]>([]);
 
 
     //====On Component Mount
     useEffect(() => {
         fetchFrameworks();
+        fetchChapters();
+        fetchObjectives(); // Fetch objectives on component mount
     }, []);
 
     //====Constants
@@ -36,6 +51,14 @@ const ManageFrameworks: React.FC = () => {
         label: framework.name,
         // id: framework.id
     }));
+
+    // Filter chapters based on selected framework
+    const chapterOptions = chapters
+        .filter(chapter => frameworkSelectedIds.length === 1 ? chapter.framework_id === frameworkSelectedIds[0] : true)
+        .map(chapter => ({
+            value: chapter.id,
+            label: chapter.title,
+        }));
 
 
     //====Component Functions
@@ -154,9 +177,42 @@ const ManageFrameworks: React.FC = () => {
         // Since option.value already contains the ID, we can use the values directly
         // No need for mapping through options anymore
         const selectedIds = value.filter(Boolean); // Filter out any falsy values
-        console.log("Selected option IDs:", selectedIds);
+        console.log("Selected framework IDs:", selectedIds);
         setFrameworkSelectedIds(selectedIds);
+
+        // Clear selected chapter and related data when framework selection changes
+        setChapterSelectedIds('');
+        setChapterObjectives([]);
+        setSelectedObjective(null);
+        setObjectiveTitle('');
+        setRequirementDescription('');
+        setObjectiveUtilities('');
+
+        // Fetch chapters to ensure we have the latest data
+        await fetchChapters();
+
         await fetchFrameworksQuestions(selectedIds);
+    };
+
+    const handleChapterChange = async (value: string) => {
+        console.log("Selected chapter ID:", value);
+        setChapterSelectedIds(value);
+
+        // Clear selected objective and form fields
+        setSelectedObjective(null);
+        setObjectiveTitle('');
+        setRequirementDescription('');
+        setObjectiveUtilities('');
+
+        // Fetch all objectives if not already fetched
+        await fetchObjectives();
+
+        // Get the latest objectives directly from the store
+        const latestObjectives = useObjectiveStore.getState().objectives;
+
+        // Filter objectives for the selected chapter using the latest data
+        const filteredObjectives = latestObjectives.filter(obj => obj.chapter_id === value);
+        setChapterObjectives(filteredObjectives);
     };
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -173,10 +229,186 @@ const ManageFrameworks: React.FC = () => {
         console.log('params', pagination, filters, sorter, extra);
     };
 
-    // Function to handle row click
+    const onObjectivesChange: TableProps<Objective>['onChange'] = (pagination, filters, sorter, extra) => {
+        console.log('objectives params', pagination, filters, sorter, extra);
+    };
+
+    // Function to handle row click for objectives
+    const handleObjectiveRowClick = (objective: Objective) => {
+        setSelectedObjective(objective);
+
+        // Populate form fields with objective data
+        setObjectiveTitle(objective.title);
+        setRequirementDescription(objective.requirement_description || '');
+        setObjectiveUtilities(objective.objective_utilities || '');
+    };
+
+    // Function to handle row click for framework questions
     const handleRowClick = (record: FrameworksQuestions) => {
         setSelectedTableRow(record);
+    };
 
+    // Function to handle deleting the selected objective
+    const handleDeleteObjective = async () => {
+        // Check if an objective is selected
+        if (!selectedObjective) {
+            api.error({
+                message: 'Objective Deletion Failed',
+                description: 'Please select an objective to delete first!',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Call the deleteObjective function with the selected objective ID
+        const success = await deleteObjective(selectedObjective.id);
+
+        if (success) {
+            api.success({
+                message: 'Objective Deletion Success',
+                description: 'Objective deleted successfully.',
+                duration: 4,
+            });
+
+            // Clear the form fields and selected objective
+            setObjectiveTitle('');
+            setRequirementDescription('');
+            setObjectiveUtilities('');
+            setSelectedObjective(null);
+
+            // Fetch all objectives to ensure we have the latest data
+            await fetchObjectives();
+
+            // Get the latest objectives directly from the store
+            const latestObjectives = useObjectiveStore.getState().objectives;
+
+            // Refresh the objectives for the selected chapter using the latest data
+            const filteredObjectives = latestObjectives.filter(obj => obj.chapter_id === chapterSelectedIds);
+            setChapterObjectives(filteredObjectives);
+        } else {
+            api.error({
+                message: 'Objective Deletion Failed',
+                description: 'Failed to delete objective. Please try again.',
+                duration: 4,
+            });
+        }
+    };
+
+    // Function to handle deleting the selected chapter
+    const handleDeleteChapter = async () => {
+        // Check if a chapter is selected
+        if (!chapterSelectedIds || chapterSelectedIds.trim() === '') {
+            api.error({
+                message: 'Chapter Deletion Failed',
+                description: 'Please select a chapter to delete first!',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Call the deleteChapter function with the selected chapter ID
+        const success = await deleteChapter(chapterSelectedIds);
+
+        if (success) {
+            api.success({
+                message: 'Chapter Deletion Success',
+                description: 'Chapter deleted successfully.',
+                duration: 4,
+            });
+
+            // Clear the form fields, selected objective, and chapter selection
+            setObjectiveTitle('');
+            setRequirementDescription('');
+            setObjectiveUtilities('');
+            setSelectedObjective(null);
+            setChapterSelectedIds('');
+            setChapterObjectives([]);
+        } else {
+            api.error({
+                message: 'Chapter Deletion Failed',
+                description: 'Failed to delete chapter. Please try again.',
+                duration: 4,
+            });
+        }
+    };
+
+    const handleCreateObjective = async () => {
+        // Check if a chapter is selected
+        if (!chapterSelectedIds || chapterSelectedIds.trim() === '') {
+            api.error({
+                message: 'Objective Creation Failed',
+                description: 'Please select a chapter first!',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Validate required fields
+        if (!objectiveTitle || objectiveTitle.trim() === '') {
+            api.error({
+                message: 'Objective Creation Failed',
+                description: 'Objective title cannot be empty!',
+                duration: 4,
+            });
+            return;
+        }
+
+        if (!requirementDescription || requirementDescription.trim() === '') {
+            api.error({
+                message: 'Objective Creation Failed',
+                description: 'Requirement description cannot be empty!',
+                duration: 4,
+            });
+            return;
+        }
+
+        if (!objectiveUtilities || objectiveUtilities.trim() === '') {
+            api.error({
+                message: 'Objective Creation Failed',
+                description: 'Objective needs cannot be empty!',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Call the createObjective function with the required parameters
+        // Using empty string for body as it's not used in the UI
+        const success = await createObjective(
+            objectiveTitle,
+            "", // body is not used in the UI
+            chapterSelectedIds,
+            requirementDescription,
+            objectiveUtilities
+        );
+
+        if (success) {
+            api.success({
+                message: 'Objective Creation Success',
+                description: 'Objective created successfully.',
+                duration: 4,
+            });
+
+            // Clear the input fields
+            setObjectiveTitle('');
+            setRequirementDescription('');
+            setObjectiveUtilities('');
+
+            // Fetch all objectives to ensure we have the latest data including the newly created objective
+            await fetchObjectives();
+
+            // Get the latest objectives directly from the store
+            const latestObjectives = useObjectiveStore.getState().objectives;
+
+            // Refresh the objectives for the selected chapter using the latest data
+            const filteredObjectives = latestObjectives.filter(obj => obj.chapter_id === chapterSelectedIds);
+            setChapterObjectives(filteredObjectives);
+        } else {
+            api.error({
+                message: 'Objective Creation Failed',
+                description: 'Failed to create objective. Please try again.',
+                duration: 4,
+            });
+        }
     };
 
     return (
@@ -210,28 +442,42 @@ const ManageFrameworks: React.FC = () => {
                     </div>
 
                     <div className="framework-controls">
-                        <Select mode="multiple" className="framework-dropdown" placeholder="select a Chapter" onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}/>
-                        <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Article</button>
-                        <button className="delete-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Delete Article</button>
-                        <button className="delete-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Delete Chapter</button>
+                        <Select
+                            className="framework-dropdown"
+                            placeholder="select a Chapter"
+                            onChange={handleChapterChange}
+                            options={chapterOptions}
+                            value={chapterSelectedIds || undefined}
+                            disabled={frameworkSelectedIds.length !== 1}
+                        />
+                        <button className="add-button" onClick={handleCreateObjective}>Save Article</button>
+                        <button className="delete-button" onClick={handleDeleteObjective}>Delete Article</button>
+                        <button className="delete-button" onClick={handleDeleteChapter}>Delete Chapter</button>
                         {/*<button className="add-button" onClick={handleCreateFramework}>Update Framework</button>*/}
                     </div>
 
                     <div className='framework-controls' style={{marginTop:'1rem'}}>
-                        <input type="text" className="framework-input" placeholder="Objective Title" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
-                        <input type="text" className="framework-input" placeholder="Requirement Description" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
-                        <input type="text" className="framework-input" placeholder="Objective Needs" value={newFrameworkName} onChange={(e) => setNewFrameworkName(e.target.value)}/>
+                        <input type="text" className="framework-input" placeholder="Objective Title" value={objectiveTitle} onChange={(e) => setObjectiveTitle(e.target.value)}/>
+                        <input type="text" className="framework-input" placeholder="Requirement Description" value={requirementDescription} onChange={(e) => setRequirementDescription(e.target.value)}/>
+                        <input type="text" className="framework-input" placeholder="Objective Needs" value={objectiveUtilities} onChange={(e) => setObjectiveUtilities(e.target.value)}/>
                     </div>
 
                     <div style={{ marginTop: '3rem', marginBottom: '1rem' }}>
                         <h1 className="framework-title">Edit Objectives</h1>
-                        <Table <FrameworksQuestions>
-                            columns={FrameworksQuestionsGridColumns()}
-                            dataSource={frameworks_questions}
-                            onChange={onFrameworksQuestionsChange}
+                        <Table<Objective>
+                            columns={ObjectivesGridColumns()}
+                            dataSource={chapterObjectives.map(obj => ({ ...obj, key: obj.id }))}
+                            onChange={onObjectivesChange}
                             showSorterTooltip={{ target: 'sorter-icon' }}
+                            rowKey="id"
                             style={{marginTop:'1rem'}}
-                            onRow={(record) => {return { onClick: () => {handleRowClick(record);} }; }}
+                            onRow={(record) => {
+                                return {
+                                    onClick: () => {
+                                        handleObjectiveRowClick(record);
+                                    }
+                                };
+                            }}
                         />
                     </div>
 

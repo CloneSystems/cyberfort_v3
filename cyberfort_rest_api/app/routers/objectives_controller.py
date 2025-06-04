@@ -1,0 +1,106 @@
+# routers/objectives_controller.py
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from typing import List
+import uuid
+
+from ..repositories import objectives_repository
+from ..dtos import schemas
+from ..database.database import get_db
+from ..services.auth_service import get_current_active_user
+
+router = APIRouter(prefix="/objectives", tags=["objectives"], responses={404: {"description": "Not found"}})
+
+@router.post("/create_chapter", response_model=schemas.ChapterResponse)
+def create_chapter(chapter: schemas.ChapterCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        return objectives_repository.create_chapter(db=db, chapter=chapter.model_dump())
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while creating the chapter: {str(e)}"
+        )
+
+@router.post("/update_chapter", response_model=schemas.ChapterResponse)
+def update_chapter(chapter: schemas.ChapterUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        chapter_data = chapter.model_dump()
+        return objectives_repository.update_chapter(db=db, chapter_id=uuid.UUID(chapter.id), chapter=chapter_data)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while updating the chapter: {str(e)}"
+        )
+
+@router.post("/delete_chapter")
+def delete_chapter(request: schemas.OnlyIdInStringFormat, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        chapter = objectives_repository.delete_chapter(db=db, chapter_id=uuid.UUID(request.id))
+        if chapter is None:
+            raise HTTPException(status_code=404, detail="Chapter not found")
+        return {"message": "Chapter deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while deleting the chapter: {str(e)}"
+        )
+
+@router.get("/get_all_chapters", response_model=List[schemas.ChapterResponse])
+def get_all_chapters(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        chapters = objectives_repository.get_chapters(db, skip=skip, limit=limit)
+        return chapters
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching chapters: {str(e)}"
+        )
+
+@router.post("/create_objective", response_model=schemas.ObjectiveResponse)
+def create_objective(objective: schemas.ObjectiveCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        return objectives_repository.create_objective(db=db, objective=objective.model_dump())
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while creating the objective: {str(e)}"
+        )
+
+@router.post("/update_objective", response_model=schemas.ObjectiveResponse)
+def update_objective(objective: schemas.ObjectiveUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        objective_data = objective.model_dump()
+        return objectives_repository.update_objective(db=db, objective_id=uuid.UUID(objective.id), objective=objective_data)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while updating the objective: {str(e)}"
+        )
+
+@router.post("/delete_objective")
+def delete_objective(request: schemas.OnlyIdInStringFormat, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        objective = objectives_repository.delete_objective(db=db, objective_id=uuid.UUID(request.id))
+        if objective is None:
+            raise HTTPException(status_code=404, detail="Objective not found")
+        return {"message": "Objective deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while deleting the objective: {str(e)}"
+        )
+
+@router.get("/get_all_objectives", response_model=List[schemas.ObjectiveResponse])
+def get_all_objectives(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        objectives = objectives_repository.get_objectives(db, skip=skip, limit=limit)
+        return objectives
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching objectives: {str(e)}"
+        )

@@ -245,4 +245,129 @@ class FrameworkQuestionsCreate(BaseModel):
     questions: List[QuestionBase]
 
 
+# Chapter schemas
+class ChapterBase(BaseModel):
+    title: str
+    framework_id: str
 
+class ChapterCreate(ChapterBase):
+    pass
+
+class ChapterUpdate(ChapterBase):
+    id: str
+
+class ChapterResponse(BaseModel):
+    id: uuid.UUID
+    title: str
+    framework_id: uuid.UUID  # Changed from str to uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Objective schemas
+class ObjectiveBase(BaseModel):
+    title: str
+    body: Optional[str] = None
+    chapter_id: str
+    requirement_description: Optional[str] = None
+    objective_utilities: Optional[str] = None
+
+class ObjectiveCreate(ObjectiveBase):
+    pass
+
+class ObjectiveUpdate(ObjectiveBase):
+    id: str
+
+class ObjectiveResponse(BaseModel):
+    id: uuid.UUID
+    title: str
+    body: Optional[str] = None
+    chapter_id: uuid.UUID  # Changed from str to uuid.UUID
+    requirement_description: Optional[str] = None
+    objective_utilities: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Product schemas
+class ProductBase(BaseModel):
+    product_name: str
+    product_version: str
+    justification: str
+    license_model: str
+    description: str
+    product_status_id: str
+    economic_operator_id: str
+    product_type_id: str
+
+class ProductCreate(ProductBase):
+    pass
+
+class ProductUpdate(ProductBase):
+    id: str
+
+class ProductResponse(BaseModel):
+    id: uuid.UUID
+    product_name: str
+    product_version: str
+    justification: str
+    license_model: str
+    description: str
+    product_status_id: uuid.UUID
+    economic_operator_id: uuid.UUID
+    product_type_id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+    # Additional fields for UI display
+    product_status: Optional[str] = None
+    economic_operator: Optional[str] = None
+    product_type: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# Product Status schemas
+class ProductStatusBase(BaseModel):
+    status: str
+
+class ProductStatusCreate(ProductStatusBase):
+    pass
+
+class ProductStatusResponse(BaseModel):
+    id: uuid.UUID
+    status: str
+
+    class Config:
+        orm_mode = True
+
+# Economic Operator schemas
+class EconomicOperatorBase(BaseModel):
+    name: str
+
+class EconomicOperatorCreate(EconomicOperatorBase):
+    pass
+
+class EconomicOperatorResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+
+    class Config:
+        orm_mode = True
+
+# Product Type schemas
+class ProductTypeBase(BaseModel):
+    name: str
+
+class ProductTypeCreate(ProductTypeBase):
+    pass
+
+class ProductTypeResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+
+    class Config:
+        orm_mode = True

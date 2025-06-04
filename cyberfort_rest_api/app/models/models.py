@@ -168,7 +168,7 @@ class Products(Base):
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
-class ProcuctStatuses(Base):
+class ProductStatuses(Base):
     __tablename__ = "product_statuses"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

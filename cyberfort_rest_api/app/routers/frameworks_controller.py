@@ -67,10 +67,17 @@ def add_framework_questions(payload: schemas.FrameworkQuestionsCreate, db: Sessi
 
 @router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_framework = framework_repository.get_framework(db, framework_id=framework_id)
-    if db_framework is None:
-        raise HTTPException(status_code=404, detail="Framework not found")
+    try:
+        db_framework = framework_repository.get_framework(db, framework_id=framework_id)
+        if db_framework is None:
+            raise HTTPException(status_code=404, detail="Framework not found")
 
-    db.delete(db_framework)
-    db.commit()
-    return None
+        db.delete(db_framework)
+        db.commit()
+        return None
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while deleting the framework: {str(e)}")

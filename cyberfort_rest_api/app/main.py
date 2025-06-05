@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import Base, engine, get_db
-from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller, objectives_controller, products_controller
+from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller, objectives_controller, products_controller, risks_controller
 from app.seeds import SeedManager
 import logging
 from sqlalchemy import inspect
@@ -31,6 +31,7 @@ try:
     seed_manager.run_all_seeds()
 except Exception as e:
     logger.error(f"Error during database seeding: {str(e)}")
+finally:
     db.close()
 
 # Start FastAPI, middleware, routers
@@ -58,6 +59,7 @@ app.include_router(assessments_controller.router)
 app.include_router(answers_controller.router)
 app.include_router(objectives_controller.router)
 app.include_router(products_controller.router)
+app.include_router(risks_controller.router)
 
 @app.get("/")
 def read_root():

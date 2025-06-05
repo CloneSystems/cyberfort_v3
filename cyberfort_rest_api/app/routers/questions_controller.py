@@ -40,25 +40,39 @@ def read_questions_for_frameworks(framework_ids: schemas.FrameworkIdsRequest, db
 
 @router.put("/{question_id}", response_model=schemas.QuestionResponse)
 def update_question(question_id: uuid.UUID, question: schemas.QuestionCreate, db: Session = Depends(get_db)):
-    db_question = question_repository.get_question(db, question_id=question_id)
-    if db_question is None:
-        raise HTTPException(status_code=404, detail="Question not found")
+    try:
+        db_question = question_repository.get_question(db, question_id=question_id)
+        if db_question is None:
+            raise HTTPException(status_code=404, detail="Question not found")
 
-    # Update question attributes
-    for key, value in question.model_dump().items():
-        setattr(db_question, key, value)
+        # Update question attributes
+        for key, value in question.model_dump().items():
+            setattr(db_question, key, value)
 
-    db.commit()
-    db.refresh(db_question)
-    return db_question
+        db.commit()
+        db.refresh(db_question)
+        return db_question
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while updating the question: {str(e)}")
 
 
 @router.delete("/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_question(question_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_question = question_repository.get_question(db, question_id=question_id)
-    if db_question is None:
-        raise HTTPException(status_code=404, detail="Question not found")
+    try:
+        db_question = question_repository.get_question(db, question_id=question_id)
+        if db_question is None:
+            raise HTTPException(status_code=404, detail="Question not found")
 
-    db.delete(db_question)
-    db.commit()
-    return None
+        db.delete(db_question)
+        db.commit()
+        return None
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while deleting the question: {str(e)}")

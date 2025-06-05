@@ -19,32 +19,39 @@ router = APIRouter(prefix="/answers",tags=["answers"],responses={404: {"descript
 
 @router.post("/", response_model=schemas.AnswerResponse, status_code=status.HTTP_201_CREATED)
 def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
-    # Verify assessment exists
-    db_assessment = answer_repository.get_assessment(db, assessment_id=answer.assessment_id)
-    if not db_assessment:
-        raise HTTPException(status_code=404, detail="Assessment not found")
+    try:
+        # Verify assessment exists
+        db_assessment = answer_repository.get_assessment(db, assessment_id=answer.assessment_id)
+        if not db_assessment:
+            raise HTTPException(status_code=404, detail="Assessment not found")
 
-    # Verify question exists
-    db_question = answer_repository.get_question(db, question_id=answer.question_id)
-    if not db_question:
-        raise HTTPException(status_code=404, detail="Question not found")
+        # Verify question exists
+        db_question = answer_repository.get_question(db, question_id=answer.question_id)
+        if not db_question:
+            raise HTTPException(status_code=404, detail="Question not found")
 
-    # Check if answer already exists (to update instead of create)
-    existing_answer = db.query(models.Answer).filter(
-        models.Answer.assessment_id == answer.assessment_id,
-        models.Answer.question_id == answer.question_id
-    ).first()
+        # Check if answer already exists (to update instead of create)
+        existing_answer = db.query(models.Answer).filter(
+            models.Answer.assessment_id == answer.assessment_id,
+            models.Answer.question_id == answer.question_id
+        ).first()
 
-    if existing_answer:
-        # Update existing answer
-        for key, value in answer.model_dump().items():
-            setattr(existing_answer, key, value)
-        db.commit()
-        db.refresh(existing_answer)
-        return existing_answer
+        if existing_answer:
+            # Update existing answer
+            for key, value in answer.model_dump().items():
+                setattr(existing_answer, key, value)
+            db.commit()
+            db.refresh(existing_answer)
+            return existing_answer
 
-    # Create new answer
-    return answer_repository.create_answer(db=db, answer=answer)
+        # Create new answer
+        return answer_repository.create_answer(db=db, answer=answer)
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while creating the answer: {str(e)}")
 
 @router.post("/update_answer", response_model=schemas.AnswerResponse)
 def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form(None), files: List[UploadFile] = File(None) , db: Session = Depends(get_db)):

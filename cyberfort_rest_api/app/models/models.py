@@ -180,10 +180,46 @@ class EconomicOperators(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False) #Manufacturer, Importer, Distributor
 
+#Criticality with annex seeds... should be added.
+
 class ProductTypes(Base):
     __tablename__ = "product_types"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False) #Hardware, Software
 
-#Criticality
+#Risks
+class Risks(Base):
+    __tablename__ = "risks"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=True)
+    risk_category_name = Column(String(255), nullable=False)
+    risk_category_description = Column(Text, nullable=True)
+    risk_potential_impact = Column(Text, nullable=True)
+    risk_control = Column(Text, nullable=True)
+    likelihood = Column(UUID(as_uuid=True), ForeignKey("risk_severity.id"), nullable=False)
+    residual_risk = Column(UUID(as_uuid=True), ForeignKey("risk_severity.id"), nullable=False)
+    risk_severity_id = Column(UUID(as_uuid=True), ForeignKey("risk_severity.id"), nullable=False)
+    risk_status_id = Column(UUID(as_uuid=True), ForeignKey("risk_status.id"), nullable=False)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class RiskCategories(Base):
+    __tablename__ = "risk_categories"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Making product_type_id nullable to work with existing database schema
+    product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=True)
+    risk_category_name = Column(String(255), nullable=False)
+    risk_category_description = Column(Text, nullable=True)
+    risk_potential_impact = Column(Text, nullable=True)
+    risk_control = Column(Text, nullable=True)
+
+class RiskSeverity(Base):
+    __tablename__ = "risk_severity"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    risk_severity_name = Column(String(255), nullable=False) #Low, Medium, High, Critical
+
+class RiskStatuses(Base):
+    __tablename__ = "risk_status"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    risk_status_name = Column(String(255), nullable=False) #Reduce, Avoid, Transfer, Share, Accept, Remediated

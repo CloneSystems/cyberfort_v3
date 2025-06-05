@@ -38,7 +38,7 @@ class LookupTablesSeed(BaseSeed):
         product_statuses = {}
         for status_data in product_statuses_data:
             status, created = self.get_or_create(
-                models.ProcuctStatuses,  # Note: keeping the typo from your model
+                models.ProductStatuses,
                 {"status": status_data["status"]},
                 status_data
             )
@@ -75,9 +75,213 @@ class LookupTablesSeed(BaseSeed):
             )
             product_types[type_data["name"]] = product_type
 
+        # Risk Statuses
+        risk_statuses_data = [
+            {"risk_status_name": "Reduce"},
+            {"risk_status_name": "Avoid"},
+            {"risk_status_name": "Transfer"},
+            {"risk_status_name": "Share"},
+            {"risk_status_name": "Accept"},
+            {"risk_status_name": "Remediated"}
+        ]
+
+        risk_statuses = {}
+        for status_data in risk_statuses_data:
+            status, created = self.get_or_create(
+                models.RiskStatuses,
+                {"risk_status_name": status_data["risk_status_name"]},
+                status_data
+            )
+            risk_statuses[status_data["risk_status_name"]] = status
+
+        # Risk Severity
+        risk_severity_data = [
+            {"risk_severity_name": "Low"},
+            {"risk_severity_name": "Medium"},
+            {"risk_severity_name": "High"},
+            {"risk_severity_name": "Critical"}
+        ]
+
+        risk_severity = {}
+        for severity_data in risk_severity_data:
+            severity, created = self.get_or_create(
+                models.RiskSeverity,
+                {"risk_severity_name": severity_data["risk_severity_name"]},
+                severity_data
+            )
+            risk_severity[severity_data["risk_severity_name"]] = severity
+
+        # Risk Categories for Software
+        software_risk_categories_data = [
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Vulnerabilities",
+                "risk_category_description": "Unpatched or unknown vulnerabilities can be exploited by attackers.",
+                "risk_potential_impact": "System compromise, data breaches",
+                "risk_control": "Regular vulnerability scanning and patch management"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Access Control",
+                "risk_category_description": "Weak authentication or improper access control can allow unauthorized access.",
+                "risk_potential_impact": "Privilege escalation, data theft",
+                "risk_control": "Implement MFA and least privilege access"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Communication Security",
+                "risk_category_description": "Insecure data transmission may lead to data interception or tampering.",
+                "risk_potential_impact": "Data leakage, MITM attacks",
+                "risk_control": "Use modern encryption protocols and validate all inputs"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Supply Chain",
+                "risk_category_description": "Incorporation of compromised third-party components without validation.",
+                "risk_potential_impact": "Backdoors, supply chain attacks",
+                "risk_control": "Maintain SBOM and verify supplier security practices"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Update Mechanism",
+                "risk_category_description": "Insecure or missing update mechanisms allow attackers to inject malicious updates.",
+                "risk_potential_impact": "Malware injection, delayed patching",
+                "risk_control": "Implement signed updates and test update mechanisms"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Monitoring & Logging",
+                "risk_category_description": "Lack of logging and monitoring hinders incident detection and response.",
+                "risk_potential_impact": "Undetected incidents, compliance failure",
+                "risk_control": "Enable secure logging and real-time monitoring"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Security-by-Design",
+                "risk_category_description": "Security considerations are not embedded in the development lifecycle.",
+                "risk_potential_impact": "Increased vulnerabilities, insecure architecture",
+                "risk_control": "Adopt secure SDLC and perform code reviews"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "User Misuse",
+                "risk_category_description": "Users misconfigure or unknowingly disable security settings.",
+                "risk_potential_impact": "Exploitation through user error",
+                "risk_control": "Provide user training and clear documentation"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Legal & Compliance",
+                "risk_category_description": "Non-compliance with CRA documentation, CE marking, or update obligations.",
+                "risk_potential_impact": "Fines, legal action, product recall",
+                "risk_control": "Ensure CE conformity and maintain records for 10 years"
+            },
+            {
+                "product_type_id": product_types["Software"].id,
+                "risk_category_name": "Dependency Risk",
+                "risk_category_description": "Use of outdated or unsupported dependencies or insecure configurations.",
+                "risk_potential_impact": "Exploit chain through software layers",
+                "risk_control": "Use supported software and conduct configuration reviews"
+            }
+        ]
+
+        # Risk Categories for Hardware
+        hardware_risk_categories_data = [
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Firmware Vulnerabilities",
+                "risk_category_description": "Firmware may have exploitable bugs or lack update capabilities.",
+                "risk_potential_impact": "Remote control, persistent malware",
+                "risk_control": "Firmware security testing and secure update support"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Physical Security",
+                "risk_category_description": "Devices may be physically tampered with or stolen.",
+                "risk_potential_impact": "Theft, sabotage, physical compromise",
+                "risk_control": "Tamper-evident seals, secure enclosures, GPS tracking"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Communication Interfaces",
+                "risk_category_description": "Unsecured ports/interfaces may allow unauthorized access or data leakage.",
+                "risk_potential_impact": "Data theft, system compromise via open interfaces",
+                "risk_control": "Disable unused ports, secure interfaces with authentication"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Supply Chain Integrity",
+                "risk_category_description": "Counterfeit or compromised hardware components can be introduced.",
+                "risk_potential_impact": "Backdoors in the hardware level",
+                "risk_control": "Validate supply chain, audit component sources"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Update Mechanism",
+                "risk_category_description": "Lack of secure mechanisms to apply firmware or configuration updates.",
+                "risk_potential_impact": "Undetected firmware attacks",
+                "risk_control": "Implement secure boot and signed firmware updates"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Monitoring & Telemetry",
+                "risk_category_description": "Hardware lacks monitoring or reporting of anomalies or failures.",
+                "risk_potential_impact": "Delayed detection of failures or attacks",
+                "risk_control": "Add monitoring chips or hardware health telemetry"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Design Flaws",
+                "risk_category_description": "Design lacks hardware-based isolation or protections (e.g. secure boot).",
+                "risk_potential_impact": "Bypass of security functions",
+                "risk_control": "Include hardware-level access controls and isolation"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "User Misuse",
+                "risk_category_description": "Improper user handling or misconfiguration of physical settings.",
+                "risk_potential_impact": "Damage, exposure due to incorrect setup",
+                "risk_control": "Provide user manuals and safety/configuration guidance"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Legal & Compliance",
+                "risk_category_description": "Failure to meet CRA hardware conformity, CE marking, or documentation.",
+                "risk_potential_impact": "Fines, product recall, import bans",
+                "risk_control": "Ensure proper technical files and CE compliance"
+            },
+            {
+                "product_type_id": product_types["Hardware"].id,
+                "risk_category_name": "Component Dependency",
+                "risk_category_description": "Obsolete components or reliance on insecure hardware elements.",
+                "risk_potential_impact": "Inability to patch or mitigate issues effectively",
+                "risk_control": "Use vetted suppliers and maintain obsolescence plans"
+            }
+        ]
+
+        # Combine software and hardware risk categories
+        risk_categories_data = software_risk_categories_data + hardware_risk_categories_data
+
+        risk_categories = {}
+        for category_data in risk_categories_data:
+            # Remove product_type_id from filter criteria since it might not exist in the database
+            category, created = self.get_or_create(
+                models.RiskCategories,
+                {
+                    "risk_category_name": category_data["risk_category_name"]
+                },
+                category_data
+            )
+            # Simplify key to just use the risk category name since product_type_id might not be in the database
+            key = category_data['risk_category_name']
+            risk_categories[key] = category
+
         return {
             "policy_statuses": policy_statuses,
             "product_statuses": product_statuses,
             "economic_operators": economic_operators,
-            "product_types": product_types
+            "product_types": product_types,
+            "risk_statuses": risk_statuses,
+            "risk_severity": risk_severity,
+            "risk_categories": risk_categories
         }

@@ -96,43 +96,64 @@ def read_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):
 
 @router.put("/{assessment_id}", response_model=schemas.AssessmentResponse)
 def update_assessment(assessment_id: uuid.UUID, assessment: schemas.AssessmentCreate, db: Session = Depends(get_db)):
-    db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
-    if db_assessment is None:
-        raise HTTPException(status_code=404, detail="Assessment not found")
+    try:
+        db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
+        if db_assessment is None:
+            raise HTTPException(status_code=404, detail="Assessment not found")
 
-    # Update assessment attributes
-    for key, value in assessment.model_dump().items():
-        setattr(db_assessment, key, value)
+        # Update assessment attributes
+        for key, value in assessment.model_dump().items():
+            setattr(db_assessment, key, value)
 
-    db.commit()
-    db.refresh(db_assessment)
-    return db_assessment
+        db.commit()
+        db.refresh(db_assessment)
+        return db_assessment
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while updating the assessment: {str(e)}")
 
 
 @router.patch("/{assessment_id}/progress", response_model=schemas.AssessmentResponse)
 def update_assessment_progress(assessment_id: uuid.UUID, progress: float, db: Session = Depends(get_db)):
-    db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
-    if db_assessment is None:
-        raise HTTPException(status_code=404, detail="Assessment not found")
+    try:
+        db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
+        if db_assessment is None:
+            raise HTTPException(status_code=404, detail="Assessment not found")
 
-    db_assessment.progress = progress
-    db.commit()
-    db.refresh(db_assessment)
-    return db_assessment
+        db_assessment.progress = progress
+        db.commit()
+        db.refresh(db_assessment)
+        return db_assessment
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while updating the assessment progress: {str(e)}")
 
 
 @router.patch("/{assessment_id}/complete", response_model=schemas.AssessmentResponse)
 def complete_assessment(assessment_id: uuid.UUID, db: Session = Depends(get_db)):
-    db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
-    if db_assessment is None:
-        raise HTTPException(status_code=404, detail="Assessment not found")
+    try:
+        db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
+        if db_assessment is None:
+            raise HTTPException(status_code=404, detail="Assessment not found")
 
-    db_assessment.status = "completed"
-    db_assessment.progress = 100.0
-    db_assessment.completed_at = datetime.now()
-    db.commit()
-    db.refresh(db_assessment)
-    return db_assessment
+        db_assessment.status = "completed"
+        db_assessment.progress = 100.0
+        db_assessment.completed_at = datetime.now()
+        db.commit()
+        db.refresh(db_assessment)
+        return db_assessment
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while completing the assessment: {str(e)}")
 
 
 @router.get("/{assessment_id}/answers", response_model=List[schemas.AnswerResponse])

@@ -371,3 +371,92 @@ class ProductTypeResponse(BaseModel):
 
     class Config:
         orm_mode = True
+
+# Risk schemas
+class RiskBase(BaseModel):
+    product_type_id: str
+    risk_category_name: str
+    risk_category_description: Optional[str] = None
+    risk_potential_impact: Optional[str] = None
+    risk_control: Optional[str] = None
+    likelihood: str
+    residual_risk: str
+    risk_severity_id: str
+    risk_status_id: str
+
+class RiskCreate(RiskBase):
+    pass
+
+class RiskUpdate(RiskBase):
+    id: str
+
+class RiskResponse(BaseModel):
+    id: uuid.UUID
+    product_type_id: uuid.UUID
+    risk_category_name: str
+    risk_category_description: Optional[str] = None
+    risk_potential_impact: Optional[str] = None
+    risk_control: Optional[str] = None
+    likelihood: uuid.UUID
+    residual_risk: uuid.UUID
+    risk_severity_id: uuid.UUID
+    risk_status_id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+    # Additional fields for UI display
+    product_type: Optional[str] = None
+    risk_severity: Optional[str] = None
+    risk_status: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# Risk Category schemas
+class RiskCategoryBase(BaseModel):
+    product_type_id: str
+    risk_category_name: str
+    risk_category_description: Optional[str] = None
+    risk_potential_impact: Optional[str] = None
+    risk_control: Optional[str] = None
+
+class RiskCategoryCreate(RiskCategoryBase):
+    pass
+
+class RiskCategoryResponse(BaseModel):
+    id: uuid.UUID
+    product_type_id: uuid.UUID
+    risk_category_name: str
+    risk_category_description: Optional[str] = None
+    risk_potential_impact: Optional[str] = None
+    risk_control: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# Risk Severity schemas
+class RiskSeverityBase(BaseModel):
+    risk_severity_name: str
+
+class RiskSeverityCreate(RiskSeverityBase):
+    pass
+
+class RiskSeverityResponse(BaseModel):
+    id: uuid.UUID
+    risk_severity_name: str
+
+    class Config:
+        orm_mode = True
+
+# Risk Status schemas
+class RiskStatusBase(BaseModel):
+    risk_status_name: str
+
+class RiskStatusCreate(RiskStatusBase):
+    pass
+
+class RiskStatusResponse(BaseModel):
+    id: uuid.UUID
+    risk_status_name: str
+
+    class Config:
+        orm_mode = True

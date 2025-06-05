@@ -14,6 +14,7 @@ from app.repositories import assessment_repository
 from app.services.security_service import get_password_hash
 from app.models import models
 from app.dtos import schemas
+from app.database.database import db_operation
 
 # Answer CRUD operations
 def get_answer(db: Session, answer_id: uuid.UUID):
@@ -24,6 +25,7 @@ def get_assessment_answers(db: Session, assessment_id: uuid.UUID):
     return db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).all()
 
 
+@db_operation
 def create_answer(db: Session, answer: schemas.AnswerCreate):
     db_answer = models.Answer(**answer.model_dump())
     db.add(db_answer)
@@ -32,6 +34,7 @@ def create_answer(db: Session, answer: schemas.AnswerCreate):
     return db_answer
 
 
+@db_operation
 def update_answer(answer: UpdateAnswerRequest, db: Session):
     db_answer = db.query(models.Answer).filter(models.Answer.id == uuid.UUID(answer.answer_id)).first()
     if db_answer:
@@ -40,6 +43,7 @@ def update_answer(answer: UpdateAnswerRequest, db: Session):
         db.refresh(db_answer)
     return db_answer
 
+@db_operation
 def delete_existing_evidences(answer_id: uuid.UUID, db: Session):
     # Delete database records
     db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id).delete()
@@ -105,6 +109,7 @@ def create_zip_file(db: Session, evidence_ids: List[str]) -> BytesIO:
     return zip_buffer
 
 
+@db_operation
 def update_evidence(evidence: schemas.EvidenceCreate ,db: Session):
     # Create new evidence
     db_evidence = models.Evidence(**evidence.model_dump())
@@ -114,10 +119,12 @@ def update_evidence(evidence: schemas.EvidenceCreate ,db: Session):
     return db_evidence
 
 
+@db_operation
 def update_assessment_answers(db: Session, answers: list[UpdateAnswerRequest]):
     for answer in answers:
         update_answer(answer, db)
 
+@db_operation
 def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessment_id: uuid.UUID):
     framework_questions = db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.framework_id == framework_id).all()
     for framework_question in framework_questions:
@@ -125,6 +132,7 @@ def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessme
         create_answer(db, answer=answer_data)
 
 
+@db_operation
 def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
     results = (
         db.query(
@@ -175,6 +183,7 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
     return result_list
 
 
+@db_operation
 def delete_answers_for_assessment(db, assessment_id):
     db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
     if not db_assessment:

@@ -1,48 +1,318 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, Select, Table} from "antd";
+import {Menu, Select, Table, notification} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import {columns, data, DataType, onChange} from "../data/homeAssessmentHistoryData.ts";
-
+import usePolicyStore from "../store/usePolicyStore.ts";
+import {useEffect, useState} from "react";
+import {PolicyGridColumns, onPolicyTableChange} from "../constants/PolicyGridColumns.tsx";
 
 const PolicyRegistrationPage = () => {
+    // Store access
+    const {
+        policies,
+        policyStatuses,
+        frameworks,
+        objectives,
+        fetchPolicies,
+        fetchPolicyStatuses,
+        fetchFrameworks,
+        fetchObjectives,
+        createPolicy,
+        updatePolicy,
+        deletePolicy,
+        loading
+    } = usePolicyStore();
+
+    // Initialize notification API
+    const [api, contextHolder] = notification.useNotification();
+
+    // Selected policy state
+    const [selectedPolicy, setSelectedPolicy] = useState<string | null>(null);
+
+    // Form state
+    const [policyTitle, setPolicyTitle] = useState('');
+    const [policyBody, setPolicyBody] = useState('');
+    const [statusId, setStatusId] = useState<string | undefined>(undefined);
+    const [frameworkIds, setFrameworkIds] = useState<string[]>([]);
+    const [objectiveIds, setObjectiveIds] = useState<string[]>([]);
+
+    // Parameters state
+    const [companyName, setCompanyName] = useState('');
+    const [companyDomain, setCompanyDomain] = useState('');
+
+    // Fetch dropdown options and policies on component mount
+    useEffect(() => {
+        const fetchData = async () => {
+            await fetchPolicyStatuses();
+            // fetchPolicies now also fetches frameworks, objectives, and their relationships
+            await fetchPolicies();
+        };
+        fetchData();
+    }, [fetchPolicyStatuses, fetchPolicies]);
+
+    // Handle form submission
+    const handleSave = async () => {
+        if (!policyTitle || !statusId) {
+            api.error({
+                message: 'Policy Operation Failed',
+                description: 'Please fill in all required fields',
+                duration: 4,
+            });
+            return;
+        }
+
+        let success;
+        const isUpdate = selectedPolicy !== null;
+
+        // Convert objectiveIds to the format expected by the API
+        const formattedObjectiveIds = objectiveIds.map((id, index) => ({
+            id,
+            order: index + 1
+        }));
+
+        if (isUpdate && selectedPolicy) {
+            // Update existing policy
+            success = await updatePolicy(
+                selectedPolicy,
+                policyTitle,
+                null, // owner - not implemented in UI yet
+                statusId,
+                policyBody,
+                frameworkIds,
+                formattedObjectiveIds
+            );
+        } else {
+            // Create new policy
+            success = await createPolicy(
+                policyTitle,
+                null, // owner - not implemented in UI yet
+                statusId,
+                policyBody,
+                frameworkIds,
+                formattedObjectiveIds
+            );
+        }
+
+        if (success) {
+            api.success({
+                message: isUpdate ? 'Policy Update Success' : 'Policy Creation Success',
+                description: isUpdate ? 'Policy updated successfully' : 'Policy created successfully',
+                duration: 4,
+            });
+            handleClear();
+            // Refresh policies to show the newly created/updated policy
+            fetchPolicies();
+        } else {
+            api.error({
+                message: isUpdate ? 'Policy Update Failed' : 'Policy Creation Failed',
+                description: isUpdate ? 'Failed to update policy' : 'Failed to create policy',
+                duration: 4,
+            });
+        }
+    };
+
+    // Clear form
+    const handleClear = () => {
+        setPolicyTitle('');
+        setPolicyBody('');
+        setStatusId(undefined);
+        setFrameworkIds([]);
+        setObjectiveIds([]);
+        setCompanyName('');
+        setCompanyDomain('');
+        setSelectedPolicy(null);
+    };
+
+    // Handle policy deletion
+    const handleDelete = async () => {
+        if (!selectedPolicy) {
+            api.error({
+                message: 'Policy Deletion Failed',
+                description: 'Please select a policy to delete',
+                duration: 4,
+            });
+            return;
+        }
+
+        const success = await deletePolicy(selectedPolicy);
+
+        if (success) {
+            api.success({
+                message: 'Policy Deletion Success',
+                description: 'Policy deleted successfully',
+                duration: 4,
+            });
+            handleClear();
+            // Refresh policies to update the table
+            fetchPolicies();
+        } else {
+            api.error({
+                message: 'Policy Deletion Failed',
+                description: 'Failed to delete policy',
+                duration: 4,
+            });
+        }
+    };
+
+    // Handle parameters save
+    const handleSaveParameters = () => {
+        // This would typically save parameters to the policy
+        // For now, just show a notification
+        api.success({
+            message: 'Parameters Saved',
+            description: 'Parameters saved successfully',
+            duration: 4,
+        });
+    };
+
+    // Filter options for Select components
+    const filterOption = (input: string, option?: { label: string; value: string }) =>
+        (option?.label ?? '').toLowerCase().includes(input.toLowerCase());
+
+    // Convert data for Select components
+    const statusOptions = policyStatuses.map(status => ({
+        label: status.status,
+        value: status.id
+    }));
+
+    const frameworkOptions = frameworks.map(framework => ({
+        label: framework.name,
+        value: framework.id
+    }));
+
+    const objectiveOptions = objectives.map(objective => ({
+        label: objective.title,
+        value: objective.id
+    }));
 
     return (
         <div>
+            {contextHolder}
             <HeaderBar />
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
                         <h1 className="framework-title">Policies</h1>
-                        <Table <DataType>
-                            columns={columns}
-                            dataSource={data}
-                            onChange={onChange}
+                        <Table
+                            columns={PolicyGridColumns()}
+                            dataSource={policies}
+                            onChange={onPolicyTableChange}
                             showSorterTooltip={{ target: 'sorter-icon' }}
                             style={{marginTop:'1rem'}}
-                            onRow={(record) => {return { onClick: () => {console.log(record);}, style: { cursor: 'pointer'} }; }}
+                            onRow={(record) => {
+                                return {
+                                    onClick: () => {
+                                        console.log(record);
+                                        // Set selected policy
+                                        setSelectedPolicy(record.id);
+                                        // Populate form fields
+                                        setPolicyTitle(record.title);
+                                        setPolicyBody(record.body || '');
+                                        setStatusId(record.status_id);
+
+                                        // Set frameworks and objectives if available in the record
+                                        if (record.frameworks) {
+                                            // Find framework IDs based on names
+                                            const selectedFrameworkIds = frameworks
+                                                .filter(framework => record.frameworks?.includes(framework.name))
+                                                .map(framework => framework.id);
+                                            setFrameworkIds(selectedFrameworkIds);
+                                        } else {
+                                            setFrameworkIds([]);
+                                        }
+
+                                        if (record.objectives) {
+                                            // Find objective IDs based on titles
+                                            const selectedObjectiveIds = objectives
+                                                .filter(objective => record.objectives?.includes(objective.title))
+                                                .map(objective => objective.id);
+                                            setObjectiveIds(selectedObjectiveIds);
+                                        } else {
+                                            setObjectiveIds([]);
+                                        }
+                                    },
+                                    style: { cursor: 'pointer'}
+                                };
+                            }}
+                            rowKey="id"
                         />
                     </div>
                     <h3 className={'page-title'}>Policy Registration</h3>
                     <div className={'flex-row-wrap-space'} style={{marginTop:'1rem'}}>
                         <div className={'left_area'}>
                             <div>
-                                {/*<input type="text" className="framework-input" placeholder="Policy Title" /> /!*value={orgName} onChange={(e) => setOrgName(e.target.value)}*!/*/}
-                                <Select showSearch style={{ width: '22%', height: '41px' }} placeholder="Status" /> {/*onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}*/}
-                                <Select mode="multiple" style={{ width: '22%', height: '41px', position:'relative', top:'1px' }} placeholder="Framework(s)" /> {/*onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}*/}
-                                <Select mode="multiple" style={{ width: '22%', height: '41px', position:'relative', top:'1px' }} placeholder="Objective(s)" /> {/*onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}*/}
-                                <button className="add-button" onClick={()=>console.log('')}>Clear</button>
-                                <button className="delete-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Delete</button>
-                                <button className="add-button" style={{marginLeft:'5px'}} onClick={()=>console.log('')}>Save</button>
+                                <Select
+                                    showSearch
+                                    style={{ width: '22%', height: '41px', marginRight: '10px' }}
+                                    placeholder="Status"
+                                    onChange={(value) => setStatusId(value)}
+                                    options={statusOptions}
+                                    filterOption={filterOption}
+                                    value={statusId}
+                                />
+                                <Select
+                                    mode="multiple"
+                                    style={{ width: '22%', height: '41px', position:'relative', top:'1px', marginRight: '10px' }}
+                                    placeholder="Framework(s)"
+                                    onChange={(values) => setFrameworkIds(values)}
+                                    options={frameworkOptions}
+                                    filterOption={filterOption}
+                                    value={frameworkIds}
+                                />
+                                <Select
+                                    mode="multiple"
+                                    style={{ width: '22%', height: '41px', position:'relative', top:'1px', marginRight: '10px' }}
+                                    placeholder="Objective(s)"
+                                    onChange={(values) => setObjectiveIds(values)}
+                                    options={objectiveOptions}
+                                    filterOption={filterOption}
+                                    value={objectiveIds}
+                                />
+                                <button
+                                    className="add-button"
+                                    onClick={handleClear}
+                                    disabled={loading}
+                                >
+                                    Clear
+                                </button>
+                                <button
+                                    className="delete-button"
+                                    style={{marginLeft:'5px'}}
+                                    onClick={handleDelete}
+                                    disabled={loading || !selectedPolicy}
+                                >
+                                    Delete
+                                </button>
+                                <button
+                                    className="add-button"
+                                    style={{marginLeft:'5px'}}
+                                    onClick={handleSave}
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Saving...' : selectedPolicy ? 'Update' : 'Save'}
+                                </button>
                             </div>
                             <div>
                                 <div style={{marginTop: '3rem'}}>
-                                    <label htmlFor="objectiveTitle" className={'styled-label'}>Title</label>
-                                    <input id="objectiveTitle" type="text" className="framework-input" style={{width: '80%', minWidth: '450px', maxWidth: '800px'}}/>
+                                    <label htmlFor="policyTitle" className={'styled-label'}>Title</label>
+                                    <input
+                                        id="policyTitle"
+                                        type="text"
+                                        className="framework-input"
+                                        style={{width: '80%', minWidth: '450px', maxWidth: '800px'}}
+                                        value={policyTitle}
+                                        onChange={(e) => setPolicyTitle(e.target.value)}
+                                    />
                                 </div>
                                 <div style={{marginTop: '2rem'}}>
-                                    <label htmlFor="ruleBody" className={'styled-label'}>Body</label>
-                                    <textarea id="ruleBody" className="framework-input" style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '300px', padding:'10px'}}/>
+                                    <label htmlFor="policyBody" className={'styled-label'}>Body</label>
+                                    <textarea
+                                        id="policyBody"
+                                        className="framework-input"
+                                        style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '300px', padding:'10px'}}
+                                        value={policyBody}
+                                        onChange={(e) => setPolicyBody(e.target.value)}
+                                    />
                                 </div>
                             </div>
 
@@ -50,11 +320,29 @@ const PolicyRegistrationPage = () => {
                         <div className={'right_area'}>
                             <h3 className={'page-title'} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                                 Parameters
-                                <button className="add-button" onClick={()=>console.log('')}>Save</button>
+                                <button
+                                    className="add-button"
+                                    onClick={handleSaveParameters}
+                                    disabled={loading}
+                                >
+                                    Save
+                                </button>
                             </h3>
                             <div className='param-input-parent'>
-                                <input type="text" className="param-input" placeholder="p_company_name" /> {/*value={orgName} onChange={(e) => setOrgName(e.target.value)}*/}
-                                <input type="text" className="param-input" placeholder="p_company_domain" /> {/*value={orgName} onChange={(e) => setOrgName(e.target.value)}*/}
+                                <input
+                                    type="text"
+                                    className="param-input"
+                                    placeholder="p_company_name"
+                                    value={companyName}
+                                    onChange={(e) => setCompanyName(e.target.value)}
+                                />
+                                <input
+                                    type="text"
+                                    className="param-input"
+                                    placeholder="p_company_domain"
+                                    value={companyDomain}
+                                    onChange={(e) => setCompanyDomain(e.target.value)}
+                                />
                             </div>
                         </div>
                     </div>

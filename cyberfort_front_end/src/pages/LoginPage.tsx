@@ -2,6 +2,7 @@
 import {useEffect, useState} from 'react'
 import { useLocation } from 'wouter'
 import useAuthStore from '../store/useAuthStore'
+import useUserStore from '../store/useUserStore'
 import * as React from "react";
 import '../index.css'
 
@@ -10,6 +11,7 @@ export default function LoginPage() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const login = useAuthStore((state) => state.login)
+    const { fetchCurrentUser } = useUserStore()
     const [location, setLocation] = useLocation()
 
     useEffect(() => {
@@ -22,6 +24,8 @@ export default function LoginPage() {
 
         const success = await login(email, password)
         if (success) {
+            // Fetch current user information after successful login
+            await fetchCurrentUser()
             setLocation('/home')
         } else {
             setError('Invalid credentials')

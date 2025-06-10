@@ -44,7 +44,7 @@ const AuditAssessmentPage = () => {
 
     //On Component Mount -> YOU SHOULD FETCH FRAMEWORKS AND ASSESSMENTS FROM BACKEND ONLY ON PAGE REFRESH. LOAD THEM FROM THE APP LAUNCH! NOT HERE
     useEffect(() => {
-        fetchCurrentUser();
+        // fetchCurrentUser() is now handled by ProtectedRoute component
         fetchFrameworks();
         clearAnswers();
     }, []);

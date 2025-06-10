@@ -40,7 +40,7 @@ export interface UseUserStore {
     fetchOrganisations: () => Promise<boolean>;
     createOrUpdateOrganisation: (name:string, domain:string, logo:string, id: string | null) => Promise<boolean>;
     createUser: (email:string, password:string,role_id:string, organisation_id:string) => Promise<boolean>;
-    updateUser: (email:string, password:string, role_id:string, user_id:string) => Promise<boolean>;
+    updateUser: (email:string | null, password:string | null, role_id:string | null, user_id:string) => Promise<boolean>;
 }
 
 const useUserStore = create<UseUserStore>(set => ({

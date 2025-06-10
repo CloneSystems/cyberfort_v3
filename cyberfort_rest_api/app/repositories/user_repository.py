@@ -100,32 +100,37 @@ def create_user_in_organisation(db, user):
 
 def update_user_in_organisation(db, user):
     try:
-        # Get the role and organisation for names
-        role = db.query(models.Role).filter(models.Role.id == uuid.UUID(user.role_id)).first()
-
-        # Find the user with user.user_id and if exists update the user
+        # Find the user with user.user_id first
         db_user = db.query(models.User).filter(models.User.id == user.user_id).first()
-        if db_user:
-            # Update the user attributes
-            if user.email is not None:
-                db_user.email = str(user.email)
-            if user.password is not None and user.password != "":
-                # Hash the password securely
-                hashed_password = get_password_hash(user.password)
-                db_user.hashed_password = hashed_password
-            if user.role_id is not None:
-                db_user.role_id = user.role_id
+        if not db_user:
+            raise HTTPException(status_code=404, detail="User not found")
 
-            organisation = db.query(models.Organisations).filter(models.Organisations.id == db_user.organisation_id).first()
+        # Get the current role of the user (will be used if role_id is not being updated)
+        role = db.query(models.Role).filter(models.Role.id == db_user.role_id).first()
 
-            # Commit the changes to the database
-            db.commit()
-            db.refresh(db_user)
+        # Update the user attributes
+        if user.email is not None:
+            db_user.email = str(user.email)
+        if user.password is not None and user.password != "":
+            # Hash the password securely
+            hashed_password = get_password_hash(user.password)
+            db_user.hashed_password = hashed_password
+        if user.role_id is not None:
+            db_user.role_id = user.role_id
+            # If role_id is being updated, get the new role for the response
+            role = db.query(models.Role).filter(models.Role.id == uuid.UUID(user.role_id)).first()
 
-            # Add the additional fields to the user object for the response
-            db_user.role_name = role.role_name
-            db_user.organisation_name = organisation.name
-            db_user.organisation_logo = organisation.logo
+        # Get the organisation based on the user's organisation_id (which comes from user_id lookup)
+        organisation = db.query(models.Organisations).filter(models.Organisations.id == db_user.organisation_id).first()
+
+        # Commit the changes to the database
+        db.commit()
+        db.refresh(db_user)
+
+        # Add the additional fields to the user object for the response
+        db_user.role_name = role.role_name if role else None
+        db_user.organisation_name = organisation.name if organisation else None
+        db_user.organisation_logo = organisation.logo if organisation else None
 
         # Return the updated user object with all required fields
         return db_user

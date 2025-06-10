@@ -48,9 +48,9 @@ class UserCreateInOrganisation(BaseModel):
     is_active: bool
 
 class UserUpdateInOrganisation(BaseModel):
-    email: EmailStr
-    password: str
-    role_id: str
+    email: Optional[EmailStr] = None
+    password: Optional[str] = None
+    role_id: Optional[str] = None
     user_id: str
 
 class OrganisationRequest(BaseModel):
@@ -457,6 +457,83 @@ class RiskStatusCreate(RiskStatusBase):
 class RiskStatusResponse(BaseModel):
     id: uuid.UUID
     risk_status_name: str
+
+    class Config:
+        orm_mode = True
+
+# Policy schemas
+class PolicyBase(BaseModel):
+    title: str
+    owner: Optional[str] = None
+    status_id: str
+    body: Optional[str] = None
+
+class PolicyCreate(PolicyBase):
+    framework_ids: Optional[List[str]] = None
+    objective_ids: Optional[List[dict]] = None
+
+class PolicyUpdate(PolicyBase):
+    id: str
+    framework_ids: Optional[List[str]] = None
+    objective_ids: Optional[List[dict]] = None
+
+class PolicyResponse(BaseModel):
+    id: uuid.UUID
+    title: str
+    owner: Optional[str] = None
+    status_id: uuid.UUID
+    body: Optional[str] = None
+    created_at: datetime
+    # Additional fields for UI display
+    status: Optional[str] = None
+    frameworks: Optional[List[str]] = None
+    objectives: Optional[List[str]] = None
+
+    class Config:
+        orm_mode = True
+
+# Policy Status schemas
+class PolicyStatusBase(BaseModel):
+    status: str
+
+class PolicyStatusCreate(PolicyStatusBase):
+    pass
+
+class PolicyStatusResponse(BaseModel):
+    id: uuid.UUID
+    status: str
+
+    class Config:
+        orm_mode = True
+
+# Policy Framework relationship schemas
+class PolicyFrameworkBase(BaseModel):
+    policy_id: str
+    framework_id: str
+
+class PolicyFrameworkCreate(PolicyFrameworkBase):
+    pass
+
+class PolicyFrameworkResponse(BaseModel):
+    policy_id: uuid.UUID
+    framework_id: uuid.UUID
+
+    class Config:
+        orm_mode = True
+
+# Policy Objective relationship schemas
+class PolicyObjectiveBase(BaseModel):
+    policy_id: str
+    objective_id: str
+    order: int
+
+class PolicyObjectiveCreate(PolicyObjectiveBase):
+    pass
+
+class PolicyObjectiveResponse(BaseModel):
+    policy_id: uuid.UUID
+    objective_id: uuid.UUID
+    order: int
 
     class Config:
         orm_mode = True

@@ -39,7 +39,19 @@ def read_users(skip: int = 0,limit: int = 100,db: Session = Depends(get_db),curr
 def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         organisation_id = request.id
-        users = user_repository.get_organisation_users(db, organisation_id=organisation_id)
+        users_data = user_repository.get_organisation_users(db, organisation_id=organisation_id)
+        users = []
+        for user in users_data:
+            users.append(schemas.FullUserResponse(
+                id=str(user.id),
+                email=user.email,
+                role_id=str(user.role_id),
+                organisation_id=str(user.organisation_id),
+                is_active=user.is_active,
+                role_name=user.role_name,
+                organisation_name=user.organisation_name,
+                organisation_logo=user.organisation_logo
+            ))
         return users
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
@@ -48,7 +60,7 @@ def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session =
 def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)): #check if token is valid! - route protection
     try:
         user = user_repository.get_user_by_email(db, email=str(request.email))
-        response = schemas.FullUserResponse(id=user.id, email=user.email, role_id=user.role_id, organisation_id=user.organisation_id, is_active=user.is_active, role_name=user.role_name, organisation_name=user.organisation_name, organisation_logo=user.organisation_logo)
+        response = schemas.FullUserResponse(id=str(user.id), email=user.email, role_id=str(user.role_id), organisation_id=str(user.organisation_id), is_active=user.is_active, role_name=user.role_name, organisation_name=user.organisation_name, organisation_logo=user.organisation_logo)
         return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
@@ -57,7 +69,17 @@ def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db),
 def create_user_in_organisation(request: schemas.UserCreateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
     try:
         user = user_repository.create_user_in_organisation(db, user=request)
-        return user
+        response = schemas.FullUserResponse(
+            id=str(user.id),
+            email=user.email,
+            role_id=str(user.role_id),
+            organisation_id=str(user.organisation_id),
+            is_active=user.is_active,
+            role_name=user.role_name,
+            organisation_name=user.organisation_name,
+            organisation_logo=user.organisation_logo
+        )
+        return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while creating the user in the organisation: {str(e)}")
 
@@ -65,7 +87,17 @@ def create_user_in_organisation(request: schemas.UserCreateInOrganisation, db: S
 def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
     try:
         user = user_repository.update_user_in_organisation(db, user=request)
-        return user
+        response = schemas.FullUserResponse(
+            id=str(user.id),
+            email=user.email,
+            role_id=str(user.role_id),
+            organisation_id=str(user.organisation_id),
+            is_active=user.is_active,
+            role_name=user.role_name,
+            organisation_name=user.organisation_name,
+            organisation_logo=user.organisation_logo
+        )
+        return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while updating the user in the organisation: {str(e)}")
 
@@ -79,7 +111,15 @@ def create_organisation(request: schemas.OrganisationRequest, db: Session = Depe
         else:
             # Call create_organisation if no id is provided
             organisation = user_repository.create_organisation(db, request=request)
-        return organisation
+
+        # Convert UUID to string before returning
+        response = schemas.OrganisationResponse(
+            id=str(organisation.id),
+            name=organisation.name,
+            domain=organisation.domain,
+            logo=organisation.logo
+        )
+        return response
     except ValueError as e:
         # Catch the specific ValueError and return it as a 400 Bad Request
         if "Organisation with this name already exists" in str(e):
@@ -93,7 +133,15 @@ def create_organisation(request: schemas.OrganisationRequest, db: Session = Depe
 @router.get("/get_all_organisations", response_model=List[schemas.OrganisationResponse])
 def get_all_organisations(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        organisations = user_repository.get_all_organisations(db, current_user= current_user)
+        organisations_data = user_repository.get_all_organisations(db, current_user=current_user)
+        organisations = []
+        for org in organisations_data:
+            organisations.append(schemas.OrganisationResponse(
+                id=str(org.id),
+                name=org.name,
+                domain=org.domain,
+                logo=org.logo
+            ))
         return organisations
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all organisations: {str(e)}")
@@ -101,7 +149,13 @@ def get_all_organisations(db: Session = Depends(get_db), current_user: schemas.U
 @router.get("/get_all_roles", response_model=List[schemas.RoleResponse])
 def get_all_roles(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        roles = user_repository.get_all_roles(db)
+        roles_data = user_repository.get_all_roles(db)
+        roles = []
+        for role in roles_data:
+            roles.append(schemas.RoleResponse(
+                id=str(role.id),
+                role_name=role.role_name
+            ))
         return roles
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while fetching all roles: {str(e)}")

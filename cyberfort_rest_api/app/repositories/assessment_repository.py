@@ -54,10 +54,3 @@ def create_assessment(db: Session, assessment: schemas.AssessmentCreate):
     return db_assessment
 
 
-def update_assessment_progress(db: Session, assessment_id: uuid.UUID, progress: float):
-    db_assessment = db.query(models.Assessment).filter(models.Assessment.id == assessment_id).first()
-    if db_assessment:
-        db_assessment.progress = progress
-        db.commit()
-        db.refresh(db_assessment)
-    return db_assessment

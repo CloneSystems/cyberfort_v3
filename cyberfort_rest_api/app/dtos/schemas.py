@@ -133,15 +133,11 @@ class AssessmentBase(BaseModel):
     name: str
     framework_id: uuid.UUID
     user_id: uuid.UUID
-    progress: Optional[float] = None
-    status: str = "in Progress"
 
 class AssessmentCreateRequest(BaseModel):
     name: str
     framework_id: str
     user_id: str
-    progress: Optional[float] = None
-    status: str = "in Progress"
 
 class AssessmentCreate(AssessmentBase):
     pass
@@ -151,7 +147,6 @@ class AssessmentResponse(AssessmentBase):
     name: str
     framework_id: uuid.UUID
     user_id: uuid.UUID
-    progress: Optional[float] = None
     created_at: datetime
     updated_at: datetime
     completed_at: Optional[datetime] = None

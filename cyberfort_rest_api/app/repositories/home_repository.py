@@ -22,6 +22,28 @@ def is_assessment_completed(db: Session, assessment_id: uuid.UUID):
     # Assessment is completed if all answers have values
     return total_answers > 0 and answered_count == total_answers
 
+# Helper function to calculate assessment progress
+def calculate_assessment_progress(db: Session, assessment_id: uuid.UUID):
+    """
+    Calculate the progress of an assessment based on its answers.
+    Progress is calculated as (total not null answer values) / (total assessment answers).
+    Returns a float between 0 and 1, or 0 if there are no answers.
+    """
+    # Count total answers for the assessment
+    total_answers = db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).count()
+
+    # Count non-null answer values
+    answered_count = db.query(models.Answer).filter(
+        models.Answer.assessment_id == assessment_id,
+        models.Answer.value.isnot(None)
+    ).count()
+
+    # Calculate progress (avoid division by zero)
+    if total_answers > 0:
+        return (answered_count / total_answers)*100
+    else:
+        return 0
+
 # Dashboard metrics
 def get_dashboard_metrics(db: Session, current_user: schemas.UserBase):
     """
@@ -175,6 +197,9 @@ def get_dashboard_assessments(db: Session, current_user: schemas.UserBase, skip:
         # Check if assessment is completed
         completed = is_assessment_completed(db, assessment.id)
 
+        # Calculate progress
+        progress = calculate_assessment_progress(db, assessment.id)
+
         assessments.append({
             "id": str(assessment.id),
             "name": assessment.name,
@@ -182,7 +207,8 @@ def get_dashboard_assessments(db: Session, current_user: schemas.UserBase, skip:
             "framework_id": str(assessment.framework_id),
             "user": user_email,
             "user_id": str(assessment.user_id),
-            "completed": completed
+            "completed": completed,
+            "progress": progress
         })
 
     return assessments

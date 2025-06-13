@@ -127,7 +127,7 @@
 }
 
 .assessment-button {
-    margin-left: 1rem;
+    margin-right: 1rem;
     width: 150px;
     height: 40px;
     border: none;
@@ -136,7 +136,7 @@
 }
 
 .assessment-button-file-upload {
-    margin-left: 1rem;
+    /*margin-left: 1rem;*/
     background-color: darkred;
     width: 150px;
     height: 40px;

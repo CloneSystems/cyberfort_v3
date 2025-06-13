@@ -214,7 +214,7 @@ const AuditAssessmentPage = () => {
                             <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
                             <Select className='standard-dropdown' onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
                             {showElement && <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
-                            {showElement && <div>
+                            {showElement && <div style={{ paddingBottom: '15px' }}>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 {/*<button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>*/}
                                 <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'darkred'}}>Delete Assessment</button>

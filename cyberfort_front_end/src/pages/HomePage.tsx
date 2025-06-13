@@ -7,17 +7,8 @@ import { MenuItems } from "../constants/menuItems.tsx";
 import { Chart } from "react-google-charts";
 import { useLocation } from 'wouter';
 import useDashboardStore from "../store/useDashboardStore.ts";
-import type { TableColumnsType, TableProps } from 'antd';
+import { AssessmentGridColumns, AssessmentTableType, onAssessmentTableChange } from "../constants/AssessmentGridColumns.tsx";
 
-// Define the data type for the assessment table
-interface AssessmentTableType {
-    key: string;
-    name: string;
-    framework: string;
-    user: string;
-    progress: number;
-    status: string;
-}
 
 const HomePage = () => {
     const [, setLocation] = useLocation();
@@ -52,40 +43,6 @@ const HomePage = () => {
         title: "Assessment Status",
     };
 
-    // Define columns for the assessment table
-    const columns: TableColumnsType<AssessmentTableType> = [
-        {
-            title: 'Name',
-            dataIndex: 'name',
-            key: 'name',
-            sorter: (a, b) => a.name.localeCompare(b.name),
-        },
-        {
-            title: 'Framework',
-            dataIndex: 'framework',
-            key: 'framework',
-            sorter: (a, b) => a.framework.localeCompare(b.framework),
-        },
-        {
-            title: 'User',
-            dataIndex: 'user',
-            key: 'user',
-            sorter: (a, b) => a.user.localeCompare(b.user),
-        },
-        {
-            title: 'Progress',
-            dataIndex: 'progress',
-            key: 'progress',
-            render: (progress) => `${progress}%`,
-            sorter: (a, b) => a.progress - b.progress,
-        },
-        {
-            title: 'Status',
-            dataIndex: 'status',
-            key: 'status',
-            sorter: (a, b) => a.status.localeCompare(b.status),
-        },
-    ];
 
     // Prepare table data from assessments
     const tableData: AssessmentTableType[] = assessments.map(assessment => ({
@@ -97,9 +54,6 @@ const HomePage = () => {
         status: assessment.status
     }));
 
-    const onTableChange: TableProps<AssessmentTableType>['onChange'] = (pagination, filters, sorter, extra) => {
-        console.log('Table params:', pagination, filters, sorter, extra);
-    };
 
     const onClick: MenuProps['onClick'] = (e) => {
         console.log('click ', e);
@@ -169,11 +123,10 @@ const HomePage = () => {
                     <div className={'home-assessment-history'}>
                         <h5 className={'page-title'}>Assessment History</h5>
                         <Table<AssessmentTableType>
-                            columns={columns}
+                            columns={AssessmentGridColumns()}
                             dataSource={tableData}
-                            onChange={onTableChange}
+                            onChange={onAssessmentTableChange}
                             loading={loading}
-                            showSorterTooltip={{ target: 'sorter-icon' }}
                             style={{marginTop:'1rem'}}
                         />
                     </div>

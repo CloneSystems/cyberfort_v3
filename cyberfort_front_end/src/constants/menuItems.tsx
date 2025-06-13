@@ -1,10 +1,10 @@
 // src/constants/menuItems.tsx
 import {
-    AuditOutlined, CheckCircleOutlined, CompassOutlined,
+    AuditOutlined, CheckCircleOutlined, CodeSandboxOutlined, CompassOutlined, CompressOutlined,
     EditOutlined,
-    HomeOutlined,
+    HomeOutlined, LayoutOutlined,
     LockOutlined, PaperClipOutlined, ProductOutlined,
-    SettingOutlined, UsergroupAddOutlined
+    SettingOutlined, UsergroupAddOutlined, WifiOutlined
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
@@ -24,23 +24,6 @@ export const MenuItems = () => {
         {key: '1.6', label: <Link href="/conformity_assessment">Conformity Assessment</Link>, icon: <CheckCircleOutlined />,},
         { key: '1.5', label: <Link href="/audit_assessment">Audit Assessment</Link>, icon: <EditOutlined />},
         {key: '1.7', label: <Link href="/update_password">Update Password</Link>, icon: <LockOutlined />,},
-        {key: '2.0', label: 'Scanning Tools', icon: <SettingOutlined />,
-            children: [
-                {key: '2.1', label: 'Vulnerability Scan',
-                    children: [
-                        { key: '2.1.1', label: 'Zap Proxy' },
-                        { key: '2.1.2', label: 'Nmap' },
-                    ],
-                },
-                {key: '2.2', label: 'Code Analysis',
-                    children: [
-                        { key: '2.2.1', label: 'Semgrep' },
-                        { key: '2.2.2', label: 'Osv Scanner' },
-                    ],
-                },
-                {key: '2.3', label: 'AI Assistant',},
-            ],
-        },
     ];
 
     if (isAuthenticated) {
@@ -49,6 +32,14 @@ export const MenuItems = () => {
             { key: '3.2', label: <Link href="/framework_management">Manage Frameworks</Link>, icon: <PaperClipOutlined /> },
         );
     }
+
+    items.push(
+        { key: '2.1.1', label: <Link href="/zap">Web App Scanner</Link>, icon: <LayoutOutlined />},
+        { key: '2.1.2', label: <Link href="/nmap">Network Scanner</Link>, icon: <WifiOutlined />},
+        { key: '2.2.1', label: <Link href="/semgrep">Code Analysis</Link>, icon: <CodeSandboxOutlined />},
+        { key: '2.2.2', label: <Link href="/osv">Dependency Analysis</Link>, icon: <CompressOutlined />},
+        {key: '2.3', label: 'AI Assistant',},
+    )
 
     return items;
 };

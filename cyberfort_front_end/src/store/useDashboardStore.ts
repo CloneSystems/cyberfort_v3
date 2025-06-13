@@ -146,10 +146,9 @@ const useDashboardStore = create<UseDashboardStore>(set => ({
                 return false;
             }
             const data = await response.json();
-            // Map the backend data to include progress and status fields
+            // Map the backend data to include status field and use progress from backend
             const mappedData = data.map((assessment: any) => ({
                 ...assessment,
-                progress: assessment.completed ? 100 : 0,
                 status: assessment.completed ? 'Completed' : 'In Progress'
             }));
             set({ assessments: mappedData, loading: false });

@@ -12,6 +12,8 @@ import RiskRegistrationPage from "./pages/RiskRegistrationPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
 import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
 import ConformityAssessmentPage from "./pages/ConformityAssessmentPage.tsx";
+import ZapPage from "./pages/ZapPage.tsx";
+import NmapPage from "./pages/NmapPage.tsx";
 
 function App() {
     return (
@@ -63,6 +65,18 @@ function App() {
                     <Route path="/update_password">
                         <ProtectedRoute>
                             <UpdatePasswordPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/zap">
+                        <ProtectedRoute>
+                            <ZapPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/nmap">
+                        <ProtectedRoute>
+                            <NmapPage />
                         </ProtectedRoute>
                     </Route>
 

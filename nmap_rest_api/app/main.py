@@ -2,8 +2,19 @@ from fastapi import FastAPI, HTTPException
 import subprocess
 import json
 import xmltodict
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Your frontend URL
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 
 def run_nmap(command: list):
     """
@@ -66,6 +77,7 @@ def no_ping_scan(target: str):
 def fast_scan(target: str):
     """Performs a quick Nmap scan (-F)."""
     return run_nmap(["nmap", "-F", "-oX", "-", target])
+
 
 
 

@@ -1,18 +1,160 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import { Menu, notification, Select } from "antd";
-import {MenuItems} from "../constants/menuItems.tsx";
-import { useState } from "react";
-
+import { Menu, notification, Select, SelectProps } from "antd";
+import { MenuItems } from "../constants/menuItems.tsx";
+import { useEffect, useState } from "react";
+import useNmapStore from "../store/useNmapStore.ts";
 
 const NmapPage = () => {
+    // Get functions and state from the store
+    const {
+        basicScan,
+        portScan,
+        allPortsScan,
+        aggressiveScan,
+        osScan,
+        networkScan,
+        stealthScan,
+        noPingScan,
+        fastScan,
+        clearResults,
+        scanResults,
+        loading,
+        error
+    } = useNmapStore();
+
     // Initialize notification API
     const [api, contextHolder] = notification.useNotification();
 
-    // State for scan type selection
-    const [scanType, setScanType] = useState('basic');
+    // State for form inputs
+    const [target, setTarget] = useState<string>('');
+    const [ports, setPorts] = useState<string>('');
+    const [scanType, setScanType] = useState<string>('basic');
 
     // Toggle ports field visibility based on scan type
     const showPortsField = scanType === 'ports';
+
+    // Display error notifications when they occur
+    useEffect(() => {
+        if (error) {
+            api.error({
+                message: 'Scan Failed',
+                description: error,
+                duration: 4,
+            });
+        }
+    }, [error, api]);
+
+    // Options for the scan type dropdown
+    const scanOptions = [
+        { value: 'basic', label: 'Basic Scan' },
+        { value: 'ports', label: 'Specific Port Scan' },
+        { value: 'all_ports', label: 'All Ports Scan' },
+        { value: 'aggressive', label: 'Aggressive Scan' },
+        { value: 'os', label: 'OS Detection' },
+        { value: 'network', label: 'Network Scan' },
+        { value: 'stealth', label: 'Stealth Scan' },
+        { value: 'no_ping', label: 'No Ping Scan' },
+        { value: 'fast', label: 'Fast Scan' }
+    ];
+
+    // Filter function for the select dropdown
+    const filterOption: SelectProps['filterOption'] = (input, option) =>
+        (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase());
+
+    // Handle scan type change
+    const handleScanTypeChange = (value: string) => {
+        setScanType(value);
+        if (value !== 'ports') {
+            setPorts('');
+        }
+    };
+
+    // Run the selected scan
+    const handleRunScan = async () => {
+        if (!target || target.trim() === '') {
+            api.error({
+                message: 'Missing Target',
+                description: 'Please enter a target IP, domain, or network.',
+                duration: 4,
+            });
+            return;
+        }
+
+        if (scanType === 'ports' && (!ports || ports.trim() === '')) {
+            api.error({
+                message: 'Missing Ports',
+                description: 'Please specify ports for the port scan.',
+                duration: 4,
+            });
+            return;
+        }
+
+        let success = false;
+
+        switch (scanType) {
+            case 'basic':
+                success = await basicScan(target);
+                break;
+            case 'ports':
+                success = await portScan(target, ports);
+                break;
+            case 'all_ports':
+                success = await allPortsScan(target);
+                break;
+            case 'aggressive':
+                success = await aggressiveScan(target);
+                break;
+            case 'os':
+                success = await osScan(target);
+                break;
+            case 'network':
+                success = await networkScan(target);
+                break;
+            case 'stealth':
+                success = await stealthScan(target);
+                break;
+            case 'no_ping':
+                success = await noPingScan(target);
+                break;
+            case 'fast':
+                success = await fastScan(target);
+                break;
+            default:
+                api.error({
+                    message: 'Invalid Scan Type',
+                    description: 'Please select a valid scan type.',
+                    duration: 4,
+                });
+                return;
+        }
+
+        if (success) {
+            api.success({
+                message: 'Scan Completed',
+                description: 'The scan has been completed successfully.',
+                duration: 4,
+            });
+        }
+    };
+
+    // Clear form and results
+    const handleClear = () => {
+        setTarget('');
+        setPorts('');
+        setScanType('basic');
+        clearResults();
+    };
+
+    // Format scan results for display
+    const formatResults = () => {
+        if (!scanResults) return 'No scan results available.';
+
+        if (!scanResults.success) {
+            return `Error: ${scanResults.error || 'Unknown error occurred'}`;
+        }
+
+        return JSON.stringify(scanResults.output, null, 2);
+    };
 
     return (
         <div>
@@ -21,72 +163,63 @@ const NmapPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'} style={{ maxWidth: '1000px' }}>
-                    <h3 className={'page-title'}>Network Scanner</h3>
+                    <h1 className="framework-title">Network Scanner</h1>
 
-                        <label htmlFor="target" className="styled-label" style={{marginTop:'30px'}}>Target IP/Domain/Network:</label>
+                    <div className="framework-controls">
+                        <Select
+                            showSearch
+                            style={{ width: '25%', height: '40px' }}
+                            placeholder="Scan Type"
+                            onChange={handleScanTypeChange}
+                            options={scanOptions}
+                            filterOption={filterOption}
+                            value={scanType || undefined}
+                        />
+                        <button className="add-button" onClick={handleClear}>Clear</button>
+                    </div>
+
+                    <div className="framework-controls">
                         <input
                             type="text"
-                            id="target"
-                            className="standard-input"
-                            style={{ width: '100%', marginRight: '0' }}
-                            placeholder="e.g., 192.168.1.1 or example.com"
-                        />
-
-                        <label htmlFor="scanType" className="styled-label">Select Scan Type:</label>
-                        <Select
-                            id="scanType"
-                            className="standard-dropdown"
-                            style={{ width: '100%', marginRight: '0' }}
-                            value={scanType}
-                            onChange={(value) => setScanType(value)}
-                            options={[
-                                { value: 'basic', label: 'Basic Scan' },
-                                { value: 'ports', label: 'Specific Port Scan' },
-                                { value: 'all_ports', label: 'All Ports Scan' },
-                                { value: 'aggressive', label: 'Aggressive Scan' },
-                                { value: 'os', label: 'OS Detection' },
-                                { value: 'network', label: 'Network Scan' },
-                                { value: 'stealth', label: 'Stealth Scan' },
-                                { value: 'no_ping', label: 'No Ping Scan' },
-                                { value: 'fast', label: 'Fast Scan' }
-                            ]}
+                            className="framework-input"
+                            placeholder="Target IP/Domain/Network"
+                            value={target}
+                            onChange={(e) => setTarget(e.target.value)}
                         />
 
                         {showPortsField && (
-                            <div>
-                                <label htmlFor="ports" className="styled-label">Ports (e.g., 22,80,443):</label>
-                                <input
-                                    type="text"
-                                    id="ports"
-                                    className="standard-input"
-                                    style={{ width: '100%', marginRight: '0' }}
-                                    placeholder="e.g., 22,80,443"
-                                />
-                            </div>
+                            <input
+                                type="text"
+                                className="framework-input"
+                                placeholder="Ports (e.g., 22,80,443)"
+                                value={ports}
+                                onChange={(e) => setPorts(e.target.value)}
+                            />
                         )}
 
                         <button
                             className="add-button"
-                            style={{ width: '100%', marginTop: '20px', borderRadius: '5px' }}
+                            onClick={handleRunScan}
+                            disabled={loading}
                         >
-                            Run Scan
+                            {loading ? 'Running Scan...' : 'Run Scan'}
                         </button>
+                    </div>
 
-                        <pre style={{
-                            background: '#eef',
-                            padding: '15px',
-                            borderRadius: '8px',
-                            marginTop: '20px',
-                            whiteSpace: 'pre-wrap',
-                            wordWrap: 'break-word',
-                            fontSize: '14px',
-                            maxHeight: '400px',
-                            overflowY: 'auto'
-                        }}>
-                            {/* Scan results will appear here */}
-                            Scan Results:
-                        </pre>
-
+                    <h3 className="framework-title" style={{ marginTop: '2rem' }}>Scan Results</h3>
+                    <pre style={{
+                        background: '#eef',
+                        padding: '15px',
+                        borderRadius: '8px',
+                        marginTop: '20px',
+                        whiteSpace: 'pre-wrap',
+                        wordWrap: 'break-word',
+                        fontSize: '14px',
+                        maxHeight: '400px',
+                        overflowY: 'auto'
+                    }}>
+                        {formatResults()}
+                    </pre>
                 </div>
             </div>
         </div>

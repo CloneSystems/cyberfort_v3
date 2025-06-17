@@ -38,7 +38,6 @@ export const MenuItems = () => {
         { key: '2.1.2', label: <Link href="/nmap">Network Scanner</Link>, icon: <WifiOutlined />},
         { key: '2.2.1', label: <Link href="/semgrep">Code Analysis</Link>, icon: <CodeSandboxOutlined />},
         { key: '2.2.2', label: <Link href="/osv">Dependency Analysis</Link>, icon: <CompressOutlined />},
-        {key: '2.3', label: 'AI Assistant',},
     )
 
     return items;

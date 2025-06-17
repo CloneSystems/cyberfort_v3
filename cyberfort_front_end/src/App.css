@@ -441,3 +441,49 @@
     margin-right: 1rem;
 }
 
+/* Scan results container */
+.scan-results-wrapper {
+    position: relative;
+    margin-top: 20px;
+}
+
+.scan-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.export-button {
+    background-color: #2b4380;
+    color: white;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.export-button svg {
+    color: white;
+}
+
+.export-button:hover {
+    background-color: #1a2f60;
+}
+
+.scan-results-container {
+    background: #eef;
+    padding: 15px;
+    border-radius: 8px;
+    white-space: pre-line;
+    word-wrap: break-word;
+    font-size: 14px;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: monospace;
+}

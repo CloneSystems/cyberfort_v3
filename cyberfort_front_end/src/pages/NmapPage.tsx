@@ -1,8 +1,10 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import { Menu, notification, Select, SelectProps } from "antd";
+import { Menu, notification, Select, SelectProps, Dropdown, Button } from "antd";
 import { MenuItems } from "../constants/menuItems.tsx";
 import { useEffect, useState } from "react";
 import useNmapStore from "../store/useNmapStore.ts";
+import { ExportOutlined, DownOutlined } from '@ant-design/icons';
+import html2pdf from 'html2pdf.js';
 
 const NmapPage = () => {
     // Get functions and state from the store
@@ -153,7 +155,120 @@ const NmapPage = () => {
             return `Error: ${scanResults.error || 'Unknown error occurred'}`;
         }
 
-        return JSON.stringify(scanResults.output, null, 2);
+        // Return the text as-is to preserve line breaks without Markdown rendering
+        return scanResults.output;
+    };
+
+    // Handle export of scan results to HTML or PDF
+    const handleExport = (format: 'html' | 'pdf') => {
+        if (!scanResults || !scanResults.output) {
+            api.error({
+                message: 'Export Failed',
+                description: 'No scan results available to export.',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Create HTML content
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Nmap Scan Results</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    line-height: 1.6;
+                    margin: 20px;
+                }
+                h1 {
+                    color: #2b4380;
+                }
+                .results {
+                    background: #eef;
+                    padding: 15px;
+                    border-radius: 8px;
+                    white-space: pre-line;
+                    word-wrap: break-word;
+                    font-family: monospace;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Nmap Scan Results</h1>
+            <div class="results">
+                ${scanResults.output}
+            </div>
+        </body>
+        </html>
+        `;
+
+        if (format === 'html') {
+            // Create a Blob with the HTML content
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+
+            // Create a URL for the Blob
+            const url = URL.createObjectURL(blob);
+
+            // Create a temporary anchor element to trigger the download
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nmap-scan-results.html';
+
+            // Append to the document, click to download, and remove
+            document.body.appendChild(a);
+            a.click();
+
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+
+            api.success({
+                message: 'Export Successful',
+                description: 'Scan results have been exported to HTML.',
+                duration: 4,
+            });
+        } else if (format === 'pdf') {
+            // Create a temporary div to render the HTML content
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            document.body.appendChild(tempDiv);
+
+            // Configure html2pdf options
+            const options = {
+                margin: 10,
+                filename: 'nmap-scan-results.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Generate PDF
+            html2pdf().from(tempDiv).set(options).save().then(() => {
+                // Remove the temporary div
+                document.body.removeChild(tempDiv);
+
+                api.success({
+                    message: 'Export Successful',
+                    description: 'Scan results have been exported to PDF.',
+                    duration: 4,
+                });
+            }).catch(error => {
+                console.error('PDF generation error:', error);
+                document.body.removeChild(tempDiv);
+
+                api.error({
+                    message: 'Export Failed',
+                    description: 'Failed to generate PDF. Please try HTML format instead.',
+                    duration: 4,
+                });
+            });
+        }
     };
 
     return (
@@ -206,20 +321,39 @@ const NmapPage = () => {
                         </button>
                     </div>
 
-                    <h3 className="framework-title" style={{ marginTop: '2rem' }}>Scan Results</h3>
-                    <pre style={{
-                        background: '#eef',
-                        padding: '15px',
-                        borderRadius: '8px',
-                        marginTop: '20px',
-                        whiteSpace: 'pre-wrap',
-                        wordWrap: 'break-word',
-                        fontSize: '14px',
-                        maxHeight: '400px',
-                        overflowY: 'auto'
-                    }}>
-                        {formatResults()}
-                    </pre>
+                    <div className="scan-results-wrapper">
+                        <div className="scan-results-header">
+                            <h3 className="framework-title" style={{ margin: 0 }}>Scan Results</h3>
+                            <Dropdown
+                                menu={{
+                                    items: [
+                                        {
+                                            key: 'html',
+                                            label: 'Export as HTML',
+                                            onClick: () => handleExport('html')
+                                        },
+                                        {
+                                            key: 'pdf',
+                                            label: 'Export as PDF',
+                                            onClick: () => handleExport('pdf')
+                                        }
+                                    ]
+                                }}
+                                disabled={!scanResults || !scanResults.output}
+                            >
+                                <button
+                                    className="export-button"
+                                    disabled={!scanResults || !scanResults.output}
+                                    title="Export results"
+                                >
+                                    <ExportOutlined /> Export <DownOutlined />
+                                </button>
+                            </Dropdown>
+                        </div>
+                        <div className="scan-results-container">
+                            {formatResults()}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

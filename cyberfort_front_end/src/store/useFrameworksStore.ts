@@ -1,6 +1,7 @@
 // src/store/useFrameworksStore.ts
 import { create } from 'zustand';
 import useAuthStore from './useAuthStore';
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 // Framework interface
 export interface Framework {
@@ -33,7 +34,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     fetchFrameworks: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/frameworks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -60,7 +61,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     getFramework: async (id: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8000/api/frameworks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${id}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -87,7 +88,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     createFramework: async (name: string, description?: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/frameworks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -120,7 +121,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     updateFramework: async (framework: Framework) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8000/api/frameworks/${framework.id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${framework.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -155,7 +156,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     deleteFramework: async (id: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8000/api/frameworks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${id}`, {
                 method: 'DELETE',
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()

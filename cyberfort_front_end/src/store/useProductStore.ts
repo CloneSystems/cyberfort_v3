@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 // Interfaces based on Python models
 export interface ProductStatus {
@@ -86,7 +87,7 @@ const useProductStore = create<ProductStore>(set => ({
     fetchProducts: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/products', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -112,7 +113,7 @@ const useProductStore = create<ProductStore>(set => ({
     fetchProductStatuses: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/products/statuses', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/statuses`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -138,7 +139,7 @@ const useProductStore = create<ProductStore>(set => ({
     fetchEconomicOperators: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/products/economic-operators', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/economic-operators`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -164,7 +165,7 @@ const useProductStore = create<ProductStore>(set => ({
     fetchProductTypes: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/products/types', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/types`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -210,7 +211,7 @@ const useProductStore = create<ProductStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/products', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -261,7 +262,7 @@ const useProductStore = create<ProductStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch(`http://localhost:8000/products/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -293,7 +294,7 @@ const useProductStore = create<ProductStore>(set => ({
     deleteProduct: async (id: string) => {
         set({loading: true, error: null});
         try {
-            const response = await fetch(`http://localhost:8000/products/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/${id}`, {
                 method: 'DELETE',
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()

@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 export interface Assessment {
     id:string;
@@ -93,7 +94,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         const payload = JSON.stringify({ids: fileIds});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch("http://localhost:8000/answers/download_zip", {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/answers/download_zip`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -128,7 +129,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         const payload = JSON.stringify({id: assessment_id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/assessments/delete_assessment_answers', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments/delete_assessment_answers`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
                 body: payload
@@ -162,7 +163,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         const payload = JSON.stringify({id: answer_id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/answers/delete_answer', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/answers/delete_answer`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
                 body: payload
@@ -200,7 +201,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         })) : 'No files');
 
         try {
-            const response = await fetch('http://localhost:8000/answers/update_answer', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/answers/update_answer`, {
                 method: 'POST',
                 headers: {...useAuthStore.getState().getAuthHeader()},
                 body: formData
@@ -227,7 +228,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         );
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/answers/update_assessment_answers', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/answers/update_assessment_answers`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', ...useAuthStore.getState().getAuthHeader()},
                 body: payload
@@ -248,7 +249,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
     fetchAssessments: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/assessments', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -275,7 +276,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
     fetchAssessmentsForFrameworkAndUser: async (request:FrameworkAndUser) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/assessments/assessments_for_framework_and_user', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments/assessments_for_framework_and_user`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -315,7 +316,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
             });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/assessments/', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -351,7 +352,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
             });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/assessments/fetch_assessment_answers', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments/fetch_assessment_answers`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

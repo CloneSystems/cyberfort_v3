@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 export interface Chapter{
     id: string;
@@ -47,7 +48,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         const payload = JSON.stringify({title: title, framework_id: framework_id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/create_chapter', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/create_chapter`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -77,7 +78,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         const payload = JSON.stringify({title: title, framework_id: framework_id, id: id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/update_chapter', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/update_chapter`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -110,7 +111,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         const payload = JSON.stringify({id: id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/delete_chapter', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/delete_chapter`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -140,7 +141,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
     fetchChapters: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/objectives/get_all_chapters', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/get_all_chapters`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -174,7 +175,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/create_objective', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/create_objective`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -211,7 +212,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/update_objective', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/update_objective`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -244,7 +245,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
         const payload = JSON.stringify({id: id});
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/objectives/delete_objective', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/delete_objective`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -274,7 +275,7 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
     fetchObjectives: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/objectives/get_all_objectives', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/get_all_objectives`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }

@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
 import React from "react";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 // Question interface
 interface Question {
@@ -93,7 +94,7 @@ const useQuestionsStore = create<QuestionsStore>((set, get) => ({
         console.log('Request payload:', payload);
         try {
             // Replace with your API endpoint
-            const response = await fetch(`http://localhost:8000/questions/for_frameworks`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/questions/for_frameworks`, {
                 headers: {
                     'Content-Type': 'application/json',
                     ...useAuthStore.getState().getAuthHeader()
@@ -143,7 +144,7 @@ const useQuestionsStore = create<QuestionsStore>((set, get) => ({
         console.log('Request payload:', payload);
 
         try {
-            const response = await fetch(`http://localhost:8000/frameworks/questions`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/questions`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 export interface Framework {
     id: string;
@@ -65,7 +66,7 @@ const useDashboardStore = create<UseDashboardStore>(set => ({
     fetchDashboardMetrics: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/dashboard/metrics', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/dashboard/metrics`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -89,7 +90,7 @@ const useDashboardStore = create<UseDashboardStore>(set => ({
     fetchPieChartData: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/dashboard/pie-chart-data', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/dashboard/pie-chart-data`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -113,7 +114,7 @@ const useDashboardStore = create<UseDashboardStore>(set => ({
     fetchFrameworks: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/dashboard/frameworks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/dashboard/frameworks`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -137,7 +138,7 @@ const useDashboardStore = create<UseDashboardStore>(set => ({
     fetchAssessments: async () => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch('http://localhost:8000/dashboard/assessments', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/dashboard/assessments`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }

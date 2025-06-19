@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
+import { nmap_rest_api_wrapper, ollama_llm_api } from "../constants/urls.ts";
 
 export interface ScanResult {
     success: boolean;
@@ -12,7 +13,7 @@ async function processWithLLM(rawScanResults: any): Promise<any> {
     try {
         const prompt = `analyse the below nmap scan results and return a human readable report. The scan results data are: ${JSON.stringify(rawScanResults)}`;
 
-        const ollamaResponse = await fetch('http://localhost:11434/api/generate', {
+        const ollamaResponse = await fetch(ollama_llm_api, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -80,10 +81,10 @@ const useNmapStore = create<UseNmapStore>(set => ({
     basicScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/basic?target=${encodeURIComponent(target)}`, {
-                headers: {
-                    ...useAuthStore.getState().getAuthHeader()
-                }
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/basic?target=${encodeURIComponent(target)}`, {
+                // headers: {
+                //     ...useAuthStore.getState().getAuthHeader()
+                // },
             });
 
             if (!response.ok) {
@@ -115,7 +116,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     portScan: async (target: string, ports: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/ports?target=${encodeURIComponent(target)}&ports=${encodeURIComponent(ports)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/ports?target=${encodeURIComponent(target)}&ports=${encodeURIComponent(ports)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -150,7 +151,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     allPortsScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/all_ports?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/all_ports?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -185,7 +186,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     aggressiveScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/aggressive?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/aggressive?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -220,7 +221,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     osScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/os?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/os?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -255,7 +256,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     networkScan: async (network: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/network?network=${encodeURIComponent(network)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/network?network=${encodeURIComponent(network)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -290,7 +291,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     stealthScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/stealth?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/stealth?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -325,7 +326,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     noPingScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/no_ping?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/no_ping?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -360,7 +361,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     fastScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`http://localhost:8001/scan/fast?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/fast?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }

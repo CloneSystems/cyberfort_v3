@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 export interface Organisation{
     id: string | null;
@@ -59,7 +60,7 @@ const useUserStore = create<UseUserStore>(set => ({
         console.log('Request payload:', payload);
         console.log(useAuthStore.getState().getAuthHeader())
         try{
-            const response = await fetch('http://localhost:8000/users/get_current_user_by_email', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/get_current_user_by_email`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -87,7 +88,7 @@ const useUserStore = create<UseUserStore>(set => ({
     fetchUsers: async () => {
         set({ loading: true, error: null });
         try{
-            const response = await fetch('http://localhost:8000/users', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -114,7 +115,7 @@ const useUserStore = create<UseUserStore>(set => ({
         const payload = JSON.stringify({id: id});
         console.log('Request payload:', payload);
         try{
-            const response = await fetch('http://localhost:8000/users/fetch_organisation_users',{
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/fetch_organisation_users`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -142,7 +143,7 @@ const useUserStore = create<UseUserStore>(set => ({
     fetchRoles: async () => {
         set({ loading: true, error: null });
         try{
-            const response = await fetch('http://localhost:8000/users/get_all_roles', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/get_all_roles`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -169,7 +170,7 @@ const useUserStore = create<UseUserStore>(set => ({
         const payload = JSON.stringify({email:email, password:password, role_id:role_id, organisation_id:organisation_id, is_active:true});
         console.log('Request payload:', payload);
         try{
-            const response = await fetch('http://localhost:8000/users/create_user_in_organisation',{
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/create_user_in_organisation`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -200,7 +201,7 @@ const useUserStore = create<UseUserStore>(set => ({
         set({loading:true, error: null});
         console.log('Request payload:', payload);
         try{
-            const response = await fetch('http://localhost:8000/users/update_user_in_organisation',{
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/update_user_in_organisation`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -229,7 +230,7 @@ const useUserStore = create<UseUserStore>(set => ({
     fetchOrganisations: async () => {
         set({ loading: true, error: null });
         try{
-            const response = await fetch('http://localhost:8000/users/get_all_organisations', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/get_all_organisations`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -256,7 +257,7 @@ const useUserStore = create<UseUserStore>(set => ({
         const payload = JSON.stringify({name: name, domain: domain, logo: logo, id: id});
         console.log('Request payload:', payload);
         try{
-            const response = await fetch('http://localhost:8000/users/create_organisation',{
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/create_organisation`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

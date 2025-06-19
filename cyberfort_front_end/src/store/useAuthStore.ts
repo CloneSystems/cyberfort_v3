@@ -1,6 +1,7 @@
 // src/store/useAuthStore.ts
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 type AuthStore = {
     isAuthenticated: boolean
@@ -42,7 +43,7 @@ const useAuthStore = create<AuthStore>()(
             token: null,
             login: async (email: string, password: string) => {
                 try {
-                    const response = await fetch('http://localhost:8000/auth/token', {
+                    const response = await fetch(`${cyberfort_back_end_rest_api}/auth/token`, {
                         method: 'POST',
                         headers: {'Content-Type': 'application/x-www-form-urlencoded',},
                         body: new URLSearchParams({ username:email, password }),

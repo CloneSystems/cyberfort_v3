@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 // Interfaces based on Python models
 export interface PolicyStatus {
@@ -117,7 +118,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
         set({loading: true, error: null});
         try {
             // Fetch policies
-            const policiesResponse = await fetch('http://localhost:8000/policies', {
+            const policiesResponse = await fetch(`${cyberfort_back_end_rest_api}/policies`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -183,7 +184,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchPolicyStatuses: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/policies/statuses', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/statuses`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -209,7 +210,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchFrameworks: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/frameworks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -235,7 +236,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchObjectives: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/objectives/get_all_objectives', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/get_all_objectives`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -261,7 +262,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchPolicyFrameworks: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/policies/frameworks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/frameworks`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -287,7 +288,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchPolicyObjectives: async () => {
         set({loading: true, error: null});
         try {
-            const response = await fetch('http://localhost:8000/policies/objectives', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/objectives`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -329,7 +330,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/policies', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -376,7 +377,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch(`http://localhost:8000/policies/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -408,7 +409,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     deletePolicy: async (id: string) => {
         set({loading: true, error: null});
         try {
-            const response = await fetch(`http://localhost:8000/policies/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/${id}`, {
                 method: 'DELETE',
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
@@ -441,7 +442,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
             framework_id
         });
         try {
-            const response = await fetch('http://localhost:8000/policies/add_framework', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/add_framework`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -477,7 +478,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
             framework_id
         });
         try {
-            const response = await fetch('http://localhost:8000/policies/remove_framework', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/remove_framework`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -515,7 +516,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
             order
         });
         try {
-            const response = await fetch('http://localhost:8000/policies/add_objective', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/add_objective`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -552,7 +553,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
             order
         });
         try {
-            const response = await fetch('http://localhost:8000/policies/update_objective_order', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/update_objective_order`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -592,7 +593,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
             objective_id
         });
         try {
-            const response = await fetch('http://localhost:8000/policies/remove_objective', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/remove_objective`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

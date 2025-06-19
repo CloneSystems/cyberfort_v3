@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import useAuthStore from "./useAuthStore.ts";
+import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 // Interfaces based on Python models
 export interface ProductType {

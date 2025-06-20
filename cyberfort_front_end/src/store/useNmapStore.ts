@@ -1,6 +1,6 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
-import { nmap_rest_api_wrapper, ollama_llm_api } from "../constants/urls.ts";
+import { nmap_rest_api_wrapper, ollama_llm_api, llm_name } from "../constants/urls.ts";
 
 export interface ScanResult {
     success: boolean;
@@ -19,7 +19,7 @@ async function processWithLLM(rawScanResults: any): Promise<any> {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                model: "phi4:14b",
+                model: llm_name,
                 prompt: prompt,
                 stream: false
             })
@@ -82,9 +82,9 @@ const useNmapStore = create<UseNmapStore>(set => ({
         set({ loading: true, error: null });
         try {
             const response = await fetch(`${nmap_rest_api_wrapper}/scan/basic?target=${encodeURIComponent(target)}`, {
-                // headers: {
-                //     ...useAuthStore.getState().getAuthHeader()
-                // },
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                },
             });
 
             if (!response.ok) {

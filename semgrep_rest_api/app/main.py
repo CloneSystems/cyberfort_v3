@@ -1,15 +1,21 @@
 import os, shutil, uuid
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from app.utilities import Utilities
+from fastapi.middleware.cors import CORSMiddleware
+
 
 # FastAPI instance
 app = FastAPI()
 
-# curl -X 'POST' \
-#   'http://127.0.0.1:8000/scan-zip' \
-#   -H 'Content-Type: multipart/form-data' \
-#   -F 'file=@/path/to/your/code.zip' \
-#   -F 'config=auto'
+# Add CORS middleware with explicit configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173","http://127.0.0.1:5173","http://0.0.0.0:5173"],  # Your React dev server
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["*"]
+)
 
 @app.get("/", response_model=dict)
 async def check_health():

@@ -4,14 +4,14 @@ import HomePage from "./pages/HomePage.tsx"
 import NotFoundPage from "./pages/NotFoundPage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
-import AuditAssessmentPage from "./pages/AuditAssessmentPage.tsx";
+import ConformityAssessmentPage from "./pages/ConformityAssessmentPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
 import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
 import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
 import RiskRegistrationPage from "./pages/RiskRegistrationPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
 import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
-import ConformityAssessmentPage from "./pages/ConformityAssessmentPage.tsx";
+import AssessmentPage from "./pages/AssessmentPage.tsx";
 import ZapPage from "./pages/ZapPage.tsx";
 import NmapPage from "./pages/NmapPage.tsx";
 
@@ -32,9 +32,9 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/audit_assessment">
+                    <Route path="/conformity_assessment">
                         <ProtectedRoute>
-                            <AuditAssessmentPage />
+                            <ConformityAssessmentPage />
                         </ProtectedRoute>
                     </Route>
 
@@ -50,9 +50,9 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/conformity_assessment">
+                    <Route path="/assessment">
                         <ProtectedRoute>
-                            <ConformityAssessmentPage />
+                            <AssessmentPage />
                         </ProtectedRoute>
                     </Route>
 

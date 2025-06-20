@@ -13,8 +13,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Download and extract ZAP to /zap
 WORKDIR /zap
-RUN wget https://github.com/zaproxy/zaproxy/releases/latest/download/ZAP_2.16.0_Linux.tar.gz \
-    && tar -xvzf ZAP_2.16.0_Linux.tar.gz
+RUN wget https://github.com/zaproxy/zaproxy/releases/download/v2.16.1/ZAP_2.16.1_Linux.tar.gz \
+    && tar -xvzf ZAP_2.16.1_Linux.tar.gz \
+    && rm ZAP_2.16.1_Linux.tar.gz
 
 # Copy your FastAPI code from host "app/" to container "/app"
 WORKDIR /app
@@ -27,4 +28,4 @@ ENV PYTHONPATH=/app
 EXPOSE 8000 8080
 
 # Run ZAP in daemon mode and start FastAPI
-CMD ["/bin/sh", "-c", "cd /zap/ZAP_2.16.0 && ./zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true & uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["/bin/sh", "-c", "cd /zap/ZAP_2.16.1 && ./zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true & uvicorn app.main:app --host 0.0.0.0 --port 8000"]

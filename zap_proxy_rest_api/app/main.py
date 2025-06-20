@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import time
 import requests
 
@@ -8,6 +9,16 @@ ZAP_PORT = "8080"
 ZAP_BASE = f"{ZAP_HOST}:{ZAP_PORT}"
 
 app = FastAPI()
+
+# Add CORS middleware with explicit configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173","http://127.0.0.1:5173","http://0.0.0.0:5173"],  # Your React dev server
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["*"]
+)
 
 @app.get("/")
 async def root():
@@ -215,4 +226,176 @@ def get_scanned_urls():
     response = requests.get(urls_url)
     return response.json()
 
+# ********************** enhance the API with more detailed endpoints **************************
 
+# ==================== SCAN CONTROL ENDPOINTS ====================
+
+@app.post("/stop-active-scan/")
+def stop_active_scan(scan_id: int):
+    """Stop a specific active scan by scan ID"""
+    stop_url = f"{ZAP_BASE}/JSON/ascan/action/stop/?scanId={scan_id}"
+    response = requests.get(stop_url)
+    
+    # Verify the scan was stopped
+    status_url = f"{ZAP_BASE}/JSON/ascan/view/status/?scanId={scan_id}"
+    status_response = requests.get(status_url).json()
+    
+    return {
+        "message": f"Stop command sent for scan {scan_id}",
+        "stop_response": response.json(),
+        "current_status": status_response,
+        "scan_id": scan_id
+    }
+
+@app.post("/stop-spider-scan/")
+def stop_spider_scan(scan_id: int):
+    """Stop a specific spider scan by scan ID"""
+    stop_url = f"{ZAP_BASE}/JSON/spider/action/stop/?scanId={scan_id}"
+    response = requests.get(stop_url)
+    
+    # Verify the spider was stopped
+    status_url = f"{ZAP_BASE}/JSON/spider/view/status/?scanId={scan_id}"
+    status_response = requests.get(status_url).json()
+    
+    return {
+        "message": f"Stop command sent for spider scan {scan_id}",
+        "stop_response": response.json(),
+        "current_status": status_response,
+        "scan_id": scan_id
+    }
+
+@app.post("/stop-all-scans/")
+def stop_all_scans():
+    """Stop ALL active scans (both spider and active scans)"""
+    results = {
+        "active_scans_stopped": [],
+        "spider_scans_stopped": [],
+        "errors": []
+    }
+    
+    try:
+        # Get all active scans and stop them
+        active_scans_url = f"{ZAP_BASE}/JSON/ascan/view/scans/"
+        active_scans_response = requests.get(active_scans_url).json()
+        
+        for scan in active_scans_response.get("scans", []):
+            scan_id = scan.get("id")
+            if scan_id:
+                try:
+                    stop_url = f"{ZAP_BASE}/JSON/ascan/action/stop/?scanId={scan_id}"
+                    stop_response = requests.get(stop_url)
+                    results["active_scans_stopped"].append({
+                        "scan_id": scan_id,
+                        "response": stop_response.json()
+                    })
+                except Exception as e:
+                    results["errors"].append(f"Failed to stop active scan {scan_id}: {str(e)}")
+    
+    except Exception as e:
+        results["errors"].append(f"Failed to get active scans: {str(e)}")
+    
+    try:
+        # Get all spider scans and stop them
+        spider_scans_url = f"{ZAP_BASE}/JSON/spider/view/scans/"
+        spider_scans_response = requests.get(spider_scans_url).json()
+        
+        for scan in spider_scans_response.get("scans", []):
+            scan_id = scan.get("id")
+            if scan_id:
+                try:
+                    stop_url = f"{ZAP_BASE}/JSON/spider/action/stop/?scanId={scan_id}"
+                    stop_response = requests.get(stop_url)
+                    results["spider_scans_stopped"].append({
+                        "scan_id": scan_id,
+                        "response": stop_response.json()
+                    })
+                except Exception as e:
+                    results["errors"].append(f"Failed to stop spider scan {scan_id}: {str(e)}")
+    
+    except Exception as e:
+        results["errors"].append(f"Failed to get spider scans: {str(e)}")
+    
+    # Stop all active scans with the global stop command
+    try:
+        global_stop_url = f"{ZAP_BASE}/JSON/ascan/action/stopAllScans/"
+        global_stop_response = requests.get(global_stop_url)
+        results["global_stop_response"] = global_stop_response.json()
+    except Exception as e:
+        results["errors"].append(f"Failed to execute global stop: {str(e)}")
+    
+    return {
+        "message": "Stop commands sent for all scans",
+        "results": results,
+        "timestamp": time.time()
+    }
+
+@app.get("/list-all-scans/")
+def list_all_scans():
+    """List all current scans (both active and spider) with their status"""
+    try:
+        # Get active scans
+        active_scans_url = f"{ZAP_BASE}/JSON/ascan/view/scans/"
+        active_scans_response = requests.get(active_scans_url).json()
+        
+        # Get spider scans
+        spider_scans_url = f"{ZAP_BASE}/JSON/spider/view/scans/"
+        spider_scans_response = requests.get(spider_scans_url).json()
+        
+        # Get current scan progress
+        scan_progress_url = f"{ZAP_BASE}/JSON/ascan/view/scanProgress/"
+        scan_progress_response = requests.get(scan_progress_url).json()
+        
+        return {
+            "active_scans": active_scans_response.get("scans", []),
+            "spider_scans": spider_scans_response.get("scans", []),
+            "scan_progress": scan_progress_response,
+            "total_active_scans": len(active_scans_response.get("scans", [])),
+            "total_spider_scans": len(spider_scans_response.get("scans", []))
+        }
+        
+    except Exception as e:
+        return {
+            "error": f"Failed to list scans: {str(e)}",
+            "active_scans": [],
+            "spider_scans": []
+        }
+
+@app.post("/emergency-stop/")
+def emergency_stop():
+    """Emergency stop - forcefully stop everything and clear all data"""
+    results = {
+        "actions_taken": [],
+        "errors": []
+    }
+    
+    try:
+        # Stop all scans
+        stop_result = stop_all_scans()
+        results["actions_taken"].append("Attempted to stop all scans")
+        results["stop_all_result"] = stop_result
+        
+        # Clear all alerts
+        clear_alerts_url = f"{ZAP_BASE}/JSON/core/action/deleteAllAlerts/"
+        clear_response = requests.get(clear_alerts_url)
+        results["actions_taken"].append("Cleared all alerts")
+        results["clear_alerts_response"] = clear_response.json()
+        
+        # Clear session (this removes all discovered URLs and scan data)
+        new_session_url = f"{ZAP_BASE}/JSON/core/action/newSession/"
+        session_response = requests.get(new_session_url)
+        results["actions_taken"].append("Created new session (cleared all data)")
+        results["new_session_response"] = session_response.json()
+        
+        return {
+            "message": "Emergency stop completed - all scans stopped and data cleared",
+            "results": results,
+            "timestamp": time.time()
+        }
+        
+    except Exception as e:
+        results["errors"].append(f"Emergency stop failed: {str(e)}")
+        return {
+            "message": "Emergency stop encountered errors",
+            "results": results,
+            "timestamp": time.time()
+        }

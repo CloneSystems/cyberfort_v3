@@ -102,8 +102,6 @@ export interface UseZapStore {
     clearResults: () => void;
     startPolling: () => void;
     stopPolling: () => void;
-    stopActiveScan: (scanId: number) => Promise<any>;
-    stopSpiderScan: (scanId: number) => Promise<any>;
     stopAllScans: () => Promise<any>;
     listAllScans: () => Promise<any>;
     emergencyStop: () => Promise<any>;
@@ -373,13 +371,14 @@ const useZapStore = create<UseZapStore>((set, get) => ({
     },
 
     getAlerts: async () => {
-        const { targetUrl } = get();
+        const { targetUrl, scanType } = get();
         if (!targetUrl) {
             return false;
         }
 
         try {
-            const response = await fetch(`${zap_rest_api_wrapper}/get-alerts/?target_url=${encodeURIComponent(targetUrl)}`, {
+            // Include scanType in the request to help the backend identify the correct alerts
+            const response = await fetch(`${zap_rest_api_wrapper}/get-alerts/?target_url=${encodeURIComponent(targetUrl)}&scan_type=${scanType || ''}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -489,57 +488,6 @@ const useZapStore = create<UseZapStore>((set, get) => ({
         }
     },
 
-    stopActiveScan: async (scanId: number) => {
-        try {
-            const response = await fetch(`${zap_rest_api_wrapper}/stop-active-scan/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...useAuthStore.getState().getAuthHeader()
-                },
-                body: JSON.stringify({ scan_id: scanId })
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to stop active scan');
-            }
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            console.error('Error stopping active scan:', error);
-            set({
-                error: error instanceof Error ? error.message : 'Failed to stop active scan'
-            });
-            return null;
-        }
-    },
-
-    stopSpiderScan: async (scanId: number) => {
-        try {
-            const response = await fetch(`${zap_rest_api_wrapper}/stop-spider-scan/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...useAuthStore.getState().getAuthHeader()
-                },
-                body: JSON.stringify({ scan_id: scanId })
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to stop spider scan');
-            }
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            console.error('Error stopping spider scan:', error);
-            set({
-                error: error instanceof Error ? error.message : 'Failed to stop spider scan'
-            });
-            return null;
-        }
-    },
 
     stopAllScans: async () => {
         try {

@@ -14,13 +14,15 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 # Database connection
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
-# DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:your_pass_here@localhost:5432/postgres")
+# DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
+#run inside same docker network as database container. cyberfort_db is the database container name which is also inside the same docker network.
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+
 logger.info(f"Connecting to database with URL: {DATABASE_URL}")
 
 try:
-    DATABASE_SCHEMA = os.getenv("DATABASE_SCHEMA", "compliance_assessments")
-    # DATABASE_SCHEMA = os.getenv("DATABASE_SCHEMA", "public")
+    # DATABASE_SCHEMA = os.getenv("DATABASE_SCHEMA", "compliance_assessments")
+    DATABASE_SCHEMA = os.getenv("DATABASE_SCHEMA", "public")
     engine = create_engine(
         DATABASE_URL, 
         connect_args={"options": f"-c search_path={DATABASE_SCHEMA}"},

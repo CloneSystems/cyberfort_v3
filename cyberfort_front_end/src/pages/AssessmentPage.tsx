@@ -10,7 +10,7 @@ const AssessmentPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
-                    <h3 className={'page-title'}>Conformity Assessment</h3>
+                    <h3 className={'page-title'}>Assessment</h3>
                     {/*<iframe src="http://localhost:5173" width="1920px" height="1080px" frameborder="0"></iframe>*/}
 
                 </div>

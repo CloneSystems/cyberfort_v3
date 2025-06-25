@@ -103,18 +103,24 @@ def start_full_scan(target_url: str):
     }
 
 @app.get("/check-active-scan-state/")
-def check_active_scan_state():
+def check_active_scan_state(scan_id: int = None):
     """Check if active scan is running and get detailed status"""
-    # Check if scanner is running
-    running_status_url = f"{ZAP_BASE}/JSON/ascan/view/scanProgress/"
-    running_response = requests.get(running_status_url)
-
+    
+    if scan_id:
+        # Get specific scan progress
+        running_status_url = f"{ZAP_BASE}/JSON/ascan/view/scanProgress/?scanId={scan_id}"
+        running_response = requests.get(running_status_url)
+        scan_progress = running_response.json()
+    else:
+        # Get all scans progress
+        scan_progress = {"message": "No specific scan ID provided"}
+    
     # Get all active scans
     scans_url = f"{ZAP_BASE}/JSON/ascan/view/scans/"
     scans_response = requests.get(scans_url)
-
+    
     return {
-        "scanner_progress": running_response.json(),
+        "scanner_progress": scan_progress,
         "active_scans": scans_response.json()
     }
 
@@ -341,14 +347,29 @@ def list_all_scans():
         spider_scans_url = f"{ZAP_BASE}/JSON/spider/view/scans/"
         spider_scans_response = requests.get(spider_scans_url).json()
         
-        # Get current scan progress
-        scan_progress_url = f"{ZAP_BASE}/JSON/ascan/view/scanProgress/"
-        scan_progress_response = requests.get(scan_progress_url).json()
+        # Get scan progress for each active scan individually
+        scan_progress_details = []
+        for scan in active_scans_response.get("scans", []):
+            scan_id = scan.get("id")
+            if scan_id:
+                try:
+                    progress_url = f"{ZAP_BASE}/JSON/ascan/view/scanProgress/?scanId={scan_id}"
+                    progress_response = requests.get(progress_url).json()
+                    scan_progress_details.append({
+                        "scan_id": scan_id,
+                        "progress": progress_response
+                    })
+                except Exception as e:
+                    # Handle case where scan doesn't exist or other errors
+                    scan_progress_details.append({
+                        "scan_id": scan_id,
+                        "error": f"Could not get progress: {str(e)}"
+                    })
         
         return {
             "active_scans": active_scans_response.get("scans", []),
             "spider_scans": spider_scans_response.get("scans", []),
-            "scan_progress": scan_progress_response,
+            "scan_progress_details": scan_progress_details,
             "total_active_scans": len(active_scans_response.get("scans", [])),
             "total_spider_scans": len(spider_scans_response.get("scans", []))
         }
@@ -357,7 +378,8 @@ def list_all_scans():
         return {
             "error": f"Failed to list scans: {str(e)}",
             "active_scans": [],
-            "spider_scans": []
+            "spider_scans": [],
+            "scan_progress_details": []
         }
 
 @app.post("/emergency-stop/")

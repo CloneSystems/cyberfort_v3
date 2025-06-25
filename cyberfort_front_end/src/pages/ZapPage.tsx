@@ -28,23 +28,15 @@ const ZapPage = () => {
         startApiScan,
         clearResults,
         clearAlerts,
-        stopActiveScan,
-        stopSpiderScan,
         stopAllScans,
         listAllScans,
         emergencyStop
     } = useZapStore();
 
     // State for scan control modals
-    const [stopActiveScanModalVisible, setStopActiveScanModalVisible] = useState(false);
-    const [stopSpiderScanModalVisible, setStopSpiderScanModalVisible] = useState(false);
     const [stopAllScansModalVisible, setStopAllScansModalVisible] = useState(false);
     const [emergencyStopModalVisible, setEmergencyStopModalVisible] = useState(false);
     const [listAllScansModalVisible, setListAllScansModalVisible] = useState(false);
-
-    // State for scan IDs
-    const [activeScanId, setActiveScanId] = useState<string>('');
-    const [spiderScanId, setSpiderScanId] = useState<string>('');
 
     // State for scan control responses
     const [scanControlResponse, setScanControlResponse] = useState<any>(null);
@@ -133,71 +125,6 @@ const ZapPage = () => {
     };
 
     // Handlers for scan control buttons
-    const handleStopActiveScan = async () => {
-        if (!activeScanId) {
-            api.error({
-                message: 'Missing Scan ID',
-                description: 'Please enter a scan ID.',
-                duration: 4,
-            });
-            return;
-        }
-
-        const scanIdNum = parseInt(activeScanId, 10);
-        if (isNaN(scanIdNum)) {
-            api.error({
-                message: 'Invalid Scan ID',
-                description: 'Scan ID must be a number.',
-                duration: 4,
-            });
-            return;
-        }
-
-        const response = await stopActiveScan(scanIdNum);
-        setScanControlResponse(response);
-        setStopActiveScanModalVisible(false);
-
-        if (response) {
-            api.success({
-                message: 'Stop Command Sent',
-                description: `Stop command sent for active scan ${activeScanId}.`,
-                duration: 4,
-            });
-        }
-    };
-
-    const handleStopSpiderScan = async () => {
-        if (!spiderScanId) {
-            api.error({
-                message: 'Missing Scan ID',
-                description: 'Please enter a scan ID.',
-                duration: 4,
-            });
-            return;
-        }
-
-        const scanIdNum = parseInt(spiderScanId, 10);
-        if (isNaN(scanIdNum)) {
-            api.error({
-                message: 'Invalid Scan ID',
-                description: 'Scan ID must be a number.',
-                duration: 4,
-            });
-            return;
-        }
-
-        const response = await stopSpiderScan(scanIdNum);
-        setScanControlResponse(response);
-        setStopSpiderScanModalVisible(false);
-
-        if (response) {
-            api.success({
-                message: 'Stop Command Sent',
-                description: `Stop command sent for spider scan ${spiderScanId}.`,
-                duration: 4,
-            });
-        }
-    };
 
     const handleStopAllScans = async () => {
         const response = await stopAllScans();
@@ -316,20 +243,6 @@ const ZapPage = () => {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                             <Button
                                 type="primary"
-                                onClick={() => setStopActiveScanModalVisible(true)}
-                                style={{ backgroundColor: '#1890ff' }}
-                            >
-                                Stop Active Scan
-                            </Button>
-                            <Button
-                                type="primary"
-                                onClick={() => setStopSpiderScanModalVisible(true)}
-                                style={{ backgroundColor: '#52c41a' }}
-                            >
-                                Stop Spider Scan
-                            </Button>
-                            <Button
-                                type="primary"
                                 onClick={() => setStopAllScansModalVisible(true)}
                                 style={{ backgroundColor: '#faad14' }}
                             >
@@ -347,7 +260,7 @@ const ZapPage = () => {
                                 danger
                                 onClick={() => setEmergencyStopModalVisible(true)}
                             >
-                                Emergency Stop
+                                Emergency Stop & Clear Sessions
                             </Button>
                         </div>
                     </div>
@@ -491,43 +404,6 @@ const ZapPage = () => {
             </div>
 
             {/* Modals for scan control */}
-            {/* Stop Active Scan Modal */}
-            <Modal
-                title="Stop Active Scan"
-                open={stopActiveScanModalVisible}
-                onOk={handleStopActiveScan}
-                onCancel={() => setStopActiveScanModalVisible(false)}
-                okText="Stop Scan"
-                cancelText="Cancel"
-            >
-                <p>Enter the ID of the active scan you want to stop:</p>
-                <Input
-                    placeholder="Scan ID"
-                    value={activeScanId}
-                    onChange={(e) => setActiveScanId(e.target.value)}
-                    style={{ marginBottom: '10px' }}
-                />
-                <p style={{ color: 'gray' }}>This will stop the specified active scan.</p>
-            </Modal>
-
-            {/* Stop Spider Scan Modal */}
-            <Modal
-                title="Stop Spider Scan"
-                open={stopSpiderScanModalVisible}
-                onOk={handleStopSpiderScan}
-                onCancel={() => setStopSpiderScanModalVisible(false)}
-                okText="Stop Scan"
-                cancelText="Cancel"
-            >
-                <p>Enter the ID of the spider scan you want to stop:</p>
-                <Input
-                    placeholder="Scan ID"
-                    value={spiderScanId}
-                    onChange={(e) => setSpiderScanId(e.target.value)}
-                    style={{ marginBottom: '10px' }}
-                />
-                <p style={{ color: 'gray' }}>This will stop the specified spider scan.</p>
-            </Modal>
 
             {/* Stop All Scans Modal */}
             <Modal
@@ -593,18 +469,6 @@ const ZapPage = () => {
                                         <Card title={`Scan ID: ${scan.id}`} style={{ width: '100%' }}>
                                             <p><strong>State:</strong> {scan.state}</p>
                                             <p><strong>Progress:</strong> {scan.progress}%</p>
-                                            <Space>
-                                                <Button
-                                                    type="primary"
-                                                    onClick={() => {
-                                                        setActiveScanId(scan.id);
-                                                        setListAllScansModalVisible(false);
-                                                        setStopActiveScanModalVisible(true);
-                                                    }}
-                                                >
-                                                    Stop This Scan
-                                                </Button>
-                                            </Space>
                                         </Card>
                                     </List.Item>
                                 )}
@@ -624,18 +488,6 @@ const ZapPage = () => {
                                         <Card title={`Scan ID: ${scan.id}`} style={{ width: '100%' }}>
                                             <p><strong>State:</strong> {scan.state}</p>
                                             <p><strong>Progress:</strong> {scan.progress}%</p>
-                                            <Space>
-                                                <Button
-                                                    type="primary"
-                                                    onClick={() => {
-                                                        setSpiderScanId(scan.id);
-                                                        setListAllScansModalVisible(false);
-                                                        setStopSpiderScanModalVisible(true);
-                                                    }}
-                                                >
-                                                    Stop This Scan
-                                                </Button>
-                                            </Space>
                                         </Card>
                                     </List.Item>
                                 )}

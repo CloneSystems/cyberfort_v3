@@ -14,6 +14,8 @@ import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
 import AssessmentPage from "./pages/AssessmentPage.tsx";
 import ZapPage from "./pages/ZapPage.tsx";
 import NmapPage from "./pages/NmapPage.tsx";
+import SemgrepPage from "./pages/SemgrepPage.tsx";
+import OsvPage from "./pages/OsvPage.tsx";
 
 function App() {
     return (
@@ -77,6 +79,18 @@ function App() {
                     <Route path="/nmap">
                         <ProtectedRoute>
                             <NmapPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/semgrep">
+                        <ProtectedRoute>
+                            <SemgrepPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/osv">
+                        <ProtectedRoute>
+                            <OsvPage />
                         </ProtectedRoute>
                     </Route>
 

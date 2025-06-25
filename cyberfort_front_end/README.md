@@ -48,3 +48,40 @@ export default tseslint.config({
   },
 })
 ```
+
+
+## Docker Setup
+
+This project can be run in a Docker container. The Dockerfile is configured to expose port 5173 for the Vite development server.
+
+### Building the Docker Image
+
+To build the Docker image, run the following command from the project root directory:
+
+```bash
+docker build -t cyberfort-frontend .
+```
+
+### Running the Docker Container
+
+To run the container and access the application, use:
+
+```bash
+docker run -p 5173:5173 cyberfort-frontend
+```
+
+This will map port 5173 from the container to port 5173 on your host machine. You can then access the application at http://localhost:5173.
+
+### Development vs Production
+
+The current Dockerfile is configured for development mode. For production deployment, you might want to:
+
+1. Use a multi-stage build
+2. Serve the static files using a lightweight web server like Nginx
+3. Configure proper environment variables
+
+Example of a production-ready command (after building):
+
+```bash
+docker run -p 80:80 cyberfort-frontend-prod
+```

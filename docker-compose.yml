@@ -25,11 +25,11 @@ services:
     ports:
       - "8013:8000"
 
-  # ollama:
-  #   image: miaritisnestor/ollama
-  #   container_name: ollama
-  #   ports:
-  #     - "11434:11434"
+  llm:
+    image: miaritisnestor/llm
+    container_name: llm
+    ports:
+      - "11434:11434"
 
   cyberfort_db:
     image: miaritisnestor/cyberfort_db

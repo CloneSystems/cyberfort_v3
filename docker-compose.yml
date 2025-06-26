@@ -48,6 +48,7 @@ services:
       - cyberfort-network
     depends_on:
       - cyberfort_db
+    restart: on-failure
 
   cyberfort_frontend:
     image: miaritisnestor/cyberfort_frontend

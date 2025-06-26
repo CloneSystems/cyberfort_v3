@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  zap:
+    image: miaritisnestor/zap
+    container_name: zap
+    ports:
+      - "8010:8000"
+
+  nmap:
+    image: miaritisnestor/nmap
+    container_name: nmap
+    ports:
+      - "8011:8000"
+
+  osv:
+    image: miaritisnestor/osv
+    container_name: osv
+    ports:
+      - "8012:8000"
+
+  semgrep:
+    image: miaritisnestor/semgrep
+    container_name: semgrep
+    ports:
+      - "8013:8000"
+
+  # ollama:
+  #   image: miaritisnestor/ollama
+  #   container_name: ollama
+  #   ports:
+  #     - "11434:11434"
+
+  cyberfort_db:
+    image: miaritisnestor/cyberfort_db
+    container_name: cyberfort_db
+    ports:
+      - "5433:5432"
+    networks:
+      - cyberfort-network
+
+  cyberfort_backend:
+    image: miaritisnestor/cyberfort_backend
+    container_name: cyberfort_backend
+    ports:
+      - "8000:8000"
+    networks:
+      - cyberfort-network
+    depends_on:
+      - cyberfort_db
+
+  cyberfort_frontend:
+    image: miaritisnestor/cyberfort_frontend
+    container_name: cyberfort_frontend
+    ports:
+      - "5173:5173"
+
+networks:
+  cyberfort-network:
+    driver: bridge

@@ -109,6 +109,7 @@ class Policies(Base):
     owner = Column(String(255), nullable=True)
     status_id = Column(UUID(as_uuid=True), ForeignKey("policy_statuses.id"), nullable=False)
     body = Column(Text, nullable=True)
+    company_name = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=func.now())
 
 class PolicyStatuses(Base):
@@ -160,9 +161,11 @@ class Products(Base):
     justification = Column(String(255), nullable=False)
     license_model = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
+    sbom = Column(Text, nullable=True)  # Software Bill of Materials
     product_status_id = Column(UUID(as_uuid=True), ForeignKey("product_statuses.id"), nullable=False)
     economic_operator_id = Column(UUID(as_uuid=True), ForeignKey("economic_operators.id"), nullable=False)
     product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=False)
+    criticality_id = Column(UUID(as_uuid=True), ForeignKey("criticalities.id"), nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -178,7 +181,22 @@ class EconomicOperators(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String(255), nullable=False) #Manufacturer, Importer, Distributor
 
-#Criticality with annex seeds... should be added.
+class Criticalities(Base):
+    __tablename__ = "criticalities"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    label = Column(String(500), nullable=False)  # Full title content
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class CriticalityOptions(Base):
+    __tablename__ = "criticality_options"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    criticality_id = Column(UUID(as_uuid=True), ForeignKey("criticalities.id"), nullable=False)
+    value = Column(String(500), nullable=False)  # The option value
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
 class ProductTypes(Base):
     __tablename__ = "product_types"

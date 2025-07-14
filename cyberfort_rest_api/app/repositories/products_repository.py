@@ -29,18 +29,61 @@ def get_products(db: Session, skip: int = 0, limit: int = 100):
         if product_type:
             product.product_type = product_type.name
 
+        # Extract criticality_value from sbom field if stored there, otherwise use criticality label
+        criticality_value = None
+        original_sbom = product.sbom
+
+        if product.sbom:
+            try:
+                import json
+                sbom_data = json.loads(product.sbom)
+                if isinstance(sbom_data, dict) and "criticality_value" in sbom_data:
+                    criticality_value = sbom_data["criticality_value"]
+                    original_sbom = sbom_data.get("sbom", "")
+            except (json.JSONDecodeError, TypeError):
+                # If it's not JSON, treat it as regular sbom
+                pass
+
+        # Restore original sbom value
+        product.sbom = original_sbom
+
+        # Set criticality display value
+        if criticality_value:
+            product.criticality = criticality_value
+        elif product.criticality_id:
+            criticality = db.query(models.Criticalities).filter(models.Criticalities.id == product.criticality_id).first()
+            if criticality:
+                product.criticality = criticality.label
+
     return products
 
 def create_product(db: Session, product: dict):
+    criticality_id = None
+    if product.get("criticality_id"):
+        criticality_id = uuid.UUID(product["criticality_id"])
+
+    # Store criticality_value in sbom field if provided, otherwise use the original sbom
+    sbom_value = product.get("sbom", "")
+    if product.get("criticality_value"):
+        # Store both sbom and criticality_value in JSON format
+        import json
+        sbom_data = {
+            "sbom": sbom_value,
+            "criticality_value": product["criticality_value"]
+        }
+        sbom_value = json.dumps(sbom_data)
+
     db_product = models.Products(
         product_name=product["product_name"],
         product_version=product["product_version"],
         justification=product["justification"],
         license_model=product["license_model"],
         description=product["description"],
+        sbom=sbom_value,
         product_status_id=uuid.UUID(product["product_status_id"]),
         economic_operator_id=uuid.UUID(product["economic_operator_id"]),
-        product_type_id=uuid.UUID(product["product_type_id"])
+        product_type_id=uuid.UUID(product["product_type_id"]),
+        criticality_id=criticality_id
     )
     db.add(db_product)
     db.commit()
@@ -50,16 +93,34 @@ def create_product(db: Session, product: dict):
 def update_product(db: Session, product_id: uuid.UUID, product: dict):
     db_product = get_product(db, product_id)
     if db_product:
+        criticality_id = None
+        if product.get("criticality_id"):
+            criticality_id = uuid.UUID(product["criticality_id"])
+
+        # Store criticality_value in sbom field if provided, otherwise use the original sbom
+        sbom_value = product.get("sbom", "")
+        if product.get("criticality_value"):
+            # Store both sbom and criticality_value in JSON format
+            import json
+            sbom_data = {
+                "sbom": sbom_value,
+                "criticality_value": product["criticality_value"]
+            }
+            sbom_value = json.dumps(sbom_data)
+
         db_product.product_name = product["product_name"]
         db_product.product_version = product["product_version"]
         db_product.justification = product["justification"]
         db_product.license_model = product["license_model"]
         db_product.description = product["description"]
+        db_product.sbom = sbom_value
         db_product.product_status_id = uuid.UUID(product["product_status_id"])
         db_product.economic_operator_id = uuid.UUID(product["economic_operator_id"])
         db_product.product_type_id = uuid.UUID(product["product_type_id"])
+        db_product.criticality_id = criticality_id
         db.commit()
         db.refresh(db_product)
+
     return db_product
 
 def delete_product(db: Session, product_id: uuid.UUID):
@@ -89,3 +150,24 @@ def get_product_type(db: Session, type_id: uuid.UUID):
 
 def get_product_types(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.ProductTypes).offset(skip).limit(limit).all()
+
+# Criticality CRUD operations
+def get_criticality(db: Session, criticality_id: uuid.UUID):
+    return db.query(models.Criticalities).filter(models.Criticalities.id == criticality_id).first()
+
+def get_criticalities(db: Session, skip: int = 0, limit: int = 100):
+    criticalities = db.query(models.Criticalities).offset(skip).limit(limit).all()
+
+    # Enhance criticalities with their options
+    for criticality in criticalities:
+        options = db.query(models.CriticalityOptions).filter(
+            models.CriticalityOptions.criticality_id == criticality.id
+        ).all()
+        criticality.options = options
+
+    return criticalities
+
+def get_criticality_options(db: Session, criticality_id: uuid.UUID):
+    return db.query(models.CriticalityOptions).filter(
+        models.CriticalityOptions.criticality_id == criticality_id
+    ).all()

@@ -18,6 +18,22 @@ export interface ProductType {
     name: string; // Hardware, Software
 }
 
+export interface CriticalityOption {
+    id: string;
+    criticality_id: string;
+    value: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Criticality {
+    id: string;
+    label: string;
+    options: CriticalityOption[];
+    created_at: string;
+    updated_at: string;
+}
+
 export interface Product {
     id: string;
     product_name: string;
@@ -25,15 +41,18 @@ export interface Product {
     justification: string;
     license_model: string;
     description: string;
+    sbom?: string; // Software Bill of Materials
     product_status_id: string;
     economic_operator_id: string;
     product_type_id: string;
+    criticality_id?: string;
     created_at: string;
     updated_at: string;
     // Additional fields for UI display
     product_status?: string;
     economic_operator?: string;
     product_type?: string;
+    criticality?: string;
 }
 
 export interface ProductStore {
@@ -42,6 +61,7 @@ export interface ProductStore {
     productStatuses: ProductStatus[];
     economicOperators: EconomicOperator[];
     productTypes: ProductType[];
+    criticalities: Criticality[];
     loading: boolean;
     error: string | null;
 
@@ -50,15 +70,19 @@ export interface ProductStore {
     fetchProductStatuses: () => Promise<boolean>;
     fetchEconomicOperators: () => Promise<boolean>;
     fetchProductTypes: () => Promise<boolean>;
+    fetchCriticalities: () => Promise<boolean>;
     createProduct: (
         product_name: string,
         product_version: string,
         justification: string,
         license_model: string,
         description: string,
+        sbom: string,
         product_status_id: string,
         economic_operator_id: string,
-        product_type_id: string
+        product_type_id: string,
+        criticality_id?: string,
+        criticality_value?: string
     ) => Promise<boolean>;
     updateProduct: (
         id: string,
@@ -67,9 +91,12 @@ export interface ProductStore {
         justification: string,
         license_model: string,
         description: string,
+        sbom: string,
         product_status_id: string,
         economic_operator_id: string,
-        product_type_id: string
+        product_type_id: string,
+        criticality_id?: string,
+        criticality_value?: string
     ) => Promise<boolean>;
     deleteProduct: (id: string) => Promise<boolean>;
 }
@@ -80,6 +107,7 @@ const useProductStore = create<ProductStore>(set => ({
     productStatuses: [],
     economicOperators: [],
     productTypes: [],
+    criticalities: [],
     loading: false,
     error: null,
 
@@ -187,6 +215,32 @@ const useProductStore = create<ProductStore>(set => ({
         }
     },
 
+    // Fetch all criticalities
+    fetchCriticalities: async () => {
+        set({loading: true, error: null});
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/criticalities`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+            if (!response.ok) {
+                return false;
+            }
+            const data = await response.json();
+            console.log(data);
+            set({criticalities: data, loading: false});
+            return true;
+        } catch (error) {
+            console.error('Error fetching criticalities:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch criticalities',
+                loading: false
+            });
+            return false;
+        }
+    },
+
     // Create a new product
     createProduct: async (
         product_name: string,
@@ -194,9 +248,12 @@ const useProductStore = create<ProductStore>(set => ({
         justification: string,
         license_model: string,
         description: string,
+        sbom: string,
         product_status_id: string,
         economic_operator_id: string,
-        product_type_id: string
+        product_type_id: string,
+        criticality_id?: string,
+        criticality_value?: string
     ) => {
         set({loading: true, error: null});
         const payload = JSON.stringify({
@@ -205,9 +262,12 @@ const useProductStore = create<ProductStore>(set => ({
             justification,
             license_model,
             description,
+            sbom,
             product_status_id,
             economic_operator_id,
-            product_type_id
+            product_type_id,
+            criticality_id,
+            criticality_value
         });
         console.log('Request payload:', payload);
         try {
@@ -244,9 +304,12 @@ const useProductStore = create<ProductStore>(set => ({
         justification: string,
         license_model: string,
         description: string,
+        sbom: string,
         product_status_id: string,
         economic_operator_id: string,
-        product_type_id: string
+        product_type_id: string,
+        criticality_id?: string,
+        criticality_value?: string
     ) => {
         set({loading: true, error: null});
         const payload = JSON.stringify({
@@ -256,9 +319,12 @@ const useProductStore = create<ProductStore>(set => ({
             justification,
             license_model,
             description,
+            sbom,
             product_status_id,
             economic_operator_id,
-            product_type_id
+            product_type_id,
+            criticality_id,
+            criticality_value
         });
         console.log('Request payload:', payload);
         try {

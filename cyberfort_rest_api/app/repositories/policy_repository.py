@@ -46,11 +46,17 @@ def get_policies(db: Session, skip: int = 0, limit: int = 100):
     return policies
 
 def create_policy(db: Session, policy: dict):
+    # Handle company name replacement in policy body
+    policy_body = policy.get("body", "")
+    if policy_body and policy.get("company_name"):
+        policy_body = policy_body.replace("p_company_name", policy["company_name"])
+
     db_policy = models.Policies(
         title=policy["title"],
         owner=policy["owner"],
         status_id=uuid.UUID(policy["status_id"]),
-        body=policy["body"]
+        body=policy_body,
+        company_name=policy.get("company_name")
     )
     db.add(db_policy)
     db.commit()
@@ -71,10 +77,16 @@ def create_policy(db: Session, policy: dict):
 def update_policy(db: Session, policy_id: uuid.UUID, policy: dict):
     db_policy = get_policy(db, policy_id)
     if db_policy:
+        # Handle company name replacement in policy body
+        policy_body = policy.get("body", "")
+        if policy_body and policy.get("company_name"):
+            policy_body = policy_body.replace("p_company_name", policy["company_name"])
+
         db_policy.title = policy["title"]
         db_policy.owner = policy["owner"]
         db_policy.status_id = uuid.UUID(policy["status_id"])
-        db_policy.body = policy["body"]
+        db_policy.body = policy_body
+        db_policy.company_name = policy.get("company_name")
         db.commit()
         db.refresh(db_policy)
 

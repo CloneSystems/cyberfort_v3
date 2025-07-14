@@ -14,6 +14,7 @@ export interface Policy {
     owner: string | null;
     status_id: string;
     body: string | null;
+    company_name: string | null;
     created_at: string;
     // Additional fields for UI display
     status?: string;
@@ -77,7 +78,8 @@ export interface PolicyStore {
         status_id: string,
         body: string | null,
         framework_ids?: string[],
-        objective_ids?: Array<{id: string, order: number}>
+        objective_ids?: Array<{id: string, order: number}>,
+        company_name?: string
     ) => Promise<boolean>;
 
     updatePolicy: (
@@ -87,7 +89,8 @@ export interface PolicyStore {
         status_id: string,
         body: string | null,
         framework_ids?: string[],
-        objective_ids?: Array<{id: string, order: number}>
+        objective_ids?: Array<{id: string, order: number}>,
+        company_name?: string
     ) => Promise<boolean>;
 
     deletePolicy: (id: string) => Promise<boolean>;
@@ -317,7 +320,8 @@ const usePolicyStore = create<PolicyStore>(set => ({
         status_id: string,
         body: string | null,
         framework_ids?: string[],
-        objective_ids?: Array<{id: string, order: number}>
+        objective_ids?: Array<{id: string, order: number}>,
+        company_name?: string
     ) => {
         set({loading: true, error: null});
         const payload = JSON.stringify({
@@ -326,7 +330,8 @@ const usePolicyStore = create<PolicyStore>(set => ({
             status_id,
             body,
             framework_ids,
-            objective_ids
+            objective_ids,
+            company_name
         });
         console.log('Request payload:', payload);
         try {
@@ -363,7 +368,8 @@ const usePolicyStore = create<PolicyStore>(set => ({
         status_id: string,
         body: string | null,
         framework_ids?: string[],
-        objective_ids?: Array<{id: string, order: number}>
+        objective_ids?: Array<{id: string, order: number}>,
+        company_name?: string
     ) => {
         set({loading: true, error: null});
         const payload = JSON.stringify({
@@ -373,7 +379,8 @@ const usePolicyStore = create<PolicyStore>(set => ({
             status_id,
             body,
             framework_ids,
-            objective_ids
+            objective_ids,
+            company_name
         });
         console.log('Request payload:', payload);
         try {

@@ -38,6 +38,7 @@ type QuestionsStore = {
     fetchFrameworksQuestions: (frameworkIds: string[]) => Promise<boolean>;
     saveQuestions: (frameworkIds: string[]) => Promise<boolean>;
     uploadQuestionsFromCSV: (file: File) => Promise<void>;
+    deleteQuestion: (questionId: string) => Promise<boolean>;
 }
 
 const useQuestionsStore = create<QuestionsStore>((set, get) => ({
@@ -234,9 +235,45 @@ const useQuestionsStore = create<QuestionsStore>((set, get) => ({
                 loading: false
             });
         }
+    },
+
+    // Delete a question from frameworks and potentially from the questions table
+    deleteQuestion: async (questionId: string) => {
+        set({ loading: true, error: null });
+
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/questions/${questionId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                set({
+                    error: 'Failed to delete question',
+                    loading: false
+                });
+                return false;
+            }
+
+            // Update the local state by removing the question from frameworks_questions
+            set(state => ({
+                frameworks_questions: state.frameworks_questions.filter(fq => fq.question_id !== questionId),
+                loading: false
+            }));
+
+            return true;
+        } catch (error) {
+            console.error('Error deleting question:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to delete question',
+                loading: false
+            });
+            return false;
+        }
     }
-
-
 
 }));
 

@@ -11,7 +11,7 @@ import useObjectiveStore, {Chapter, Objective, ObjectiveStore} from "../store/us
 const ManageFrameworks: React.FC = () => {
 
     //====Global State
-    const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions} = useQuestionsStore();
+    const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions, deleteQuestion} = useQuestionsStore();
     const {chapters, objectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective} = useObjectiveStore();
 
     const {frameworks, fetchFrameworks, createFramework}  = useFrameworksStore();
@@ -171,6 +171,44 @@ const ManageFrameworks: React.FC = () => {
         }
         addQuestion(newQuestionText);
         setNewQuestionText('');
+    }
+
+    // Function to handle deleting a question from frameworks
+    const handleDeleteQuestion = async () => {
+        // Check if a question is selected
+        if (!selectedTableRow) {
+            api.error({
+                message: 'Question Deletion Failed',
+                description: 'Please select a question to delete first!',
+                duration: 4,
+            });
+            return;
+        }
+
+        // Call the deleteQuestion function with the selected question ID
+        const success = await deleteQuestion(selectedTableRow.question_id);
+
+        if (success) {
+            api.success({
+                message: 'Question Deletion Success',
+                description: 'Question deleted successfully.',
+                duration: 4,
+            });
+
+            // Clear the selected row
+            setSelectedTableRow(null);
+
+            // Refresh the frameworks_questions list if there are selected frameworks
+            if (frameworkSelectedIds.length > 0) {
+                await fetchFrameworksQuestions(frameworkSelectedIds);
+            }
+        } else {
+            api.error({
+                message: 'Question Deletion Failed',
+                description: 'Failed to delete question. Please try again.',
+                duration: 4,
+            });
+        }
     }
 
     const handleFrameworkChange = async (value: string[]) => {
@@ -514,7 +552,7 @@ const ManageFrameworks: React.FC = () => {
                         <div className="framework-controls">
                             <input type="text" className="framework-input" placeholder="framework" value={selectedTableRow ? selectedTableRow.framework_name : ""} readOnly={true}/>
                             <input type="text" className="framework-input" placeholder="question" value={selectedTableRow ? selectedTableRow.question_text : ""} readOnly={true}/>
-                            <button className="add-button" onClick={handleCreateFramework}>Delete Question</button>
+                            <button className="delete-button" onClick={handleDeleteQuestion}>Delete Question</button>
                             {/*<button className="add-button" onClick={handleCreateFramework}>Update Question</button>*/}
                         </div>
                         <Table <FrameworksQuestions>

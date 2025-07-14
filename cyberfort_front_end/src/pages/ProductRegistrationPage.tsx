@@ -4,6 +4,7 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import useProductStore from "../store/useProductStore.ts";
 import {useEffect, useState} from "react";
 import {ProductsGridColumns, onProductsTableChange} from "../constants/ProductsGridColumns.tsx";
+import {exportProductsToPdf} from "../utils/productPdfUtils.ts";
 
 const ProductRegistrationPage = () => {
     // Store access
@@ -12,10 +13,12 @@ const ProductRegistrationPage = () => {
         productStatuses,
         economicOperators,
         productTypes,
+        criticalities,
         fetchProducts,
         fetchProductStatuses,
         fetchEconomicOperators,
         fetchProductTypes,
+        fetchCriticalities,
         createProduct,
         updateProduct,
         deleteProduct,
@@ -34,10 +37,11 @@ const ProductRegistrationPage = () => {
     const [justification, setJustification] = useState('');
     const [license, setLicense] = useState('');
     const [description, setDescription] = useState('');
+    const [sbom, setSbom] = useState('');
     const [statusId, setStatusId] = useState<string | undefined>(undefined);
     const [operatorId, setOperatorId] = useState<string | undefined>(undefined);
     const [productTypeId, setProductTypeId] = useState<string | undefined>(undefined);
-    const [criticalityIds, setCriticalityIds] = useState<string[]>([]);
+    const [criticalityId, setCriticalityId] = useState<string | undefined>(undefined);
 
     // Fetch dropdown options and products on component mount
     useEffect(() => {
@@ -45,10 +49,11 @@ const ProductRegistrationPage = () => {
             await fetchProductStatuses();
             await fetchEconomicOperators();
             await fetchProductTypes();
+            await fetchCriticalities();
             await fetchProducts();
         };
         fetchData();
-    }, [fetchProductStatuses, fetchEconomicOperators, fetchProductTypes, fetchProducts]);
+    }, [fetchProductStatuses, fetchEconomicOperators, fetchProductTypes, fetchCriticalities, fetchProducts]);
 
     // Handle form submission
     const handleSave = async () => {
@@ -65,6 +70,10 @@ const ProductRegistrationPage = () => {
         let success;
         const isUpdate = selectedProduct !== null;
 
+        // Extract the actual criticality ID and option value from the combined value
+        const actualCriticalityId = criticalityId ? getCriticalityIdFromValue(criticalityId) : undefined;
+        const criticalityOptionValue = criticalityId ? getCriticalityOptionValueFromCombinedValue(criticalityId) : undefined;
+
         if (isUpdate && selectedProduct) {
             // Update existing product
             success = await updateProduct(
@@ -74,9 +83,12 @@ const ProductRegistrationPage = () => {
                 justification,
                 license,
                 description,
+                sbom,
                 statusId,
                 operatorId,
-                productTypeId
+                productTypeId,
+                actualCriticalityId,
+                criticalityOptionValue
             );
         } else {
             // Create new product
@@ -86,9 +98,12 @@ const ProductRegistrationPage = () => {
                 justification,
                 license,
                 description,
+                sbom,
                 statusId,
                 operatorId,
-                productTypeId
+                productTypeId,
+                actualCriticalityId,
+                criticalityOptionValue
             );
         }
 
@@ -117,10 +132,11 @@ const ProductRegistrationPage = () => {
         setJustification('');
         setLicense('');
         setDescription('');
+        setSbom('');
         setStatusId(undefined);
         setOperatorId(undefined);
         setProductTypeId(undefined);
-        setCriticalityIds([]);
+        setCriticalityId(undefined);
         setSelectedProduct(null);
     };
 
@@ -175,25 +191,74 @@ const ProductRegistrationPage = () => {
         value: type.id
     }));
 
-    // Criticality options (example)
-    const criticalityOptions = [
-        {
-            label: <span>Annex I - Class II</span>,
-            title: 'manager',
-            options: [
-                { label: <span>bullet A</span>, value: '1' },
-                { label: <span>bullet B</span>, value: '2' },
-            ]
-        },
-        {
-            label: <span>Annex IV - Class I</span>,
-            title: 'engineer',
-            options: [
-                { label: <span>bullet C</span>, value: '3' },
-                { label: <span>bullet D</span>, value: '4' },
-            ]
+    // Convert criticalities data for grouped Select component
+    const criticalityOptions = criticalities.map(criticality => ({
+        label: <span>{criticality.label}</span>,
+        title: criticality.label,
+        options: criticality.options.map(option => ({
+            label: <span>{option.value}</span>,
+            value: `${criticality.id}:${option.id}`
+        }))
+    }));
+
+    // Helper function to extract criticality ID from the combined value
+    const getCriticalityIdFromValue = (value: string) => {
+        return value ? value.split(':')[0] : undefined;
+    };
+
+    // Helper function to extract criticality option value from the combined value
+    const getCriticalityOptionValueFromCombinedValue = (value: string) => {
+        if (!value) return undefined;
+        const [criticalityId, optionId] = value.split(':');
+        for (const criticality of criticalities) {
+            if (criticality.id === criticalityId) {
+                const option = criticality.options.find(opt => opt.id === optionId);
+                return option ? option.value : undefined;
+            }
         }
-    ];
+        return undefined;
+    };
+
+    // Helper function to find the combined value for a given criticality ID and value
+    const getCombinedValueForCriticalityValue = (criticalityValue: string) => {
+        for (const criticality of criticalities) {
+            for (const option of criticality.options) {
+                if (option.value === criticalityValue) {
+                    return `${criticality.id}:${option.id}`;
+                }
+            }
+        }
+        return undefined;
+    };
+
+    // Helper function to find the combined value for a given criticality ID (fallback to first option)
+    const getCombinedValueForCriticalityId = (criticalityId: string) => {
+        for (const criticality of criticalities) {
+            if (criticality.id === criticalityId && criticality.options.length > 0) {
+                return `${criticality.id}:${criticality.options[0].id}`;
+            }
+        }
+        return undefined;
+    };
+
+    // Handle PDF export
+    const handleExportToPdf = async () => {
+        try {
+            await exportProductsToPdf(products, 'products-report');
+            api.success({
+                message: 'Export Success',
+                description: 'Products have been exported to PDF successfully.',
+                duration: 4,
+            });
+        } catch (error) {
+            console.error('PDF export error:', error);
+            api.error({
+                message: 'Export Failed',
+                description: 'Failed to export products to PDF. Please try again.',
+                duration: 4,
+            });
+        }
+    };
 
     return (
         <div>
@@ -203,7 +268,17 @@ const ProductRegistrationPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Products</h1>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <h1 className="framework-title">Products</h1>
+                            <button
+                                className="add-button"
+                                onClick={handleExportToPdf}
+                                disabled={loading || products.length === 0}
+                                style={{ fontSize: '14px', padding: '8px 16px' }}
+                            >
+                                Export to PDF
+                            </button>
+                        </div>
                         <Table
                             columns={ProductsGridColumns()}
                             dataSource={products}
@@ -222,9 +297,11 @@ const ProductRegistrationPage = () => {
                                         setJustification(record.justification);
                                         setLicense(record.license_model);
                                         setDescription(record.description);
+                                        setSbom(record.sbom || '');
                                         setStatusId(record.product_status_id);
                                         setOperatorId(record.economic_operator_id);
                                         setProductTypeId(record.product_type_id);
+                                        setCriticalityId(record.criticality ? getCombinedValueForCriticalityValue(record.criticality) : undefined);
                                     },
                                     style: { cursor: 'pointer'}
                                 };
@@ -301,14 +378,24 @@ const ProductRegistrationPage = () => {
                             loading={loading}
                         />
                         <Select
-                            mode="multiple"
+                            showSearch
                             className='standard-dropdown'
                             placeholder="Criticality"
                             options={criticalityOptions}
-                            onChange={(values) => setCriticalityIds(values)}
-                            value={criticalityIds}
+                            onChange={(value) => setCriticalityId(value)}
+                            value={criticalityId}
+                            filterOption={filterOption}
+                            loading={loading}
+                            style={{ width: '1200px', minWidth: '300px' }}
                         />
                     </div>
+                    <textarea
+                        className="standard-input"
+                        placeholder="SBOM (Software Bill of Materials)"
+                        value={sbom}
+                        onChange={(e) => setSbom(e.target.value)}
+                        style={{ width: '1150px', height: '300px', resize: 'none' }}
+                    />
                     <div className='simple-item-row-container'>
                         <button
                             className="add-button"

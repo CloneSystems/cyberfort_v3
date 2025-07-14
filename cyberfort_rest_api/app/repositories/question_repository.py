@@ -1,5 +1,5 @@
 # crud.py
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy import String
 from sqlalchemy.orm import Session
@@ -41,3 +41,53 @@ def create_question(db: Session, question: schemas.QuestionCreate):
     db.commit()
     db.refresh(db_question)
     return db_question
+
+
+def delete_question(db: Session, question_id: uuid.UUID) -> bool:
+    """
+    Delete a question and its associated records.
+
+    Steps:
+    1. Find all answers for the question
+    2. For each answer, delete associated evidence
+    3. Delete all answers for the question
+    4. Remove the question from framework_questions table
+    5. Check if question is still associated with any frameworks
+    6. If not, delete the question from questions table
+
+    Args:
+        db: Database session
+        question_id: UUID of the question to delete
+
+    Returns:
+        bool: True if deletion was successful, False otherwise
+    """
+    try:
+        # Find all answers for the question
+        answers = db.query(models.Answer).filter(models.Answer.question_id == question_id).all()
+
+        # For each answer, delete associated evidence
+        for answer in answers:
+            db.query(models.Evidence).filter(models.Evidence.answer_id == answer.id).delete()
+
+        # Delete all answers for the question
+        db.query(models.Answer).filter(models.Answer.question_id == question_id).delete()
+
+        # Remove the question from framework_questions table
+        db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.question_id == question_id).delete()
+
+        # Check if question is still associated with any frameworks
+        remaining_frameworks = db.query(models.FrameworkQuestion).filter(
+            models.FrameworkQuestion.question_id == question_id
+        ).count()
+
+        # If no frameworks are associated, delete the question
+        if remaining_frameworks == 0:
+            db.query(models.Question).filter(models.Question.id == question_id).delete()
+
+        db.commit()
+        return True
+    except Exception as e:
+        db.rollback()
+        print(f"Error deleting question: {str(e)}")
+        return False

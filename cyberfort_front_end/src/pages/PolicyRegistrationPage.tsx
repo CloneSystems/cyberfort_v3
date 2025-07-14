@@ -37,7 +37,6 @@ const PolicyRegistrationPage = () => {
 
     // Parameters state
     const [companyName, setCompanyName] = useState('');
-    const [companyDomain, setCompanyDomain] = useState('');
 
     // Fetch dropdown options and policies on component mount
     useEffect(() => {
@@ -78,7 +77,8 @@ const PolicyRegistrationPage = () => {
                 statusId,
                 policyBody,
                 frameworkIds,
-                formattedObjectiveIds
+                formattedObjectiveIds,
+                companyName
             );
         } else {
             // Create new policy
@@ -88,7 +88,8 @@ const PolicyRegistrationPage = () => {
                 statusId,
                 policyBody,
                 frameworkIds,
-                formattedObjectiveIds
+                formattedObjectiveIds,
+                companyName
             );
         }
 
@@ -118,7 +119,6 @@ const PolicyRegistrationPage = () => {
         setFrameworkIds([]);
         setObjectiveIds([]);
         setCompanyName('');
-        setCompanyDomain('');
         setSelectedPolicy(null);
     };
 
@@ -209,6 +209,7 @@ const PolicyRegistrationPage = () => {
                                         setPolicyTitle(record.title);
                                         setPolicyBody(record.body || '');
                                         setStatusId(record.status_id);
+                                        setCompanyName(record.company_name || '');
 
                                         // Set frameworks and objectives if available in the record
                                         if (record.frameworks) {
@@ -335,13 +336,6 @@ const PolicyRegistrationPage = () => {
                                     placeholder="p_company_name"
                                     value={companyName}
                                     onChange={(e) => setCompanyName(e.target.value)}
-                                />
-                                <input
-                                    type="text"
-                                    className="param-input"
-                                    placeholder="p_company_domain"
-                                    value={companyDomain}
-                                    onChange={(e) => setCompanyDomain(e.target.value)}
                                 />
                             </div>
                         </div>

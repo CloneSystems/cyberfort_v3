@@ -10,6 +10,7 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
     const distinctStatuses = [...new Set(products.map(product => product.product_status).filter(Boolean))];
     const distinctOperators = [...new Set(products.map(product => product.economic_operator).filter(Boolean))];
     const distinctTypes = [...new Set(products.map(product => product.product_type).filter(Boolean))];
+    const distinctCriticalities = [...new Set(products.map(product => product.criticality).filter(Boolean))];
 
     // Create filters array from distinct values
     const nameFilter = distinctNames.map(name => ({
@@ -35,6 +36,11 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
     const typeFilter = distinctTypes.map(type => ({
         text: type,
         value: type,
+    }));
+
+    const criticalityFilter = distinctCriticalities.map(criticality => ({
+        text: criticality,
+        value: criticality,
     }));
 
     return [
@@ -104,12 +110,44 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
             sortDirections: ['descend', 'ascend'],
         },
         {
+            title: 'Criticality',
+            dataIndex: 'criticality',
+            key: 'criticality',
+            showSorterTooltip: { target: 'full-header' },
+            filters: criticalityFilter,
+            onFilter: (value, record) => record.criticality?.indexOf(value as string) === 0,
+            sorter: (a, b) => {
+                const aCriticality = a.criticality || '';
+                const bCriticality = b.criticality || '';
+                return aCriticality.localeCompare(bCriticality);
+            },
+            render: (text) => text || '-',
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
             title: 'Description',
             dataIndex: 'description',
             key: 'description',
             showSorterTooltip: { target: 'full-header' },
             sorter: (a, b) => a.description.localeCompare(b.description),
             sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'SBOM',
+            dataIndex: 'sbom',
+            key: 'sbom',
+            showSorterTooltip: { target: 'full-header' },
+            sorter: (a, b) => {
+                const aSbom = a.sbom || '';
+                const bSbom = b.sbom || '';
+                return aSbom.localeCompare(bSbom);
+            },
+            render: (text) => {
+                if (!text) return '-';
+                return text.length > 50 ? `${text.substring(0, 50)}...` : text;
+            },
+            sortDirections: ['descend', 'ascend'],
+            width: 200,
         },
     ];
 };

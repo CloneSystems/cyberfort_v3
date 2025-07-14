@@ -63,16 +63,26 @@ def update_question(question_id: uuid.UUID, question: schemas.QuestionCreate, db
 @router.delete("/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_question(question_id: uuid.UUID, db: Session = Depends(get_db)):
     try:
+        # First check if the question exists
         db_question = question_repository.get_question(db, question_id=question_id)
         if db_question is None:
             raise HTTPException(status_code=404, detail="Question not found")
 
-        db.delete(db_question)
-        db.commit()
+        # Use the repository function to delete the question and its associated records
+        success = question_repository.delete_question(db, question_id=question_id)
+
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to delete question and its associated records"
+            )
+
         return None
     except HTTPException:
         raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
-                           detail=f"An error occurred while deleting the question: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail=f"An error occurred while deleting the question: {str(e)}"
+        )

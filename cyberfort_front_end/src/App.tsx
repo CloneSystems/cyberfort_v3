@@ -11,7 +11,6 @@ import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
 import RiskRegistrationPage from "./pages/RiskRegistrationPage.tsx";
 import UpdatePasswordPage from "./pages/UpdatePassword.tsx";
 import ProductRegistrationPage from "./pages/ProductRegistrationPage.tsx";
-import AssessmentPage from "./pages/AssessmentPage.tsx";
 import ZapPage from "./pages/ZapPage.tsx";
 import NmapPage from "./pages/NmapPage.tsx";
 import SemgrepPage from "./pages/SemgrepPage.tsx";
@@ -52,11 +51,6 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/assessment">
-                        <ProtectedRoute>
-                            <AssessmentPage />
-                        </ProtectedRoute>
-                    </Route>
 
                     <Route path="/risk_registration">
                         <ProtectedRoute>

@@ -276,6 +276,152 @@ class LookupTablesSeed(BaseSeed):
             key = category_data['risk_category_name']
             risk_categories[key] = category
 
+        # Criticalities
+        criticalities_data = [
+            {
+                "label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I"
+            },
+            {
+                "label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class II"
+            },
+            {
+                "label": "ANNEX IV - CRITICAL PRODUCTS WITH DIGITAL ELEMENTS"
+            }
+        ]
+
+        criticalities = {}
+        for criticality_data in criticalities_data:
+            criticality, created = self.get_or_create(
+                models.Criticalities,
+                {"label": criticality_data["label"]},
+                criticality_data
+            )
+            criticalities[criticality_data["label"]] = criticality
+
+        # Criticality Options
+        criticality_options_data = [
+            # ANNEX III Class I options
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Identity management systems and privileged access management software and hardware, including authentication and access control readers, including biometric readers"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Standalone and embedded browsers"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Password managers"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Software that searches for, removes, or quarantines malicious software"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Products with digital elements with the function of virtual private network (VPN)"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Network management systems"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Security information and event management (SIEM) systems"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Boot managers"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Public key infrastructure and digital certificate issuance software"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Physical and virtual network interfaces"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Operating systems"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Routers, modems intended for the connection to the internet, and switches"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Microprocessors with security-related functionalities"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Microcontrollers with security-related functionalities"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Application specific integrated circuits (ASIC) and field-programmable gate arrays (FPGA) with security-related functionalities"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Smart home general purpose virtual assistants"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Smart home products with security functionalities, including smart door locks, security cameras, baby monitoring systems and alarm systems"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Internet connected toys covered by Directive 2009/48/EC of the European Parliament and of the Council that have social interactive features (e.g. speaking or filming) or that have location tracking features"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class I",
+                "value": "Personal wearable products to be worn or placed on a human body that have a health monitoring (such as tracking) purpose and to which Regulation (EU) 2017/745 or Regulation (EU) 2017/746 do not apply, or personal wearable products that are intended for the use by and for children"
+            },
+            # ANNEX III Class II options
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class II",
+                "value": "Hypervisors and container runtime systems that support virtualised execution of operating systems and similar environments"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class II",
+                "value": "Firewalls, intrusion detection and prevention systems"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class II",
+                "value": "Tamper-resistant microprocessors"
+            },
+            {
+                "criticality_label": "ANNEX III - IMPORTANT PRODUCTS WITH DIGITAL ELEMENTS - Class II",
+                "value": "Tamper-resistant microcontrollers"
+            },
+            # ANNEX IV options
+            {
+                "criticality_label": "ANNEX IV - CRITICAL PRODUCTS WITH DIGITAL ELEMENTS",
+                "value": "Hardware Devices with Security Boxes"
+            },
+            {
+                "criticality_label": "ANNEX IV - CRITICAL PRODUCTS WITH DIGITAL ELEMENTS",
+                "value": "Smart meter gateways within smart metering systems as defined in Article 2(23) of Directive (EU) 2019/944 of the European Parliament and of the Council and other devices for advanced security purposes, including for secure cryptoprocessing"
+            },
+            {
+                "criticality_label": "ANNEX IV - CRITICAL PRODUCTS WITH DIGITAL ELEMENTS",
+                "value": "Smartcards or similar devices, including secure elements"
+            }
+        ]
+
+        criticality_options = {}
+        for option_data in criticality_options_data:
+            criticality_label = option_data.pop("criticality_label")
+            criticality = criticalities[criticality_label]
+            option_data["criticality_id"] = criticality.id
+
+            option, created = self.get_or_create(
+                models.CriticalityOptions,
+                {"criticality_id": criticality.id, "value": option_data["value"]},
+                option_data
+            )
+            criticality_options[option_data["value"]] = option
+
         return {
             "policy_statuses": policy_statuses,
             "product_statuses": product_statuses,
@@ -283,5 +429,7 @@ class LookupTablesSeed(BaseSeed):
             "product_types": product_types,
             "risk_statuses": risk_statuses,
             "risk_severity": risk_severity,
-            "risk_categories": risk_categories
+            "risk_categories": risk_categories,
+            "criticalities": criticalities,
+            "criticality_options": criticality_options
         }

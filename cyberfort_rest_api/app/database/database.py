@@ -16,7 +16,8 @@ load_dotenv()
 # Database connection
 # DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
 #run inside same docker network as database container. cyberfort_db is the database container name which is also inside the same docker network.
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+# DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
 
 logger.info(f"Connecting to database with URL: {DATABASE_URL}")
 

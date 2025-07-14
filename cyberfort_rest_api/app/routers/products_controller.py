@@ -55,6 +55,17 @@ def get_all_product_types(skip: int = 0, limit: int = 100, db: Session = Depends
             detail=f"An error occurred while fetching product types: {str(e)}"
         )
 
+@router.get("/criticalities", response_model=List[schemas.CriticalityResponse])
+def get_all_criticalities(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        criticalities = products_repository.get_criticalities(db, skip=skip, limit=limit)
+        return criticalities
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching criticalities: {str(e)}"
+        )
+
 @router.post("", response_model=schemas.ProductResponse)
 def create_product(product: schemas.ProductCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:

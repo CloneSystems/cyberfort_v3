@@ -21,7 +21,6 @@ export const MenuItems = () => {
         { key: '1.2', label: <Link href="/product_registration">Product Registration</Link>, icon: <ProductOutlined />},
         {key: '1.3', label: <Link href="/policies_registration">Policies Registration</Link>, icon: <AuditOutlined />,},
         {key: '1.4', label: <Link href="/risk_registration">Risk Registration</Link>, icon: <CompassOutlined />,},
-        {key: '1.6', label: <Link href="/assessment">Assessment</Link>, icon: <CheckCircleOutlined />,},
         { key: '1.5', label: <Link href="/conformity_assessment">Conformity Assessment</Link>, icon: <EditOutlined />},
         {key: '1.7', label: <Link href="/update_password">Update Password</Link>, icon: <LockOutlined />,},
     ];

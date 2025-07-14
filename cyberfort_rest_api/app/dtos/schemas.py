@@ -295,9 +295,12 @@ class ProductBase(BaseModel):
     justification: str
     license_model: str
     description: str
+    sbom: Optional[str] = None  # Software Bill of Materials
     product_status_id: str
     economic_operator_id: str
     product_type_id: str
+    criticality_id: Optional[str] = None
+    criticality_value: Optional[str] = None
 
 class ProductCreate(ProductBase):
     pass
@@ -312,15 +315,18 @@ class ProductResponse(BaseModel):
     justification: str
     license_model: str
     description: str
+    sbom: Optional[str] = None  # Software Bill of Materials
     product_status_id: uuid.UUID
     economic_operator_id: uuid.UUID
     product_type_id: uuid.UUID
+    criticality_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
     # Additional fields for UI display
     product_status: Optional[str] = None
     economic_operator: Optional[str] = None
     product_type: Optional[str] = None
+    criticality: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -363,6 +369,40 @@ class ProductTypeCreate(ProductTypeBase):
 class ProductTypeResponse(BaseModel):
     id: uuid.UUID
     name: str
+
+    class Config:
+        orm_mode = True
+
+# Criticality Option schemas
+class CriticalityOptionBase(BaseModel):
+    value: str
+
+class CriticalityOptionCreate(CriticalityOptionBase):
+    criticality_id: str
+
+class CriticalityOptionResponse(BaseModel):
+    id: uuid.UUID
+    criticality_id: uuid.UUID
+    value: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        orm_mode = True
+
+# Criticality schemas
+class CriticalityBase(BaseModel):
+    label: str
+
+class CriticalityCreate(CriticalityBase):
+    pass
+
+class CriticalityResponse(BaseModel):
+    id: uuid.UUID
+    label: str
+    options: List[CriticalityOptionResponse] = []
+    created_at: datetime
+    updated_at: datetime
 
     class Config:
         orm_mode = True
@@ -466,11 +506,13 @@ class PolicyBase(BaseModel):
 class PolicyCreate(PolicyBase):
     framework_ids: Optional[List[str]] = None
     objective_ids: Optional[List[dict]] = None
+    company_name: Optional[str] = None
 
 class PolicyUpdate(PolicyBase):
     id: str
     framework_ids: Optional[List[str]] = None
     objective_ids: Optional[List[dict]] = None
+    company_name: Optional[str] = None
 
 class PolicyResponse(BaseModel):
     id: uuid.UUID
@@ -478,6 +520,7 @@ class PolicyResponse(BaseModel):
     owner: Optional[str] = None
     status_id: uuid.UUID
     body: Optional[str] = None
+    company_name: Optional[str] = None
     created_at: datetime
     # Additional fields for UI display
     status: Optional[str] = None

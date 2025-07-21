@@ -12,6 +12,21 @@ class LookupTablesSeed(BaseSeed):
     def seed(self) -> dict:
         logger.info("Creating lookup table data...")
 
+        # Assessment Types
+        assessment_types_data = [
+            {"type_name": "conformity"},
+            {"type_name": "audit"}
+        ]
+
+        assessment_types = {}
+        for type_data in assessment_types_data:
+            assessment_type, created = self.get_or_create(
+                models.AssessmentType,
+                {"type_name": type_data["type_name"]},
+                type_data
+            )
+            assessment_types[type_data["type_name"]] = assessment_type
+
         # Policy Statuses
         policy_statuses_data = [
             {"status": "Draft"},
@@ -442,6 +457,7 @@ class LookupTablesSeed(BaseSeed):
             compliance_statuses[status_data["status_name"]] = status
 
         return {
+            "assessment_types": assessment_types,
             "policy_statuses": policy_statuses,
             "product_statuses": product_statuses,
             "economic_operators": economic_operators,

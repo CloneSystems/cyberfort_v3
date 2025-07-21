@@ -37,6 +37,14 @@ class Framework(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
 
+class AssessmentType(Base):
+    __tablename__ = "assessment_types"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    type_name = Column(String(50), unique=True, nullable=False)
+    created_at = Column(DateTime, default=func.now())
+
+
 class Question(Base):
     __tablename__ = "questions"
 
@@ -44,6 +52,7 @@ class Question(Base):
     text = Column(Text, nullable=False)
     description = Column(Text)
     mandatory = Column(Boolean, default=False)
+    assessment_type_id = Column(UUID(as_uuid=True), ForeignKey("assessment_types.id"), nullable=False)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -63,6 +72,7 @@ class Assessment(Base):
     name = Column(String(255), nullable=False)
     framework_id = Column(UUID(as_uuid=True), ForeignKey("frameworks.id"), nullable=False)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    assessment_type_id = Column(UUID(as_uuid=True), ForeignKey("assessment_types.id"), nullable=False)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
     completed_at = Column(DateTime, nullable=True)

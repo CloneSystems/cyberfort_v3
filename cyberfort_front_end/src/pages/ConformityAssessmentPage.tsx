@@ -5,11 +5,13 @@ import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {ChangeEvent, useEffect, useRef, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
+import useAssessmentTypesStore from "../store/useAssessmentTypesStore.ts";
 import useAssessmentsStore, {
     Answer,
     AnswerUpdateRequest,
     CustomFile,
-    FrameworkAndUser
+    FrameworkAndUser,
+    FrameworkUserAndAssessmentType
 } from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
@@ -18,7 +20,8 @@ const ConformityAssessmentPage = () => {
 
     //Global State
     const {fetchFrameworks, frameworks} = useFrameworksStore();
-    const {fetchAssessmentsForFrameworkAndUser, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
+    const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
+    const {fetchAssessmentsForFrameworkAndUser, fetchAssessmentsForFrameworkUserAndAssessmentType, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
 
     //Local State
@@ -27,12 +30,18 @@ const ConformityAssessmentPage = () => {
     const [assessmentDropdownIsDisabled, setassessmentDropdownIsDisabled] = useState<boolean>(true);
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
     const [selectedAssessment, setSelectedAssessment] = useState<string | undefined>(undefined);
+    const [selectedAssessmentType, setSelectedAssessmentType] = useState<string>('');
     const [showElement, setShowElement] = useState<boolean>(true);
 
     //Constants
     const framework_options = frameworks.map(framework => ({
         value:framework.id,
         label: framework.name
+    }));
+
+    const assessmentType_options = assessmentTypes.map(assessmentType => ({
+        value: assessmentType.id,
+        label: assessmentType.type_name,
     }));
 
     const assessment_options = assessments.map(assessment => ({
@@ -46,6 +55,7 @@ const ConformityAssessmentPage = () => {
     useEffect(() => {
         // fetchCurrentUser() is now handled by ProtectedRoute component
         fetchFrameworks();
+        fetchAssessmentTypes();
         clearAnswers();
     }, []);
 
@@ -80,22 +90,51 @@ const ConformityAssessmentPage = () => {
         // clearAssessments();
         clearAnswers();
 
-        const request: FrameworkAndUser = {
-            framework_id: value,
-            user_id: current_user.id,
+        if (selectedAssessmentType) {
+            // If assessment type is selected, fetch filtered assessments
+            const request: FrameworkUserAndAssessmentType = {
+                framework_id: value,
+                user_id: current_user.id,
+                assessment_type_id: selectedAssessmentType
+            }
+            await fetchAssessmentsForFrameworkUserAndAssessmentType(request);
+        } else {
+            // Otherwise, fetch all assessments for framework
+            const request: FrameworkAndUser = {
+                framework_id: value,
+                user_id: current_user.id,
+            }
+            await fetchAssessmentsForFrameworkAndUser(request);
         }
-        await fetchAssessmentsForFrameworkAndUser(request);
+    }
+
+    const onAssessmentTypeChange = async (value: string) => {
+        setSelectedAssessmentType(value);
+        //clear assessments and questions
+        setSelectedAssessment(undefined);
+        clearAnswers();
+
+        if (currentFrameworkId) {
+            // If framework is selected, fetch filtered assessments
+            const request: FrameworkUserAndAssessmentType = {
+                framework_id: currentFrameworkId,
+                user_id: current_user.id,
+                assessment_type_id: value
+            }
+            await fetchAssessmentsForFrameworkUserAndAssessmentType(request);
+        }
     }
 
     const onCreateAssessment = async () => {
-        if (!assessmentName || assessmentName.trim() === '' || !currentFrameworkId || currentFrameworkId.trim() === '' || !current_user || !current_user.id || current_user.id.trim() === '') {
-            api.error({message: 'Invalid Assessment Name', description: 'Assessment must include Name, Framework and User!', duration: 4,})
+        if (!assessmentName || assessmentName.trim() === '' || !currentFrameworkId || currentFrameworkId.trim() === '' || !selectedAssessmentType || selectedAssessmentType.trim() === '' || !current_user || !current_user.id || current_user.id.trim() === '') {
+            api.error({message: 'Invalid Assessment Data', description: 'Assessment must include Name, Framework, Assessment Type and User!', duration: 4,})
             return;
         }
         const newAssessment = {
             name: assessmentName,
             framework_id: currentFrameworkId,
             user_id: current_user.id,
+            assessment_type_id: selectedAssessmentType,
             progress: 0,
             status: 'in progress',
         }
@@ -212,6 +251,7 @@ const ConformityAssessmentPage = () => {
                     </h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
                             <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
+                            <Select className='standard-dropdown' onChange={onAssessmentTypeChange} showSearch placeholder="Assessment Type" filterOption={filterOption} options={assessmentType_options} value={selectedAssessmentType} />
                             <Select className='standard-dropdown' onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
                             {showElement && <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
                             {showElement && <div style={{ paddingBottom: '15px' }}>

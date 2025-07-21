@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 
 from ..dtos.schemas import OnlyIdInStringFormat
-from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository
+from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository, assessment_type_repository
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
@@ -33,11 +33,17 @@ def create_assessment(request: schemas.AssessmentCreateRequest, db: Session = De
         if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
 
+        # Verify assessment type exists
+        db_assessment_type = assessment_type_repository.get_assessment_type(db, assessment_type_id=uuid.UUID(request.assessment_type_id))
+        if not db_assessment_type:
+            raise HTTPException(status_code=404, detail="Assessment type not found")
+
         request.user_id = uuid.UUID(request.user_id)
         request.framework_id = uuid.UUID(request.framework_id)
+        request.assessment_type_id = uuid.UUID(request.assessment_type_id)
         created_assessment = assessment_repository.create_assessment(db=db, assessment=request)
-        #create all null answers for the questions of this assessment
-        answer_repository.create_answers_for_assessment(db=db, framework_id=request.framework_id,assessment_id=created_assessment.id)
+        #create all null answers for the questions of this assessment with specific assessment type
+        answer_repository.create_answers_for_assessment(db=db, framework_id=request.framework_id, assessment_id=created_assessment.id, assessment_type_id=request.assessment_type_id)
         return created_assessment
     except HTTPException:
         # Re-raise HTTP exceptions as they are already properly formatted
@@ -59,6 +65,16 @@ def read_assessments(skip: int = 0, limit: int = 100, db: Session = Depends(get_
 def get_assessments_for_framework(request: schemas.FrameworkAndUser, skip: int = 0, limit: int = 100,db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         assessments = assessment_repository.get_assessments_for_framework_and_user(db, request=request, current_user=current_user,skip=skip, limit=limit)
+        return assessments
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred: {str(e)}")
+
+@router.post("/assessments_for_framework_user_and_assessment_type", response_model=List[schemas.AssessmentResponse])
+def get_assessments_for_framework_user_and_assessment_type(request: schemas.FrameworkUserAndAssessmentType, skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        assessments = assessment_repository.get_assessments_for_framework_user_and_assessment_type(db, request=request, current_user=current_user, skip=skip, limit=limit)
         return assessments
     except HTTPException:
         raise

@@ -42,6 +42,7 @@ export interface insertAssessment {
     name:string;
     framework_id:string;
     user_id:string;
+    assessment_type_id:string;
     progress:number;
     status:string;
 }
@@ -49,6 +50,12 @@ export interface insertAssessment {
 export interface FrameworkAndUser {
     framework_id:string;
     user_id:string;
+}
+
+export interface FrameworkUserAndAssessmentType {
+    framework_id:string;
+    user_id:string;
+    assessment_type_id:string;
 }
 
 interface AssessmentsStore {
@@ -60,6 +67,7 @@ interface AssessmentsStore {
     //functions
     fetchAssessments: () => Promise<boolean>;
     fetchAssessmentsForFrameworkAndUser: (request:FrameworkAndUser) => Promise<boolean>;
+    fetchAssessmentsForFrameworkUserAndAssessmentType: (request:FrameworkUserAndAssessmentType) => Promise<boolean>;
     createAssessment: (assessment:insertAssessment) => Promise<boolean>; //I could use -> assessment: Partial<Assessment>
     clearAssessments: () => void;
     fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
@@ -304,6 +312,38 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         }
     },
 
+    fetchAssessmentsForFrameworkUserAndAssessmentType: async (request:FrameworkUserAndAssessmentType) => {
+        set({ loading: true, error: null });
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/assessments/assessments_for_framework_user_and_assessment_type`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: JSON.stringify({
+                    framework_id: request.framework_id,
+                    user_id: request.user_id,
+                    assessment_type_id: request.assessment_type_id
+                })
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const data = await response.json();
+            set({assessments: data, loading: false});
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch assessments',
+                loading: false
+            });
+            return false;
+        }
+    },
+
     createAssessment: async (assessment:insertAssessment) => {
         set({ loading: true, error: null });
         const payload = JSON.stringify(
@@ -311,6 +351,7 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
                 name: assessment.name,
                 framework_id: assessment.framework_id,
                 user_id: assessment.user_id,
+                assessment_type_id: assessment.assessment_type_id,
                 progress: assessment.progress,
                 status: assessment.status,
             });

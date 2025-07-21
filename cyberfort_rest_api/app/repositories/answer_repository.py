@@ -125,8 +125,14 @@ def update_assessment_answers(db: Session, answers: list[UpdateAnswerRequest]):
         update_answer(answer, db)
 
 @db_operation
-def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessment_id: uuid.UUID):
-    framework_questions = db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.framework_id == framework_id).all()
+def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessment_id: uuid.UUID, assessment_type_id: uuid.UUID):
+    # Get framework questions that match the specific assessment type
+    framework_questions = (db.query(models.FrameworkQuestion)
+                          .join(models.Question, models.FrameworkQuestion.question_id == models.Question.id)
+                          .filter(models.FrameworkQuestion.framework_id == framework_id,
+                                 models.Question.assessment_type_id == assessment_type_id)
+                          .all())
+    
     for framework_question in framework_questions:
         answer_data = schemas.AnswerCreate(question_id=framework_question.question_id, assessment_id=assessment_id)
         create_answer(db, answer=answer_data)

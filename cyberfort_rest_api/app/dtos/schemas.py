@@ -83,6 +83,11 @@ class FrameworkAndUser(BaseModel):
     framework_id: str
     user_id: str
 
+class FrameworkUserAndAssessmentType(BaseModel):
+    framework_id: str
+    user_id: str
+    assessment_type_id: str
+
 class FrameworkResponse(FrameworkBase):
     id: uuid.UUID
     created_at: datetime
@@ -96,6 +101,7 @@ class QuestionBase(BaseModel):
     text: str
     description: Optional[str] = None
     mandatory: bool = False
+    assessment_type_id: uuid.UUID
 
 class QuestionCreate(QuestionBase):
     pass
@@ -129,15 +135,26 @@ class OnlyIdInStringFormat(BaseModel):
 class OnlyIdsInStringFormat(BaseModel):
     ids: List[str]
 
+# Assessment Type schemas
+class AssessmentTypeResponse(BaseModel):
+    id: uuid.UUID
+    type_name: str
+    created_at: datetime
+
+    class Config:
+        orm_mode = True
+
 class AssessmentBase(BaseModel):
     name: str
     framework_id: uuid.UUID
     user_id: uuid.UUID
+    assessment_type_id: uuid.UUID
 
 class AssessmentCreateRequest(BaseModel):
     name: str
     framework_id: str
     user_id: str
+    assessment_type_id: str
 
 class AssessmentCreate(AssessmentBase):
     pass

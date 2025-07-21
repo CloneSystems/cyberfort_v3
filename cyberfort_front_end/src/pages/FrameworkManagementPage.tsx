@@ -4,6 +4,7 @@ import {Menu, Select, notification, Table, type TableProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import useQuestionsStore, {FrameworksQuestions} from "../store/useQuestionsStore.ts";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
+import useAssessmentTypesStore from "../store/useAssessmentTypesStore.ts";
 import {FrameworksQuestionsGridColumns} from "../constants/FrameworksQuestionsGridColumns.tsx";
 import {ObjectivesGridColumns} from "../constants/ObjectivesGridColumns.tsx";
 import useObjectiveStore, {Chapter, Objective, ObjectiveStore} from "../store/useObjectiveStore.ts";
@@ -13,6 +14,7 @@ const ManageFrameworks: React.FC = () => {
     //====Global State
     const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions, deleteQuestion} = useQuestionsStore();
     const {chapters, objectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective} = useObjectiveStore();
+    const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
     const {frameworks, fetchFrameworks, createFramework}  = useFrameworksStore();
 
@@ -37,12 +39,16 @@ const ManageFrameworks: React.FC = () => {
     // State for chapter objectives
     const [chapterObjectives, setChapterObjectives] = useState<Objective[]>([]);
 
+    // State for selected assessment type
+    const [selectedAssessmentType, setSelectedAssessmentType] = useState<string>('');
+
 
     //====On Component Mount
     useEffect(() => {
         fetchFrameworks();
         fetchChapters();
         fetchObjectives(); // Fetch objectives on component mount
+        fetchAssessmentTypes(); // Fetch assessment types on component mount
     }, []);
 
     //====Constants
@@ -50,6 +56,12 @@ const ManageFrameworks: React.FC = () => {
         value: framework.id,
         label: framework.name,
         // id: framework.id
+    }));
+
+    // Assessment type options
+    const assessmentTypeOptions = assessmentTypes.map(assessmentType => ({
+        value: assessmentType.id,
+        label: assessmentType.type_name,
     }));
 
     // Filter chapters based on selected framework
@@ -169,7 +181,17 @@ const ManageFrameworks: React.FC = () => {
             })
             return;
         }
-        addQuestion(newQuestionText);
+        
+        if (!selectedAssessmentType || selectedAssessmentType.trim() === '') {
+            api.error({
+                message: 'Assessment Type Required',
+                description: 'Please select an assessment type for the question!',
+                duration: 4,
+            })
+            return;
+        }
+        
+        addQuestion(newQuestionText, selectedAssessmentType);
         setNewQuestionText('');
     }
 
@@ -524,6 +546,13 @@ const ManageFrameworks: React.FC = () => {
                     <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
                         <h1 className="framework-title">Add Questions</h1>
                         <div style={{display: 'flex',flex:1,gap:'20px'}}>
+                            <Select
+                                placeholder="Select Assessment Type"
+                                style={{ minWidth: 200 }}
+                                options={assessmentTypeOptions}
+                                value={selectedAssessmentType}
+                                onChange={setSelectedAssessmentType}
+                            />
                             <input type="text" className="question-input" placeholder="enter your question(request)" value={newQuestionText} onChange={(e) => setNewQuestionText(e.target.value)}/>
                             <button className="add-button" onClick={handleAddingNewQuestion}>Add Question</button>
                             <button className="add-button" onClick={()=>saveQuestionsForSelectedFrameworks()}>Save Questions</button>

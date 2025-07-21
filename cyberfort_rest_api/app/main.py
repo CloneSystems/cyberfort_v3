@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import Base, engine, get_db
-from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller, objectives_controller, products_controller, risks_controller, policies_controller, home_controller
+from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller, objectives_controller, products_controller, risks_controller, policies_controller, home_controller, assessment_types_controller
 from app.seeds import SeedManager
 import logging
 from sqlalchemy import inspect
@@ -62,6 +62,7 @@ app.include_router(products_controller.router)
 app.include_router(risks_controller.router)
 app.include_router(policies_controller.router)
 app.include_router(home_controller.router)
+app.include_router(assessment_types_controller.router)
 
 @app.get("/")
 def read_root():

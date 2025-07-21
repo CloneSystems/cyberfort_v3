@@ -9,6 +9,7 @@ interface Question {
     id: string;
     text: string;
     mandatory: boolean;
+    assessment_type_id?: string;
 }
 
 export type FrameworksQuestions = {
@@ -29,7 +30,7 @@ type QuestionsStore = {
     error: string | null;
 
     // Actions
-    addQuestion: (text: string) => void;
+    addQuestion: (text: string, assessmentTypeId?: string) => void;
     removeQuestion: (id: string) => void;
     clearQuestions: () => void;
     toggleMandatory: (id: string) => void;
@@ -49,11 +50,12 @@ const useQuestionsStore = create<QuestionsStore>((set, get) => ({
     loading: false,
     error: null,
 
-    addQuestion: (text) => set((state) => {
+    addQuestion: (text, assessmentTypeId) => set((state) => {
         const newQuestion = {
             id: state.count.toString(),
             text,
-            mandatory: false
+            mandatory: false,
+            assessment_type_id: assessmentTypeId
         };
         return {
             questions: [newQuestion, ...state.questions],

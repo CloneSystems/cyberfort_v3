@@ -15,6 +15,7 @@ import ZapPage from "./pages/ZapPage.tsx";
 import NmapPage from "./pages/NmapPage.tsx";
 import SemgrepPage from "./pages/SemgrepPage.tsx";
 import OsvPage from "./pages/OsvPage.tsx";
+import ObjectivesChecklistPage from "./pages/ObjectivesChecklistPage.tsx";
 
 function App() {
     return (
@@ -55,6 +56,12 @@ function App() {
                     <Route path="/risk_registration">
                         <ProtectedRoute>
                             <RiskRegistrationPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/objectives_checklist">
+                        <ProtectedRoute>
+                            <ObjectivesChecklistPage />
                         </ProtectedRoute>
                     </Route>
 

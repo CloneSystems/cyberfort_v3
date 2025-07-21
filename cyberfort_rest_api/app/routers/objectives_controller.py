@@ -104,3 +104,28 @@ def get_all_objectives(skip: int = 0, limit: int = 100, db: Session = Depends(ge
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred while fetching objectives: {str(e)}"
         )
+
+@router.get("/get_compliance_statuses", response_model=List[schemas.ComplianceStatusResponse])
+def get_compliance_statuses(db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        compliance_statuses = objectives_repository.get_compliance_statuses(db)
+        return compliance_statuses
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching compliance statuses: {str(e)}"
+        )
+
+@router.get("/objectives_checklist", response_model=List[schemas.ChapterWithObjectives])
+def get_objectives_checklist(framework_id: str = None, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        framework_uuid = None
+        if framework_id:
+            framework_uuid = uuid.UUID(framework_id)
+        chapters_with_objectives = objectives_repository.get_chapters_with_objectives(db, framework_uuid)
+        return chapters_with_objectives
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching objectives checklist: {str(e)}"
+        )

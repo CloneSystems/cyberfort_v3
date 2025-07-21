@@ -261,6 +261,20 @@ class ChapterResponse(BaseModel):
     class Config:
         orm_mode = True
 
+# Compliance Status schemas
+class ComplianceStatusBase(BaseModel):
+    status_name: str
+
+class ComplianceStatusCreate(ComplianceStatusBase):
+    pass
+
+class ComplianceStatusResponse(BaseModel):
+    id: uuid.UUID
+    status_name: str
+
+    class Config:
+        orm_mode = True
+
 # Objective schemas
 class ObjectiveBase(BaseModel):
     title: str
@@ -268,6 +282,7 @@ class ObjectiveBase(BaseModel):
     chapter_id: str
     requirement_description: Optional[str] = None
     objective_utilities: Optional[str] = None
+    compliance_status_id: Optional[str] = None
 
 class ObjectiveCreate(ObjectiveBase):
     pass
@@ -282,11 +297,35 @@ class ObjectiveResponse(BaseModel):
     chapter_id: uuid.UUID  # Changed from str to uuid.UUID
     requirement_description: Optional[str] = None
     objective_utilities: Optional[str] = None
+    compliance_status_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
+    # Additional field for UI display
+    compliance_status: Optional[str] = None
 
     class Config:
         orm_mode = True
+
+# Objectives Checklist schemas
+class ObjectiveChecklistItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    body: Optional[str] = None
+    chapter_id: uuid.UUID
+    requirement_description: Optional[str] = None
+    objective_utilities: Optional[str] = None
+    compliance_status_id: Optional[uuid.UUID] = None
+    compliance_status: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+class ChapterWithObjectives(BaseModel):
+    id: uuid.UUID
+    title: str
+    framework_id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+    objectives: List[ObjectiveChecklistItem]
 
 # Product schemas
 class ProductBase(BaseModel):

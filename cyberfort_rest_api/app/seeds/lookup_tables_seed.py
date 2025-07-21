@@ -422,6 +422,25 @@ class LookupTablesSeed(BaseSeed):
             )
             criticality_options[option_data["value"]] = option
 
+        # Compliance Statuses
+        compliance_statuses_data = [
+            {"status_name": "not assessed"},
+            {"status_name": "not compliant"},
+            {"status_name": "partially compliant"},
+            {"status_name": "in review"},
+            {"status_name": "compliant"},
+            {"status_name": "not applicable"}
+        ]
+
+        compliance_statuses = {}
+        for status_data in compliance_statuses_data:
+            status, created = self.get_or_create(
+                models.ComplianceStatuses,
+                {"status_name": status_data["status_name"]},
+                status_data
+            )
+            compliance_statuses[status_data["status_name"]] = status
+
         return {
             "policy_statuses": policy_statuses,
             "product_statuses": product_statuses,
@@ -431,5 +450,6 @@ class LookupTablesSeed(BaseSeed):
             "risk_severity": risk_severity,
             "risk_categories": risk_categories,
             "criticalities": criticalities,
-            "criticality_options": criticality_options
+            "criticality_options": criticality_options,
+            "compliance_statuses": compliance_statuses
         }

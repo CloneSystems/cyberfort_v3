@@ -142,6 +142,7 @@ class Objectives(Base):
     chapter_id = Column(UUID(as_uuid=True), ForeignKey("chapters.id"), nullable=False)
     requirement_description = Column(Text, nullable=True)
     objective_utilities = Column(Text, nullable=True)
+    compliance_status_id = Column(UUID(as_uuid=True), ForeignKey("compliance_statuses.id"), nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -239,3 +240,8 @@ class RiskStatuses(Base):
     __tablename__ = "risk_status"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     risk_status_name = Column(String(255), nullable=False) #Reduce, Avoid, Transfer, Share, Accept, Remediated
+
+class ComplianceStatuses(Base):
+    __tablename__ = "compliance_statuses"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    status_name = Column(String(255), nullable=False) #not assessed, not compliant, partially compliant, in review, compliant, not applicable

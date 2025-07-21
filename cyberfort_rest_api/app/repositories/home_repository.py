@@ -168,13 +168,17 @@ def get_dashboard_assessments(db: Session, current_user: schemas.UserBase, skip:
     query = db.query(
         models.Assessment,
         models.Framework.name.label("framework_name"),
-        models.User.email.label("user_email")
+        models.User.email.label("user_email"),
+        models.AssessmentType.type_name.label("assessment_type_name")
     ).join(
         models.Framework,
         models.Assessment.framework_id == models.Framework.id
     ).join(
         models.User,
         models.Assessment.user_id == models.User.id
+    ).join(
+        models.AssessmentType,
+        models.Assessment.assessment_type_id == models.AssessmentType.id
     )
 
     # Apply role-based filtering
@@ -193,7 +197,7 @@ def get_dashboard_assessments(db: Session, current_user: schemas.UserBase, skip:
 
     # Convert to the format expected by the frontend
     assessments = []
-    for assessment, framework_name, user_email in results:
+    for assessment, framework_name, user_email, assessment_type_name in results:
         # Check if assessment is completed
         completed = is_assessment_completed(db, assessment.id)
 
@@ -207,6 +211,7 @@ def get_dashboard_assessments(db: Session, current_user: schemas.UserBase, skip:
             "framework_id": str(assessment.framework_id),
             "user": user_email,
             "user_id": str(assessment.user_id),
+            "assessment_type": assessment_type_name,
             "completed": completed,
             "progress": progress
         })

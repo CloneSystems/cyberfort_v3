@@ -15,6 +15,7 @@ export interface Assessment {
     framework_id: string;
     user: string;
     user_id: string;
+    assessment_type: string;
     completed: boolean;
     progress: number;
     status: string;

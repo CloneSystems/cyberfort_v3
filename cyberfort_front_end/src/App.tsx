@@ -4,7 +4,7 @@ import HomePage from "./pages/HomePage.tsx"
 import NotFoundPage from "./pages/NotFoundPage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
-import ConformityAssessmentPage from "./pages/ConformityAssessmentPage.tsx";
+import AssessmentsPage from "./pages/AssessmentsPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
 import ManageFrameworks from "./pages/FrameworkManagementPage.tsx";
 import PolicyRegistrationPage from "./pages/PolicyRegistrationPage.tsx";
@@ -34,9 +34,9 @@ function App() {
                         </ProtectedRoute>
                     </Route>
 
-                    <Route path="/conformity_assessment">
+                    <Route path="/assessments">
                         <ProtectedRoute>
-                            <ConformityAssessmentPage />
+                            <AssessmentsPage />
                         </ProtectedRoute>
                     </Route>
 

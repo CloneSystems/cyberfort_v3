@@ -28,7 +28,7 @@ export const MenuItems = () => {
     if (isAuthenticated) {
         items.push(
             { key: '3.1', label: <Link href="/user_management">Manage Users & Orgs</Link>, icon: <UsergroupAddOutlined /> },
-            { key: '3.2', label: <Link href="/framework_management">Manage Frameworks</Link>, icon: <PaperClipOutlined /> },
+            { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <SettingOutlined /> },
         );
     }
 

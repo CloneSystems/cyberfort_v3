@@ -359,7 +359,45 @@ const useZapStore = create<UseZapStore>((set, get) => ({
 
             // If scan is complete, get the alerts
             if (isCompleted) {
-                get().getAlerts();
+                await get().getAlerts();
+                
+                // For spider scans, if no alerts are found, try to run passive scans
+                // This might happen because spider scans mainly discover URLs, not vulnerabilities
+                const { alerts, scanType, targetUrl } = get();
+                if (scanType === 'spider' && alerts.length === 0) {
+                    console.log('Spider scan completed with no alerts, attempting to run passive scans on discovered URLs...');
+                    
+                    // Try to trigger passive scans on discovered URLs
+                    try {
+                        const passiveResponse = await fetch(`${zap_rest_api_wrapper}/run-passive-scan/?target_url=${encodeURIComponent(targetUrl)}`, {
+                            method: 'POST',
+                            headers: {
+                                ...useAuthStore.getState().getAuthHeader()
+                            }
+                        });
+                        
+                        if (passiveResponse.ok) {
+                            // Wait a bit for passive scans to run, then get alerts again
+                            setTimeout(async () => {
+                                console.log('Fetching alerts after passive scan...');
+                                await get().getAlerts();
+                            }, 3000);
+                        } else {
+                            console.log('Passive scan endpoint not available or failed');
+                            // Try to get alerts one more time in case they were generated
+                            setTimeout(async () => {
+                                await get().getAlerts();
+                            }, 2000);
+                        }
+                    } catch (error) {
+                        console.log('Error running passive scan:', error);
+                        // Still try to get alerts one more time
+                        setTimeout(async () => {
+                            await get().getAlerts();
+                        }, 2000);
+                    }
+                }
+                
                 get().stopPolling();
             }
 
@@ -378,6 +416,7 @@ const useZapStore = create<UseZapStore>((set, get) => ({
 
         try {
             // Include scanType in the request to help the backend identify the correct alerts
+            console.log(`Fetching alerts for ${scanType} scan of ${targetUrl}`);
             const response = await fetch(`${zap_rest_api_wrapper}/get-alerts/?target_url=${encodeURIComponent(targetUrl)}&scan_type=${scanType || ''}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
@@ -385,11 +424,25 @@ const useZapStore = create<UseZapStore>((set, get) => ({
             });
 
             if (!response.ok) {
-                throw new Error('Failed to get alerts');
+                const errorText = await response.text();
+                console.error('Failed to get alerts:', response.status, errorText);
+                throw new Error(`Failed to get alerts: ${response.status}`);
             }
 
             const data = await response.json();
-            set({ alerts: data.alerts || [] });
+            console.log(`Received ${data.alerts?.length || 0} alerts for ${scanType} scan`);
+            
+            // For spider scans, we might want to show discovered URLs as informational alerts
+            // if no actual vulnerability alerts are found
+            let alerts = data.alerts || [];
+            
+            // Log the response to help debug
+            if (scanType === 'spider' && alerts.length === 0) {
+                console.log('Spider scan completed but no alerts found. This is normal as spider scans primarily discover URLs.');
+                console.log('Full response data:', data);
+            }
+            
+            set({ alerts: alerts });
             return true;
         } catch (error) {
             console.error('Error getting alerts:', error);

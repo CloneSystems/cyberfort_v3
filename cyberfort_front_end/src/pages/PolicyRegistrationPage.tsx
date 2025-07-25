@@ -4,6 +4,7 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import usePolicyStore from "../store/usePolicyStore.ts";
 import {useEffect, useState} from "react";
 import {PolicyGridColumns, onPolicyTableChange} from "../constants/PolicyGridColumns.tsx";
+import {exportPoliciesToPdf} from "../utils/policyPdfUtils.ts";
 
 const PolicyRegistrationPage = () => {
     // Store access
@@ -164,6 +165,25 @@ const PolicyRegistrationPage = () => {
         });
     };
 
+    // Handle PDF export
+    const handleExportToPdf = async () => {
+        try {
+            await exportPoliciesToPdf(policies, 'policies-report');
+            api.success({
+                message: 'Export Success',
+                description: 'Policies have been exported to PDF successfully.',
+                duration: 4,
+            });
+        } catch (error) {
+            console.error('PDF export error:', error);
+            api.error({
+                message: 'Export Failed',
+                description: 'Failed to export policies to PDF. Please try again.',
+                duration: 4,
+            });
+        }
+    };
+
     // Filter options for Select components
     const filterOption = (input: string, option?: { label: string; value: string }) =>
         (option?.label ?? '').toLowerCase().includes(input.toLowerCase());
@@ -192,7 +212,17 @@ const PolicyRegistrationPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Policies</h1>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <h1 className="framework-title">Policies</h1>
+                            <button
+                                className="add-button"
+                                onClick={handleExportToPdf}
+                                disabled={loading || policies.length === 0}
+                                style={{ fontSize: '14px', padding: '8px 16px' }}
+                            >
+                                Export to PDF
+                            </button>
+                        </div>
                         <Table
                             columns={PolicyGridColumns()}
                             dataSource={policies}

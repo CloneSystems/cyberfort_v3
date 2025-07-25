@@ -72,12 +72,12 @@ export const exportProductsToPdf = async (products: Product[], filename: string 
             // Product header
             pdf.setFontSize(16);
             pdf.setFont('helvetica', 'bold');
-            pdf.setTextColor(0, 102, 204); // Blue color
+            pdf.setTextColor(91, 155, 213); // Blue color
             currentY = addWrappedText(`${product.product_name} v${product.product_version}`, margin, currentY, contentWidth, 16);
             currentY += 5;
 
             // Add separator line
-            pdf.setDrawColor(0, 102, 204);
+            pdf.setDrawColor(91, 155, 213);
             pdf.line(margin, currentY, pageWidth - margin, currentY);
             currentY += 10;
 

@@ -133,10 +133,10 @@ const SemgrepPage = () => {
                     margin: 20px;
                 }
                 h1 {
-                    color: #2b4380;
+                    color: #5b9bd5;
                 }
                 .results {
-                    background: #eef;
+                    background: #f8f8f8;
                     padding: 15px;
                     border-radius: 8px;
                     white-space: pre-line;

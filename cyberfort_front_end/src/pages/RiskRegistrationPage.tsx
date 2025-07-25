@@ -4,6 +4,7 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import useRiskStore from "../store/useRiskStore.ts";
 import {useEffect, useState} from "react";
 import {RisksGridColumns, onRisksTableChange} from "../constants/RisksGridColumns.tsx";
+import {exportRisksToPdf} from "../utils/riskPdfUtils.ts";
 
 const RiskRegistrationPage = () => {
     // Store access
@@ -232,6 +233,25 @@ const RiskRegistrationPage = () => {
         }
     };
 
+    // Handle PDF export
+    const handleExportToPdf = async () => {
+        try {
+            await exportRisksToPdf(risks, 'risks-report');
+            api.success({
+                message: 'Export Success',
+                description: 'Risks have been exported to PDF successfully.',
+                duration: 4,
+            });
+        } catch (error) {
+            console.error('PDF export error:', error);
+            api.error({
+                message: 'Export Failed',
+                description: 'Failed to export risks to PDF. Please try again.',
+                duration: 4,
+            });
+        }
+    };
+
     // Convert data for Select components
     const productTypeOptions = productTypes.map(type => ({
         label: type.name,
@@ -256,7 +276,17 @@ const RiskRegistrationPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Risks</h1>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <h1 className="framework-title">Risks</h1>
+                            <button
+                                className="add-button"
+                                onClick={handleExportToPdf}
+                                disabled={risks.length === 0}
+                                style={{ fontSize: '14px', padding: '8px 16px' }}
+                            >
+                                Export to PDF
+                            </button>
+                        </div>
                         <Table
                             columns={RisksGridColumns()}
                             dataSource={risks}

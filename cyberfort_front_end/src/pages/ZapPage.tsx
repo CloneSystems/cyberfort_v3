@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import useZapStore from "../store/useZapStore.ts";
 import { ZapGridColumns, prepareZapTableData, onZapTableChange } from "../constants/ZapGridColumns.tsx";
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { exportZapResultsToPdf } from "../utils/zapPdfUtils.ts";
 
 const { Panel } = Collapse;
 
@@ -158,6 +159,25 @@ const ZapPage = () => {
         const response = await listAllScans();
         setScanControlResponse(response);
         setListAllScansModalVisible(true);
+    };
+
+    // Handle PDF export
+    const handleExportToPdf = async () => {
+        try {
+            await exportZapResultsToPdf(alerts, targetUrl, 'zap-scan-report');
+            api.success({
+                message: 'Export Success',
+                description: 'ZAP scan results have been exported to PDF successfully.',
+                duration: 4,
+            });
+        } catch (error) {
+            console.error('PDF export error:', error);
+            api.error({
+                message: 'Export Failed',
+                description: 'Failed to export ZAP scan results to PDF. Please try again.',
+                duration: 4,
+            });
+        }
     };
 
     // Prepare table data from alerts
@@ -346,24 +366,34 @@ const ZapPage = () => {
                     )}
 
                     <div className="scan-results-wrapper" style={{ marginTop: '20px' }}>
-                        <div className="scan-results-header">
-                            <h3 className="framework-title" style={{ margin: 0 }}>Scan Results</h3>
-                            {alerts.length > 0 && (
-                                <div style={{ display: 'flex', gap: '10px' }}>
-                                    <Tag color="red">
-                                        High: {alerts.filter(a => a.risk === 'High').length}
-                                    </Tag>
-                                    <Tag color="orange">
-                                        Medium: {alerts.filter(a => a.risk === 'Medium').length}
-                                    </Tag>
-                                    <Tag color="yellow">
-                                        Low: {alerts.filter(a => a.risk === 'Low').length}
-                                    </Tag>
-                                    <Tag color="blue">
-                                        Info: {alerts.filter(a => a.risk === 'Informational').length}
-                                    </Tag>
-                                </div>
-                            )}
+                        <div className="scan-results-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                <h3 className="framework-title" style={{ margin: 0 }}>Scan Results</h3>
+                                {alerts.length > 0 && (
+                                    <div style={{ display: 'flex', gap: '10px' }}>
+                                        <Tag color="red">
+                                            High: {alerts.filter(a => a.risk === 'High').length}
+                                        </Tag>
+                                        <Tag color="orange">
+                                            Medium: {alerts.filter(a => a.risk === 'Medium').length}
+                                        </Tag>
+                                        <Tag color="yellow">
+                                            Low: {alerts.filter(a => a.risk === 'Low').length}
+                                        </Tag>
+                                        <Tag color="blue">
+                                            Info: {alerts.filter(a => a.risk === 'Informational').length}
+                                        </Tag>
+                                    </div>
+                                )}
+                            </div>
+                            <button
+                                className="add-button"
+                                onClick={handleExportToPdf}
+                                disabled={alerts.length === 0}
+                                style={{ fontSize: '14px', padding: '8px 16px' }}
+                            >
+                                Export to PDF
+                            </button>
                         </div>
 
                         <Table

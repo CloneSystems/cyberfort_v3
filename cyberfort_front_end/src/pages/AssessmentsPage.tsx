@@ -292,7 +292,7 @@ const AssessmentsPage = () => {
                                     [completed: <span style={answer.answer_value ? { color: 'green' } : { color: 'red' }}>{answer.answer_value ? 'YES' : 'NO'}</span>] |
                                     [common in frameworks: <span style={{ color: 'grey' }}>{answer.framework_names}</span>]
                                 </h5>
-                                <p>{answer.question_text}</p>
+                                <p style={{ fontWeight: 'bold' }}>{answer.question_text}</p>
                                 <div className={'flex-row-wrap-space'}>
                                     <label><input type="radio" name={answer.answer_id} value="yes" checked={answer.answer_value === 'yes'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Yes</label>
                                     <label><input type="radio" name={answer.answer_id} value="no" checked={answer.answer_value === 'no'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> No</label>
@@ -304,8 +304,8 @@ const AssessmentsPage = () => {
                                     )}
                                 </div>
                                 {answer.assessment_type?.toLowerCase() === 'conformity' && (
-                                    <div style={{ marginTop: '1rem' }}>
-                                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+                                    <div style={{ marginTop: '2rem' }}>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', fontSize: '0.9em' }}>
                                             Assign Policy:
                                         </label>
                                         <Select

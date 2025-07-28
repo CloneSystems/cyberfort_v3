@@ -186,6 +186,7 @@
 .framework-controls,
 .question-controls {
     display: flex;
+    flex-wrap: wrap;
     gap: 2px;
     margin-bottom: 30px;
     align-items: center;
@@ -392,12 +393,13 @@
     min-height: 39px;
     width: 20%;
     min-width: 150px;
+    flex: 1 1 150px;
     padding: 0 12px;
     border: 1px solid #ccc;
     outline: none;
     font-size: 16px;
     margin-bottom: 1rem;
-    margin-right: 1rem;
+    margin-right: 2px;
     border-radius: 0;
 }
 
@@ -435,6 +437,7 @@
     min-height: 40px;
     width: 20%;
     min-width: 150px;
+    flex: 1 1 150px;
     padding: 0 2px;
     outline: none;
     font-size: 16px;

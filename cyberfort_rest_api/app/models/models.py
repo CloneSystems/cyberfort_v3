@@ -86,6 +86,7 @@ class Answer(Base):
     question_id = Column(UUID(as_uuid=True), ForeignKey("questions.id"), nullable=False)
     value = Column(String(50), nullable=True)
     notes = Column(Text)
+    policy_id = Column(UUID(as_uuid=True), ForeignKey("policies.id"), nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

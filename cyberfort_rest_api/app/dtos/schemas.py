@@ -177,6 +177,7 @@ class AnswerBase(BaseModel):
     question_id: uuid.UUID
     value: Optional[str] = None
     notes: Optional[str] = None
+    policy_id: Optional[uuid.UUID] = None
 
 class AnswerCreate(AnswerBase):
     pass
@@ -193,6 +194,7 @@ class UpdateAnswerRequest(BaseModel):
     answer_id: str
     answer_value: Optional[str] = None
     notes: Optional[str] = None
+    policy_id: Optional[str] = None
 
 class AssessmentAnswersRequest(BaseModel):
     assessment_id: str
@@ -215,6 +217,9 @@ class AssessmentAnswersResponse(BaseModel):
     is_question_mandatory: bool
     framework_names: str
     files: List[EvidenceFileResponse] = []
+    assessment_type: str
+    policy_id: Optional[uuid.UUID] = None
+    policy_title: Optional[str] = None
 
 # Evidence schemas
 class EvidenceBase(BaseModel):

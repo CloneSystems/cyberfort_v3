@@ -39,6 +39,13 @@ def update_answer(answer: UpdateAnswerRequest, db: Session):
     db_answer = db.query(models.Answer).filter(models.Answer.id == uuid.UUID(answer.answer_id)).first()
     if db_answer:
         db_answer.value = answer.answer_value if answer.answer_value != "" else None
+        if hasattr(answer, 'notes') and answer.notes is not None:
+            db_answer.notes = answer.notes if answer.notes != "" else None
+        if hasattr(answer, 'policy_id'):
+            if answer.policy_id is None or answer.policy_id == "":
+                db_answer.policy_id = None
+            else:
+                db_answer.policy_id = uuid.UUID(answer.policy_id)
         db.commit()
         db.refresh(db_answer)
     return db_answer
@@ -146,23 +153,31 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
             models.Answer.assessment_id,
             models.Answer.question_id,
             models.Answer.value.label('answer_value'),
+            models.Answer.policy_id,
             models.Question.text.label('question_text'),
             models.Question.description.label('question_description'),
             models.Question.mandatory.label('is_question_mandatory'),
+            models.AssessmentType.type_name.label('assessment_type'),
+            models.Policies.title.label('policy_title'),
             func.string_agg(models.Framework.name, ', ').label('framework_names')
         )
         .join(models.Question, models.Answer.question_id == models.Question.id)
+        .join(models.AssessmentType, models.Question.assessment_type_id == models.AssessmentType.id)
         .join(models.FrameworkQuestion, models.Question.id == models.FrameworkQuestion.question_id)
         .join(models.Framework, models.FrameworkQuestion.framework_id == models.Framework.id)
+        .outerjoin(models.Policies, models.Answer.policy_id == models.Policies.id)
         .filter(models.Answer.assessment_id == assessment_id)
         .group_by(
             models.Answer.id,
             models.Answer.assessment_id,
             models.Answer.question_id,
             models.Answer.value,
+            models.Answer.policy_id,
             models.Question.text,
             models.Question.description,
-            models.Question.mandatory
+            models.Question.mandatory,
+            models.AssessmentType.type_name,
+            models.Policies.title
         )
         .all()
     )

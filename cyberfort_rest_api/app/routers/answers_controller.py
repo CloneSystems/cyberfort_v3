@@ -54,9 +54,9 @@ def create_answer(answer: schemas.AnswerCreate, db: Session = Depends(get_db)):
                            detail=f"An error occurred while creating the answer: {str(e)}")
 
 @router.post("/update_answer", response_model=schemas.AnswerResponse)
-def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form(None), files: List[UploadFile] = File(None) , db: Session = Depends(get_db)):
+def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form(None), policy_id: Optional[str] = Form(None), files: List[UploadFile] = File(None) , db: Session = Depends(get_db)):
     try:
-        request = schemas.UpdateAnswerRequest(answer_id=answer_id, answer_value=answer_value)
+        request = schemas.UpdateAnswerRequest(answer_id=answer_id, answer_value=answer_value, policy_id=policy_id)
         db_answer = answer_repository.update_answer(answer=request, db=db)
         if files and any(file.filename for file in files):
             answer_repository.delete_existing_evidences(db=db, answer_id=db_answer.id)
@@ -84,7 +84,7 @@ def update_answer(answer_id: str = Form(...), answer_value: Optional[str] = Form
 @router.post("/delete_answer")
 def delete_answer(request: OnlyIdInStringFormat, db: Session = Depends(get_db)):
     try:
-        request = schemas.UpdateAnswerRequest(answer_id=request.id, answer_value=None)
+        request = schemas.UpdateAnswerRequest(answer_id=request.id, answer_value=None, policy_id=None)
         db_answer = answer_repository.update_answer(answer=request, db=db)
         if db_answer:
             answer_repository.delete_existing_evidences(db=db, answer_id=db_answer.id)

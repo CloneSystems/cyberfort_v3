@@ -14,6 +14,7 @@ import useAssessmentsStore, {
     FrameworkUserAndAssessmentType
 } from "../store/useAssessmentsStore.ts";
 import useUserStore from "../store/useUserStore.ts";
+import usePolicyStore from "../store/usePolicyStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
 
 const AssessmentsPage = () => {
@@ -23,6 +24,7 @@ const AssessmentsPage = () => {
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
     const {fetchAssessmentsForFrameworkAndUser, fetchAssessmentsForFrameworkUserAndAssessmentType, assessments, createAssessment, error, fetchAssessmentAnswers, answers, updateAnswerLocally, updateAnswerPermanently, clearAnswers, deleteAssessment, removeAssessmentFromState, deleteAnswerPermanently, downloadZip} = useAssessmentsStore();
     const {fetchCurrentUser, current_user} = useUserStore();
+    const {fetchPolicies, policies} = usePolicyStore();
 
     //Local State
     const [api, contextHolder] = notification.useNotification();
@@ -49,6 +51,11 @@ const AssessmentsPage = () => {
         label: assessment.name
     }));
 
+    const policy_options = policies.map(policy => ({
+        value: policy.id,
+        label: policy.title
+    }));
+
     const exportToPdfRef = useRef<HTMLDivElement>(null);
 
     //On Component Mount -> YOU SHOULD FETCH FRAMEWORKS AND ASSESSMENTS FROM BACKEND ONLY ON PAGE REFRESH. LOAD THEM FROM THE APP LAUNCH! NOT HERE
@@ -56,6 +63,7 @@ const AssessmentsPage = () => {
         // fetchCurrentUser() is now handled by ProtectedRoute component
         fetchFrameworks();
         fetchAssessmentTypes();
+        fetchPolicies();
         clearAnswers();
     }, []);
 
@@ -150,7 +158,14 @@ const AssessmentsPage = () => {
 
     const saveAnswer = async (answerId: string, answerValue: string | null, files: File[] | null) => {
         console.log(answerId, answerValue, files);
-        const ans: AnswerUpdateRequest = { answer_id: answerId, answer_value: answerValue, files: files };
+        // Find the current answer to get its policy_id
+        const currentAnswer = answers.find(answer => answer.answer_id === answerId);
+        const ans: AnswerUpdateRequest = { 
+            answer_id: answerId, 
+            answer_value: answerValue, 
+            files: files,
+            policy_id: currentAnswer?.policy_id || null
+        };
         const success = await updateAnswerPermanently(ans);
         if (!success) {
             api.error({message: 'Answer Update Failed', description: 'Save Answer Failed!' + error, duration: 4,})
@@ -164,7 +179,8 @@ const AssessmentsPage = () => {
         if (!success) {
             api.error({message: 'Answer Cleared Failed', description: 'Clear Answer Failed!' + error, duration: 4,})
         }else {
-            updateAnswerLocally(questionId, null, null);
+            // Clear both answer value, files, and policy assignment
+            updateAnswerLocally(questionId, null, null, null);
             api.success({message: 'Answer Cleared Success', description: 'Answer Cleared.', duration: 4,})
         }
     }
@@ -230,6 +246,13 @@ const AssessmentsPage = () => {
         }
     }
 
+    const onPolicyChange = (questionId: string, policyId: string | null) => {
+        // Update the local answer with the selected policy
+        // Convert empty string to null for backend consistency
+        const actualPolicyId = policyId === '' ? null : policyId;
+        updateAnswerLocally(questionId, undefined, undefined, actualPolicyId);
+    }
+
     const hideElements = () => {
         setShowElement(!showElement);
     }
@@ -276,6 +299,32 @@ const AssessmentsPage = () => {
                                     <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
                                     <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
                                 </div>
+                                {answer.assessment_type?.toLowerCase() === 'conformity' && (
+                                    <div style={{ marginTop: '1rem' }}>
+                                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+                                            Assign Policy:
+                                        </label>
+                                        <Select
+                                            style={{ width: '100%', maxWidth: '400px' }}
+                                            placeholder="Select a policy"
+                                            value={answer.policy_id || ''}
+                                            onChange={(value) => onPolicyChange(answer.question_id, value)}
+                                            options={[
+                                                { value: '', label: 'No Policy' },
+                                                ...policy_options
+                                            ]}
+                                            showSearch
+                                            filterOption={(input, option) =>
+                                                (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                                            }
+                                        />
+                                        {answer.policy_title && (
+                                            <p style={{ marginTop: '0.5rem', fontSize: '0.9em', color: '#666' }}>
+                                                Currently assigned: {answer.policy_title}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                                 <p style={{paddingLeft:'1rem', marginTop:'3rem', marginBottom:'0'}}>{answer.files?.length} file(s) selected:</p>
                                 <ul className={'upload-evidence-box'}>
                                     {answer.files?.map((file, index) => (

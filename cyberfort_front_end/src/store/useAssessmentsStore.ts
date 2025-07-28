@@ -30,12 +30,16 @@ export interface Answer {
     is_question_mandatory: boolean;
     framework_names: string;
     files: CustomFile[] | null;
+    assessment_type: string;
+    policy_id: string | null;
+    policy_title: string | null;
 }
 
 export interface AnswerUpdateRequest {
     answer_id: string
     answer_value: string | null;
     files: CustomFile[] | null;
+    policy_id?: string | null;
 }
 
 export interface insertAssessment {
@@ -72,7 +76,7 @@ interface AssessmentsStore {
     clearAssessments: () => void;
     fetchAssessmentAnswers: (assessment_id:string) => Promise<boolean>;
     clearAnswers: () => void;
-    updateAnswerLocally: (questionId: string, value: string | null, files?: File[] | null) => void;
+    updateAnswerLocally: (questionId: string, value?: string | null, files?: File[] | null, policyId?: string | null) => void;
     updateAnswerPermanently: (answer: AnswerUpdateRequest) => Promise<boolean>;
     deleteAnswerPermanently: (answer_id: string) => Promise<boolean>;
     saveAssessmentAnswers: () => Promise<boolean>;
@@ -155,11 +159,16 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         }
     },
 
-    updateAnswerLocally: (questionId: string, value: string | null, files?: File[] | null) => {
+    updateAnswerLocally: (questionId: string, value?: string | null, files?: File[] | null, policyId?: string | null) => {
         set((state) => ({
             answers: state.answers.map(answer =>
                 answer.question_id === questionId
-                    ? { ...answer, answer_value: value, ...(files !== undefined && {files}) }
+                    ? { 
+                        ...answer, 
+                        ...(value !== undefined && { answer_value: value }),
+                        ...(files !== undefined && { files }),
+                        ...(policyId !== undefined && { policy_id: policyId })
+                    } 
                     : answer
             )
         }));
@@ -197,6 +206,9 @@ const useAssessmentsStore = create<AssessmentsStore>((set, get) => ({
         const formData = new FormData();
         formData.append('answer_id', answer.answer_id);
         formData.append('answer_value', answer.answer_value === null ? '' : answer.answer_value);
+        if (answer.policy_id !== undefined) {
+            formData.append('policy_id', answer.policy_id === null ? '' : answer.policy_id);
+        }
         if(answer.files && answer.files.length > 0 && answer.files[0].lastModified) {
             answer.files.forEach(file => formData.append('files', file));
         }

@@ -61,7 +61,7 @@ const ObjectivesChecklistPage: React.FC = () => {
             case 'partially compliant':
                 return '#faad14';
             case 'not compliant':
-                return '#ff4d4f';
+                return '#98D982';
             case 'in review':
                 return '#1890ff';
             case 'not applicable':

@@ -257,7 +257,7 @@ const AssessmentsPage = () => {
                             {showElement && <div style={{ paddingBottom: '15px' }}>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 {/*<button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>*/}
-                                <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'#e57373'}}>Delete Assessment</button>
+                                <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'#98D982'}}>Delete Assessment</button>
                             </div>}
                         </div>
                         {answers.map((answer: Answer, index) => (

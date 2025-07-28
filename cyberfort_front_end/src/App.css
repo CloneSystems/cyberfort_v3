@@ -137,7 +137,7 @@
 
 .assessment-button-file-upload {
     /*margin-left: 1rem;*/
-    background-color: #e57373;
+    background-color: #98D982;
     width: 150px;
     height: 40px;
     color: white;
@@ -273,7 +273,7 @@
 
 /* Delete button */
 .delete-button {
-    background-color: #e57373;
+    background-color: #98D982;
     color: white;
     height: 40px;
     padding: 0 16px;
@@ -325,8 +325,9 @@
     background-color: #4a8bc2;
 }
 
-.delete-button:hover {
-    background-color: #d32f2f;
+.delete-button:hover,
+.assessment-button-file-upload:hover {
+    background-color: #7BC962;
 }
 
 /* Focus styles for better accessibility */

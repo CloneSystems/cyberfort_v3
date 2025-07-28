@@ -462,7 +462,7 @@ const ZapPage = () => {
                 okButtonProps={{ danger: true }}
             >
                 <p style={{ marginBottom: '10px' }}>
-                    <ExclamationCircleOutlined style={{ color: '#ff4d4f', marginRight: '8px' }} />
+                    <ExclamationCircleOutlined style={{ color: '#98D982', marginRight: '8px' }} />
                     <strong>WARNING:</strong> This will forcefully stop all scans and clear all data!
                 </p>
                 <p style={{ color: 'gray' }}>
@@ -473,7 +473,7 @@ const ZapPage = () => {
                     <li>Clears all alerts</li>
                     <li>Creates a new session (clears all data)</li>
                 </ul>
-                <p style={{ color: '#ff4d4f' }}>This action cannot be undone!</p>
+                <p style={{ color: '#98D982' }}>This action cannot be undone!</p>
             </Modal>
 
             {/* List All Scans Modal */}

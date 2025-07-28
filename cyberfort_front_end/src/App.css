@@ -4,6 +4,7 @@
     width: 50%;
     height: 35px;
     padding: 0 10px;
+    border-radius: 0.5rem;
 }
 
 .login-input::placeholder {
@@ -17,6 +18,7 @@
     border: none;
     background-color: #5b9bd5;
     color: white;
+    border-radius: 0.5rem;
 }
 
 .login-logo {
@@ -61,6 +63,7 @@
     border: none;
     background-color: #5b9bd5;
     color: white;
+    border-radius: 0.5rem;
 }
 
 .home-metrics{
@@ -103,6 +106,7 @@
         border: none;
         background-color: #5b9bd5;
         color: white;
+        border-radius: 0.5rem;
 }
 
 .home-assessment-history{
@@ -120,6 +124,7 @@
     /*width: 300px;*/
     height: 30px;
     padding: 0 10px;
+    border-radius: 0.5rem;
 }
 
 .assessment-input::placeholder {
@@ -133,6 +138,7 @@
     border: none;
     background-color: #5b9bd5;
     color: white;
+    border-radius: 0.5rem;
 }
 
 .assessment-button-file-upload {
@@ -148,6 +154,7 @@
     text-align: center;
     font-size: 13.3px;
     line-height: 40px;
+    border-radius: 0.5rem;
 }
 
 .assessment-button-small {
@@ -158,6 +165,7 @@
     background-color: #5b9bd5;
     color: white;
     font-size: 0.6rem;
+    border-radius: 0.5rem;
 }
 
 .upload-evidence-box {
@@ -201,11 +209,13 @@
     border: 1px solid #ccc;
     outline: none;
     font-size: 16px;
+    border-radius: 0.5rem;
 }
 
 .framework-dropdown{
     flex: 1;
     height: 42px;
+    border-radius: 0.5rem;
 }
 
 .framework-input::placeholder,
@@ -256,6 +266,7 @@
     justify-content: center;
     cursor: pointer;
     font-size: 16px;
+    border-radius: 0.5rem;
 }
 
 .hidden-input {
@@ -271,6 +282,7 @@
     border: none;
     cursor: pointer;
     font-size: 16px;
+    border-radius: 0.5rem;
 }
 
 /* Delete button */
@@ -282,6 +294,7 @@
     border: none;
     cursor: pointer;
     font-size: 16px;
+    border-radius: 0.5rem;
 }
 
 /* Questions list */
@@ -383,6 +396,7 @@
     outline: none;
     font-size: 16px;
     margin-bottom: 1rem;
+    border-radius: 0.5rem;
 }
 
 .param-input::placeholder{
@@ -401,7 +415,7 @@
     font-size: 16px;
     margin-bottom: 1rem;
     margin-right: 2px;
-    border-radius: 0;
+    border-radius: 0.5rem;
 }
 
 .standard-input::placeholder{
@@ -444,6 +458,7 @@
     font-size: 16px;
     margin-bottom: 1rem;
     margin-right: 2px;
+    border-radius: 0.5rem;
 }
 
 /* Scan results container */
@@ -465,7 +480,7 @@
     height: 36px;
     padding: 0 12px;
     border: none;
-    border-radius: 4px;
+    border-radius: 0.5rem;
     cursor: pointer;
     font-size: 14px;
     display: flex;
@@ -509,10 +524,19 @@
     outline: none !important;
 }
 
-/* Set height for framework and question Select components */
+/* Set height and border-radius for all Select components */
+.ant-select .ant-select-selector {
+    border-radius: 0.5rem !important;
+}
+
 .framework-dropdown.ant-select .ant-select-selector,
 .question-input.ant-select .ant-select-selector {
     height: 42px !important;
+    border-radius: 0.5rem !important;
+}
+
+.standard-dropdown.ant-select .ant-select-selector {
+    border-radius: 0.5rem !important;
 }
 
 .framework-dropdown.ant-select .ant-select-selection-search-input,

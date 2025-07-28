@@ -86,5 +86,87 @@ docker-compose logs [service]      # View service logs
 ## Database
 PostgreSQL with UUID primary keys, role-based user system, and comprehensive audit trailing. Database automatically seeds on startup with default roles, organizations, and lookup data.
 
+### Database Schema Relationships
+
+**Core Entities:**
+- Role has many User
+- User belongs to one Role
+- Organisation has many User
+- User belongs to one Organisation
+- Organisation has many Framework
+- Framework belongs to one Organisation
+
+**Assessment Framework:**
+- AssessmentType has many Question
+- Question belongs to one AssessmentType
+- Framework has many FrameworkQuestion (junction table)
+- Question has many FrameworkQuestion (junction table)
+- FrameworkQuestion belongs to one Framework
+- FrameworkQuestion belongs to one Question
+
+**Assessment Process:**
+- Framework has many Assessment
+- Assessment belongs to one Framework
+- User has many Assessment
+- Assessment belongs to one User
+- AssessmentType has many Assessment
+- Assessment belongs to one AssessmentType
+- Assessment has many Answer
+- Answer belongs to one Assessment
+- Question has many Answer
+- Answer belongs to one Question
+
+**Policy Management:**
+- PolicyStatus has many Policy
+- Policy belongs to one PolicyStatus
+- Policy has many Answer (optional assignment)
+- Answer belongs to one Policy (optional)
+- Policy has many PolicyFramework (junction table)
+- Framework has many PolicyFramework (junction table)
+- PolicyFramework belongs to one Policy
+- PolicyFramework belongs to one Framework
+
+**Chapter and Objectives:**
+- Framework has many Chapter
+- Chapter belongs to one Framework
+- Chapter has many Objective
+- Objective belongs to one Chapter
+- ComplianceStatus has many Objective (optional)
+- Objective belongs to one ComplianceStatus (optional)
+- Policy has many PolicyObjective (junction table)
+- Objective has many PolicyObjective (junction table)
+- PolicyObjective belongs to one Policy
+- PolicyObjective belongs to one Objective
+
+**Evidence and Files:**
+- Answer has many Evidence
+- Evidence belongs to one Answer
+
+**Product Management:**
+- ProductStatus has many Product
+- Product belongs to one ProductStatus
+- EconomicOperator has many Product
+- Product belongs to one EconomicOperator
+- ProductType has many Product
+- Product belongs to one ProductType
+- Criticality has many Product (optional)
+- Product belongs to one Criticality (optional)
+- Criticality has many CriticalityOption
+- CriticalityOption belongs to one Criticality
+
+**Risk Management:**
+- ProductType has many Risk (optional)
+- Risk belongs to one ProductType (optional)
+- ProductType has many RiskCategory (optional)
+- RiskCategory belongs to one ProductType (optional)
+- RiskSeverity has many Risk (as likelihood)
+- Risk belongs to one RiskSeverity (as likelihood)
+- RiskSeverity has many Risk (as residual_risk)
+- Risk belongs to one RiskSeverity (as residual_risk)
+- RiskSeverity has many Risk (as risk_severity_id)
+- Risk belongs to one RiskSeverity (as risk_severity_id)
+- RiskStatus has many Risk
+- Risk belongs to one RiskStatus
+
 ## Testing
 Test files are present in both frontend and backend directories. Run tests using standard frameworks for each technology stack.

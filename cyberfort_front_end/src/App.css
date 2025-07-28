@@ -196,7 +196,7 @@
 .framework-input,
 .question-input {
     flex: 1;
-    height: 40px;
+    height: 42px;
     padding: 0 12px;
     border: 1px solid #ccc;
     outline: none;
@@ -205,6 +205,7 @@
 
 .framework-dropdown{
     flex: 1;
+    height: 42px;
 }
 
 .framework-input::placeholder,
@@ -492,7 +493,29 @@
     font-family: monospace;
 }
 
-/* Remove border from specific Select component */
+/* Remove border and styling from specific Select component */
 .no-border-select.ant-select-outlined:not(.ant-select-customize-input) .ant-select-selector {
     border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.no-border-select.ant-select-focused .ant-select-selector,
+.no-border-select.ant-select:hover .ant-select-selector,
+.no-border-select.ant-select-open .ant-select-selector {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Set height for framework and question Select components */
+.framework-dropdown.ant-select .ant-select-selector,
+.question-input.ant-select .ant-select-selector {
+    height: 42px !important;
+}
+
+.framework-dropdown.ant-select .ant-select-selection-search-input,
+.question-input.ant-select .ant-select-selection-search-input {
+    height: 40px !important;
 }

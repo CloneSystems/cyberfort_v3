@@ -548,7 +548,7 @@ const ManageFrameworks: React.FC = () => {
                         <div style={{display: 'flex',flex:1,gap:'20px'}}>
                             <Select
                                 placeholder="Type"
-                                className="question-input"
+                                className="question-input no-border-select"
                                 options={assessmentTypeOptions}
                                 value={selectedAssessmentType}
                                 onChange={setSelectedAssessmentType}

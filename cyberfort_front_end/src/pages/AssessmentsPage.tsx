@@ -296,8 +296,12 @@ const AssessmentsPage = () => {
                                 <div className={'flex-row-wrap-space'}>
                                     <label><input type="radio" name={answer.answer_id} value="yes" checked={answer.answer_value === 'yes'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Yes</label>
                                     <label><input type="radio" name={answer.answer_id} value="no" checked={answer.answer_value === 'no'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> No</label>
-                                    <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
-                                    <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
+                                    {answer.assessment_type?.toLowerCase() !== 'audit' && (
+                                        <>
+                                            <label><input type="radio" name={answer.answer_id} value="partially" checked={answer.answer_value === 'partially'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> Partially</label>
+                                            <label><input type="radio" name={answer.answer_id} value="n/a" checked={answer.answer_value === 'n/a'} onChange={(e) => updateAnswerLocally(answer.question_id, e.target.value)}/> N/A</label>
+                                        </>
+                                    )}
                                 </div>
                                 {answer.assessment_type?.toLowerCase() === 'conformity' && (
                                     <div style={{ marginTop: '1rem' }}>

@@ -59,10 +59,6 @@ const HomePage = () => {
         console.log('click ', e);
     };
 
-    // Navigate to audit assessment page
-    const handleNewAssessment = (frameworkId: string) => {
-        setLocation(`/audit_assessment?framework=${frameworkId}`);
-    };
 
     return (
         <div>
@@ -108,13 +104,7 @@ const HomePage = () => {
                                 frameworks.map((framework) => (
                                     <div key={framework.id} className={'home-action-framework-item'}>
                                         <p style={{fontWeight:'bold'}}>{framework.name}</p>
-                                        <p style={{color:'grey', fontSize:'12px'}}>{framework.description}</p>
-                                        <button
-                                            className={'home-action-framework-item-button'}
-                                            onClick={() => handleNewAssessment(framework.id)}
-                                        >
-                                            New Assessment
-                                        </button>
+                                        <p style={{color:'grey', fontSize:'14px'}}>{framework.description}</p>
                                     </div>
                                 ))
                             )}

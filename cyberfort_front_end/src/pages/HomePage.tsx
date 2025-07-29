@@ -50,6 +50,7 @@ const HomePage = () => {
         name: assessment.name,
         framework: assessment.framework,
         user: assessment.user,
+        assessment_type: assessment.assessment_type,
         progress: assessment.progress,
         status: assessment.status
     }));

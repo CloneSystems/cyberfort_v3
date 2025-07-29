@@ -80,7 +80,7 @@ export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> =
             sortDirections: ['descend', 'ascend'],
         },
         {
-            title: 'Type',
+            title: 'Assessment Type',
             dataIndex: 'assessment_type',
             key: 'assessment_type',
             sorter: (a, b) => a.assessment_type.localeCompare(b.assessment_type),

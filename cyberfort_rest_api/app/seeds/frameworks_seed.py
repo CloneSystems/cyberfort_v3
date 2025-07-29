@@ -120,7 +120,230 @@ class FrameworksSeed(BaseSeed):
                 }
             )
 
+        # Create CRA Chapters and Objectives
+        cra_chapters_objectives_data = [
+            {
+                "chapter_title": "Chapter I - General Provisions",
+                "objectives": [
+                    {
+                        "title": "Article 1 - Subject Matter and Article 2: Scope",
+                        "description": "Understanding the applicability of the CRA to products with digital elements and key terminology.",
+                        "needs": "Information Security Objectives and Plan, CRA Strategy Policy and Scope, Product Registry Form"
+                    },
+                    {
+                        "title": "Article 6 (Requirements for Products with Digital Elements) & Annex I (Essential Requirements)",
+                        "description": "Products with digital elements must meet essential cybersecurity requirements throughout their lifecycle, including security by design, vulnerability management, and incident prevention.",
+                        "needs": "Product Registry Form, Secure Development Policy, Vulnerability Management Policy, Patch Management Policy, Logging And Monitoring Policy"
+                    }
+                ]
+            },
+            {
+                "chapter_title": "Chapter II - Obligations of Economic Operators",
+                "objectives": [
+                    {
+                        "title": "Article 13 (Obligations of Manufacturers)",
+                        "description": "Manufacturers have comprehensive obligations, including ensuring products meet essential requirements, drawing up technical documentation, conducting conformity assessments, providing security updates, and handling vulnerabilities.",
+                        "needs": "Information Security Policy, Organizational Roles, Responsibilities And Authorities, Product Registry Form, Vulnerability Management Policy, Incident Management Policy, Corrective Action Procedures, Product Lifecycle Management (PLM) Policy"
+                    },
+                    {
+                        "title": "Article 14 (Reporting of Actively Exploited Vulnerabilities and Incidents)",
+                        "description": "Manufacturers must report actively exploited vulnerabilities and serious cybersecurity incidents to ENISA and relevant CSIRTs within specified timelines.",
+                        "needs": "Incident Management Policy, Corrective Action Procedures, External Communications Policy"
+                    },
+                    {
+                        "title": "Article 25 (Security Measures)",
+                        "description": "Manufacturers must put in place appropriate and proportionate internal processes and measures to ensure compliance with the CRA.",
+                        "needs": "Information Security Policy, Product Cybersecurity Policy, Management Review Minutes, Information Security Objectives & Plan, Confidentiality Policy, Physical Security Policy, Secure Code Policy, Encryption Policy, Risk Management Policy, Risk Assessment Methodology"
+                    },
+                    {
+                        "title": "Article 26 (Guidance)",
+                        "description": "Manufacturers should provide users with clear and accessible instructions and information on the secure installation, operation, and maintenance of the product.",
+                        "needs": "Product Registry Form, Information Security Policy, Secure Development Policy, Acceptable use Policy, Vulnerability Management Policy"
+                    }
+                ]
+            },
+            {
+                "chapter_title": "Chapter III - Conformity of the Products with Digital Elements",
+                "objectives": [
+                    {
+                        "title": "Article 28 (EU Declaration of Conformity) & Annex V (Technical Documentation)",
+                        "description": "Manufacturers must draw up an EU declaration of conformity and compile technical documentation demonstrating that the product meets the essential requirements.",
+                        "needs": "EU Declaration of Conformity Template, Product Registry Form"
+                    }
+                ]
+            },
+            {
+                "chapter_title": "Chapter V - Market Surveillance, Control of Products with Digital Elements Entering the Union Market and Union Safeguard Procedure",
+                "objectives": [
+                    {
+                        "title": "Article 52 (Market Surveillance Authorities) & Article 54 (Procedure at National Level for Products Presenting a Cybersecurity Risk)",
+                        "description": "Market surveillance authorities will monitor compliance, and procedures are in place for addressing non-compliant products.",
+                        "needs": "Internal Audit Procedure, Corrective Action Procedures, Information Security Policy, Procedure For Control Of Documented Information, Management Review Procedure, Information Security Communication Plan"
+                    },
+                    {
+                        "title": "Article 70 (Evaluation and Review)",
+                        "description": "The Commission will evaluate the CRA, highlighting the importance of ongoing performance assessment by economic operators.",
+                        "needs": "Performance Measurement Policy, Management Review Procedure, Information Security Objectives & Plan, Information Security Policy, Information Security Communication Plan"
+                    }
+                ]
+            },
+            {
+                "chapter_title": "ANNEX I",
+                "objectives": [
+                    {
+                        "title": "1",
+                        "description": "Products with digital elements shall be designed, developed and produced in such a way that they ensure an appropriate level of cybersecurity based on the risks",
+                        "needs": "Comprehensive Secure Development Lifecycle (SDLC) policy document, Vulnerability Management Policy, Acceptable Use Policy"
+                    },
+                    {
+                        "title": "2",
+                        "description": "Products with digital elements shall be delivered without any known exploitable vulnerabilities",
+                        "needs": "Vulnerability Management Policy, Patch Management Policy"
+                    },
+                    {
+                        "title": "3a",
+                        "description": "Be delivered with a secure by default configuration, including the possibility to reset the product to its original state",
+                        "needs": "Asset Management Policy, Secure Coding Policy, Password Policy, Encryption Policy, Information Security Policy"
+                    },
+                    {
+                        "title": "3b",
+                        "description": "ensure protection from unauthorised access by appropriate control mechanisms, including but not limited to authentication, identity or access management systems;",
+                        "needs": "Password Policy, Encryption Policy, Access Control Policy, Log and Monitoring Policy, Awareness Policy"
+                    },
+                    {
+                        "title": "3c",
+                        "description": "Protect the confidentiality of stored, transmitted or otherwise processed data through encryption",
+                        "needs": "Encryption Policy"
+                    },
+                    {
+                        "title": "3d",
+                        "description": "Protect the integrity of stored, transmitted or otherwise processed data, commands, programs and configuration against manipulation or modification",
+                        "needs": "Change Management Policy, Encryption Policy, Secure Development Policy, Logging and Monitoring Policy, Access Control Policy"
+                    },
+                    {
+                        "title": "3e",
+                        "description": "process only data, personal or other, that are adequate, relevant and limited to what is necessary in relation to the intended use of the product ('minimisation of data');",
+                        "needs": "Data Retention Policy, Data Protection Policy, Access Control Policy, Third-Party Data Processing Policy, Product Registry Entry"
+                    },
+                    {
+                        "title": "3f",
+                        "description": "protect the availability of essential functions, including the resilience against and mitigation of denial of service attacks;",
+                        "needs": "Monitoring and Logging Policy, Network Security Policy"
+                    },
+                    {
+                        "title": "3g",
+                        "description": "Minimize their own negative impact on the availability of services provided by other devices or networks",
+                        "needs": "Incident Response Plan, Logging and Monitoring Policy"
+                    },
+                    {
+                        "title": "3h",
+                        "description": "Be designed, developed and produced to limit attack surfaces, including external interfaces",
+                        "needs": "Secure Development Policy, Software Development Lifecycle (SDLC), Configuration Management Procedure, Change Management Policy, Vulnerability Management Procedure"
+                    },
+                    {
+                        "title": "3i",
+                        "description": "Be designed, developed and produced to reduce the impact of an incident using appropriate exploitation mitigation mechanisms and techniques;",
+                        "needs": "Secure Development Policy, Vulnerability Management Procedure, Incident Response Plan, System Hardening Standards, Logging and Monitoring Policy"
+                    },
+                    {
+                        "title": "3j",
+                        "description": "provide security related information by recording and/or monitoring relevant internal activity, including the access to or modification of data, services or functions;",
+                        "needs": "Logging and Monitoring Policy, Privileged Access Management Procedure"
+                    },
+                    {
+                        "title": "3k",
+                        "description": "ensure that vulnerabilities can be addressed through security updates, including, where applicable, through automatic updates and the notification of available updates to users.",
+                        "needs": "Vulnerability Management Procedure, Secure Development Policy, Software Update and Patch Management Policy, Change Management Policy"
+                    }
+                ]
+            },
+            {
+                "chapter_title": "Vulnerability Handling",
+                "objectives": [
+                    {
+                        "title": "1",
+                        "description": "identify and document vulnerabilities and components contained in the product, including by drawing up a software bill of materials in a commonly used and machine-readable format covering at the very least the top-level dependencies of the product;",
+                        "needs": "Product Registry Entry, Third-Party Software Policy, Secure Development Policy, Vulnerability Management Procedure, Supply Chain Risk Management Policy, Release Management Procedure"
+                    },
+                    {
+                        "title": "2",
+                        "description": "In relation to the risks posed to the products with digital elements, address and remediate vulnerabilities without delay, including by providing security updates;",
+                        "needs": "Vulnerability Management Procedure, Security Patch and Update Policy, Change Management Policy, Threat Intelligence and Monitoring Procedure"
+                    },
+                    {
+                        "title": "3",
+                        "description": "apply effective and regular tests and reviews of the security of the product with digital elements;",
+                        "needs": "Secure Development Lifecycle (SDLC) Policy, Vulnerability Management Policy"
+                    },
+                    {
+                        "title": "4",
+                        "description": "once a security update has been made available, publically disclose information about fixed vulnerabilities, including a description of the vulnerabilities, information allowing users to identify the product with digital elements affected, the impacts of the vulnerabilities, their severity and information helping users to remediate the vulnerabilities;",
+                        "needs": "Incident Response and Communication Plan, Security Communications Plan, Secure Development Policy"
+                    },
+                    {
+                        "title": "5",
+                        "description": "put in place and enforce a policy on coordinated vulnerability disclosure;",
+                        "needs": "Vulnerability Management Policy, Incident Response Plan"
+                    },
+                    {
+                        "title": "6",
+                        "description": "take measures to facilitate the sharing of information about potential vulnerabilities in their product with digital elements as well as in third party components contained in that product, including by providing a contact address for the reporting of the vulnerabilities discovered in the product with digital elements;",
+                        "needs": "Vulnerability Management Policy, Third-Party Security Policy"
+                    },
+                    {
+                        "title": "7",
+                        "description": "provide for mechanisms to securely distribute updates for products with digital elements to ensure that exploitable vulnerabilities are fixed or mitigated in a timely manner;",
+                        "needs": "Patch Management and Update Policy, Secure Software Delivery Procedure, Change Management Policy, Monitoring and Logging Policy, Product Lifecycle and Support Policy"
+                    },
+                    {
+                        "title": "8",
+                        "description": "ensure that, where security patches or updates are available to address identified security issues, they are disseminated without delay and free of charge, accompanied by advisory messages providing users with the relevant information, including on potential action to be taken.",
+                        "needs": "Security Patch Management Policy, Security Advisory Communication Procedure, Incident Response Plan, Vulnerability Disclosure Policy"
+                    }
+                ]
+            }
+        ]
+
+        # Create chapters and objectives for CRA framework
+        cra_chapters = []
+        cra_objectives = []
+
+        for chapter_data in cra_chapters_objectives_data:
+            # Create chapter
+            chapter, created = self.get_or_create(
+                models.Chapters,
+                {
+                    "title": chapter_data["chapter_title"],
+                    "framework_id": cra_framework.id
+                },
+                {
+                    "title": chapter_data["chapter_title"],
+                    "framework_id": cra_framework.id
+                }
+            )
+            cra_chapters.append(chapter)
+
+            # Create objectives for this chapter
+            for objective_data in chapter_data["objectives"]:
+                objective, created = self.get_or_create(
+                    models.Objectives,
+                    {
+                        "title": objective_data["title"],
+                        "chapter_id": chapter.id
+                    },
+                    {
+                        "title": objective_data["title"],
+                        "body": "",  # Empty body as specified in the original code
+                        "chapter_id": chapter.id,
+                        "requirement_description": objective_data["description"],
+                        "objective_utilities": objective_data["needs"]
+                    }
+                )
+                cra_objectives.append(objective)
+
         return {
             "frameworks": {"CRA": cra_framework},
-            "cra_questions": cra_questions
+            "cra_questions": cra_questions,
+            "cra_chapters": cra_chapters,
+            "cra_objectives": cra_objectives
         }

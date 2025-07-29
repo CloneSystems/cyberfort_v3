@@ -221,6 +221,9 @@ class FrameworksSeed(BaseSeed):
 
         # Create audit questions and link them to the CRA framework
         cra_audit_questions = []
+        # Start audit questions after conformity questions (52 conformity questions + 1)
+        audit_start_order = len(cra_questions_data) + 1
+        
         for i, question_text in enumerate(cra_audit_questions_data):
             question, created = self.get_or_create(
                 models.Question,
@@ -247,7 +250,7 @@ class FrameworksSeed(BaseSeed):
                 {
                     "framework_id": cra_framework.id,
                     "question_id": question.id,
-                    "order": len(cra_questions) + i + 1  # Continue numbering after conformity questions
+                    "order": audit_start_order + i  # Start after conformity questions
                 }
             )
 

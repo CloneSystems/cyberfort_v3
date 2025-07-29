@@ -6,6 +6,7 @@ from .roles_seed import RolesSeed
 from .organizations_seed import OrganizationsSeed
 from .users_seed import UsersSeed
 from .lookup_tables_seed import LookupTablesSeed
+from .frameworks_seed import FrameworksSeed
 
 logger = logging.getLogger(__name__)
 
@@ -41,13 +42,22 @@ class SeedManager:
             lookup_seed = LookupTablesSeed(self.db)
             lookup_result = lookup_seed.seed()
 
+            # Seed frameworks (requires organizations and assessment types from lookup tables)
+            frameworks_seed = FrameworksSeed(
+                self.db,
+                organizations_result["organizations"],
+                lookup_result["assessment_types"]
+            )
+            frameworks_result = frameworks_seed.seed()
+
             logger.info("Database seeding completed successfully!")
 
             return {
                 "roles": roles_result,
                 "organizations": organizations_result,
                 "users": users_result,
-                "lookup_tables": lookup_result
+                "lookup_tables": lookup_result,
+                "frameworks": frameworks_result
             }
 
         except Exception as e:

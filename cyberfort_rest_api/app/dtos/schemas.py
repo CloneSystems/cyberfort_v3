@@ -126,6 +126,7 @@ class FrameworksQuestionsResponse(BaseModel):
     framework_description: str
     question_text: str
     is_question_mandatory: bool
+    assessment_type: str
 
 
 # Assessment schemas

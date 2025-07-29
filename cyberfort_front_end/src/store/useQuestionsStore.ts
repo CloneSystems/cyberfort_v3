@@ -20,6 +20,7 @@ export type FrameworksQuestions = {
     framework_description: string;
     question_text: string;
     is_question_mandatory: string;
+    assessment_type: string;
 }
 
 type QuestionsStore = {

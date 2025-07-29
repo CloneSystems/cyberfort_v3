@@ -8,6 +8,7 @@ export const FrameworksQuestionsGridColumns = (): TableColumnsType<FrameworksQue
     const distinctFrameworkNames = [...new Set(frameworks_questions.map(q => q.framework_name))];
     const distinctQuestions = [...new Set(frameworks_questions.map(q => q.question_text))];
     const distinctMandatoryValues = [...new Set(frameworks_questions.map(q => q.is_question_mandatory.toString()))];
+    const distinctAssessmentTypes = [...new Set(frameworks_questions.map(q => q.assessment_type))];
 
     // Create filters array from distinct values
     const frameworkNameFilter = distinctFrameworkNames.map(framework_name => ({
@@ -23,6 +24,11 @@ export const FrameworksQuestionsGridColumns = (): TableColumnsType<FrameworksQue
     const questionFilter = distinctQuestions.map(question => ({
         text: question,
         value: question,
+    }))
+
+    const assessmentTypeFilter = distinctAssessmentTypes.map(assessmentType => ({
+        text: assessmentType,
+        value: assessmentType,
     }))
 
     return [
@@ -48,6 +54,15 @@ export const FrameworksQuestionsGridColumns = (): TableColumnsType<FrameworksQue
             filters: questionFilter,
             onFilter: (value, record) => record.question_text.indexOf(value as string) === 0,
             sorter: (a, b) => a.question_text.length - b.question_text.length,
+            sortDirections: ['descend'],
+        },
+        {
+            title: 'Assessment Type',
+            dataIndex: 'assessment_type',
+            showSorterTooltip: { target: 'full-header' },
+            filters: assessmentTypeFilter,
+            onFilter: (value, record) => record.assessment_type.indexOf(value as string) === 0,
+            sorter: (a, b) => a.assessment_type.length - b.assessment_type.length,
             sortDirections: ['descend'],
         },
         {

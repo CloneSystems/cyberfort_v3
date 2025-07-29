@@ -20,6 +20,7 @@ class FrameworksSeed(BaseSeed):
         # Get default organization (assuming first one is default)
         default_org = list(self.organizations.values())[0]
         conformity_assessment_type = self.assessment_types["conformity"]
+        audit_assessment_type = self.assessment_types["audit"]
 
         # Create CRA Framework
         cra_framework, created = self.get_or_create(
@@ -117,6 +118,136 @@ class FrameworksSeed(BaseSeed):
                     "framework_id": cra_framework.id,
                     "question_id": question.id,
                     "order": i + 1
+                }
+            )
+
+        # CRA Audit Questions
+        cra_audit_questions_data = [
+            "Has the organization formally documented the scope of the CRA's applicability to its product portfolio and identified the role (manufacturer, importer, distributor)?",
+            "Is there a comprehensive list of all products with digital elements, clearly indicating which are in scope of the CRA?",
+            "Are security requirements formally defined and integrated into your product design and development lifecycle?",
+            "Is there a formal, documented process for managing vulnerabilities throughout the product's entire lifecycle?",
+            "How are Incidents identified, assessed, prioritized, and remediated? Can you show records of this process?",
+            "Is there an approved Information Security Policy that explicitly addresses commitments related to CRA compliance and product cybersecurity?",
+            "Are roles, responsibilities, and authorities for product cybersecurity clearly defined and communicated within the organization?",
+            "Is comprehensive technical documentation (as per CRA requirements) available and up-to-date for each product?",
+            "Is there a formal Coordinated Vulnerability Disclosure (CVD) policy in place, and is it accessible?",
+            "Are security updates managed and distributed to users throughout the product's expected lifetime?",
+            "Is there an established incident response plan specifically for cybersecurity incidents affecting products?",
+            "Are there clear procedures for detecting, analyzing, containing, eradicating, and recovering from product-related security incidents?",
+            "Are reporting obligations to ENISA and relevant CSIRTs clearly defined, including timelines and formats?",
+            "Is there an approved Information Security Policy that outlines the organization's commitment to product cybersecurity and CRA compliance?",
+            "Are roles, responsibilities, and authorities for cybersecurity clearly defined and communicated across all relevant teams (e.g., R&D, operations, legal)?",
+            "Is a product-level cybersecurity risk management framework in place, and is it continuously applied throughout the product's lifecycle? Can you provide evidence of its application (e.g., risk registers, risk treatment plans)?",
+            "Are user manuals and accompanying documentation clear, accessible, and comprehensive regarding the product's security features and secure operation?",
+            "Is information on how users can report vulnerabilities or cybersecurity incidents to the manufacturer clearly provided in the product documentation?",
+            "Is the defined support period for security updates clearly communicated and easily understandable by users in the product documentation?",
+            "Does the organization have an EU Declaration of Conformity for each product with digital elements placed on the market?",
+            "Is comprehensive technical documentation available for each product, covering all aspects required by Annex V of the CRA?",
+            "Does the technical documentation include a general description, design/manufacturing info, risk assessment results, list of essential requirements, test reports, SBOM, and security update plan?",
+            "Can you provide evidence of adherence to the chosen conformity assessment procedure (e.g., Module A, B+C, H) for each product category? (e.g., internal audit reports for Module A, Notified Body certificates for Modules B+C or H).",
+            "Are regular internal audits conducted to verify ongoing compliance with CRA requirements for product cybersecurity?",
+            "Are periodic management reviews of the ISMS conducted, including a review of product cybersecurity performance and CRA compliance status?",
+            "Are procedures in place for cooperating with market surveillance authorities, including providing necessary information and assistance upon request?",
+            "Are defined metrics and procedures in place for monitoring product cybersecurity performance (e.g., number of vulnerabilities, patch deployment rates, incident response times)?",
+            "Are these metrics regularly collected, analyzed, and reported to relevant stakeholders?",
+            "Are there established mechanisms for identifying opportunities for improvement in product cybersecurity processes and controls (e.g., lessons learned from incidents, feedback from users)?",
+            "Do you have a Comprehensive Secure Development Lifecycle (SDLC) policy document?",
+            "Do you have evidence of security requirements gathering in early development phases?",
+            "Do you have a risk-based decision framework for security controls implementation?",
+            "Do you have pre-release vulnerability scanning process documentation?",
+            "Do you have a vulnerability remediation prioritization framework?",
+            "Do you have documentation of secure default configurations for each product?",
+            "Do you have evidence of unnecessary features and services being disabled by default?",
+            "Do you have factory reset functionality design and implementation?",
+            "Do you have user documentation describing secure configuration options?",
+            "Does the organization periodically review system configurations to identify and disable unnecessary and/or non-secure functions, ports, protocols and services?",
+            "How does the organisation ensure that only authorised users have access to systems and data, and that access is granted based on defined roles and responsibilities?",
+            "What identity and access management (IAM) controls are in place to authenticate users and control their access to critical systems?",
+            "Are authentication mechanisms (e.g., MFA, password policies) implemented and regularly reviewed?",
+            "How is access reviewed and revoked when no longer needed (e.g., user offboarding, role change)?",
+            "Are cryptographic keys securely managed and stored?",
+            "What mechanisms are in place to ensure that data, software, and configurations are not tampered with or altered without authorisation?",
+            "Are integrity checks (e.g. hashing, digital signatures) implemented and validated regularly?",
+            "How are system and application configuration changes tracked and controlled?",
+            "Is there a documented justification for each category of data processed by the product or service?",
+            "Are regular reviews conducted to assess whether the data collected is still necessary?",
+            "Are availability requirements defined for critical services?",
+            "Is there a business continuity or disaster recovery plan to restore services in case of disruption?",
+            "Are there incident detection and response mechanisms in place for availability-related threats?",
+            "Does the product avoid generating unnecessary network traffic that could degrade the performance of other devices or services?",
+            "Is the product designed to detect and prevent malfunctioning behaviours that could flood or overload networks or other devices?",
+            "Are unnecessary services, ports, and interfaces disabled or removed from the final product?",
+            "Is access to external interfaces restricted to authorised users or components only?",
+            "Has a formal threat modeling or attack surface analysis been conducted during the design phase?",
+            "Are secure coding practices followed to reduce vulnerabilities in the exposed functionalities?",
+            "Are built-in mechanisms in place to limit the damage in case of successful exploitation (e.g., sandboxing, privilege separation)?",
+            "Are security controls in place to detect and contain unusual behaviours or indicators of compromise?",
+            "Are regular security updates and patches delivered to reduce residual risk from known exploits?",
+            "Are logs generated for access to or modification of sensitive data, services, or configurations?",
+            "Are privileged user activities and administrative actions recorded and reviewed periodically?",
+            "Is alerting enabled for specific security events (e.g., failed logins, privilege escalations, data access anomalies)?",
+            "Is there a defined process for developing and releasing security updates to address identified vulnerabilities?",
+            "Does the product support secure delivery of updates (e.g., signed updates, secure channels)?",
+            "Is automatic updating supported and enabled by default where appropriate?",
+            "Are update failures logged and reported for investigation?",
+            "Is there a maintained and regularly updated Software Bill of Materials (SBOM) for each release of the product?",
+            "Are vulnerabilities in included components regularly identified (e.g., via automated vulnerability scanning or databases)?",
+            "Is the SBOM used as part of the vulnerability management and risk assessment process?",
+            "Is there a formal process to assess, prioritise, and remediate vulnerabilities based on risk?",
+            "Are vulnerabilities remediated promptly in accordance with their criticality/severity (e.g., CVSS score, exploitability)?",
+            "Are security updates developed and released without undue delay once a vulnerability is identified?",
+            "Are regular security assessments (e.g. vulnerability scans, penetration tests, code reviews) performed on the product?",
+            "Is security testing conducted during both development and post-deployment phases?",
+            "Are secure coding practices enforced and verified through regular code audits or automated tools (e.g., SAST, DAST)?",
+            "Are third-party components regularly tested or reviewed as part of overall product security testing?",
+            "Is there a defined process for publicly disclosing fixed vulnerabilities after a security update is released?",
+            "Is a clear and accessible communication channel (e.g. security advisory page, RSS feed, mailing list) available to users?",
+            "Are vulnerability disclosures written in a structured format including severity (e.g., CVSS), impact, and remediation guidance?",
+            "Is there a public-facing Coordinated Vulnerability Disclosure (CVD) Policy available (e.g., on your website)?",
+            "Does the CVD policy define how external parties can report vulnerabilities securely (e.g., via encrypted email or web form)?",
+            "Is there a dedicated, publicly accessible security contact address?",
+            "Is the contact method secured (e.g., PGP key provided for encrypted communication)?",
+            "Are internal procedures in place to triage and respond to vulnerability reports in a timely manner?",
+            "Are vulnerability reports related to third-party components (e.g., open-source libraries) tracked and evaluated?",
+            "Are security updates distributed through secure channels (e.g., TLS, VPN, secure APIs)?",
+            "Are updates digitally signed to ensure their authenticity and integrity?",
+            "Is there a mechanism in place to verify update authenticity before installation?",
+            "Are security updates delivered automatically or promptly made available to users?",
+            "Are all security patches and updates provided to users free of charge?",
+            "Are patches distributed promptly once vulnerabilities are identified and fixes are available?",
+            "Do users receive advisory messages along with patches or updates, explaining the issue, severity, and any action needed?"
+        ]
+
+        # Create audit questions and link them to the CRA framework
+        cra_audit_questions = []
+        for i, question_text in enumerate(cra_audit_questions_data):
+            question, created = self.get_or_create(
+                models.Question,
+                {
+                    "text": question_text,
+                    "assessment_type_id": audit_assessment_type.id
+                },
+                {
+                    "text": question_text,
+                    "description": f"CRA audit question {i+1}",
+                    "mandatory": True,
+                    "assessment_type_id": audit_assessment_type.id
+                }
+            )
+            cra_audit_questions.append(question)
+
+            # Create framework-question relationship
+            framework_question, created = self.get_or_create(
+                models.FrameworkQuestion,
+                {
+                    "framework_id": cra_framework.id,
+                    "question_id": question.id
+                },
+                {
+                    "framework_id": cra_framework.id,
+                    "question_id": question.id,
+                    "order": len(cra_questions) + i + 1  # Continue numbering after conformity questions
                 }
             )
 
@@ -344,6 +475,7 @@ class FrameworksSeed(BaseSeed):
         return {
             "frameworks": {"CRA": cra_framework},
             "cra_questions": cra_questions,
+            "cra_audit_questions": cra_audit_questions,
             "cra_chapters": cra_chapters,
             "cra_objectives": cra_objectives
         }

@@ -5,11 +5,12 @@ import { cyberfort_back_end_rest_api } from "../constants/urls.ts";
 
 type AuthStore = {
     isAuthenticated: boolean
-    user: { email: string } | null
+    user: { email: string, role?: string } | null
     token: string | null
     login: (email: string, password: string) => Promise<boolean>
     logout: () => void
     getAuthHeader: () => { Authorization: string } | undefined
+    getUserRole: () => string | null
 }
 
 // Helper function to check if token is expired
@@ -55,7 +56,7 @@ const useAuthStore = create<AuthStore>()(
                         if (data.access_token) {
                             set({
                                 isAuthenticated: true,
-                                user: { email },
+                                user: { email, role: data.role },
                                 token: data.access_token
                             });
                             return true;
@@ -85,6 +86,10 @@ const useAuthStore = create<AuthStore>()(
                 }
 
                 return undefined;
+            },
+            getUserRole: () => {
+                const user = get().user;
+                return user?.role || null;
             }
         }),
         {

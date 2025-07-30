@@ -42,6 +42,16 @@ export default function LoginPage() {
                 <input className={'login-input'} type="text" id="email" placeholder={"Email"} value={email} onChange={(e) => setEmail(e.target.value)} required />
                 <input className={'login-input'} type="password" id="password" placeholder={'Password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <button className={'login-button'} type="submit">Login</button>
+                <p style={{ marginTop: '1rem', color: '#666' }}>
+                    Don't have an account?{' '}
+                    <a 
+                        href="#" 
+                        onClick={() => setLocation('/register')}
+                        style={{ color: '#1890ff', textDecoration: 'none' }}
+                    >
+                        Register here
+                    </a>
+                </p>
                 <div>{error && <p style={{ color: 'red' }}>{error}</p>}</div>
             </form>
         </div>

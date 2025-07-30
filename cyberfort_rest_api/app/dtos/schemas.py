@@ -21,8 +21,12 @@ class SimpleUserResponse(UserBase):
 class UserEmail(BaseModel):
     email: EmailStr
 
-class UserResponse(UserBase):
-    id: uuid.UUID
+class UserResponse(BaseModel):
+    id: str
+    email: EmailStr
+    role_id: str
+    organisation_id: str
+    is_active: bool
     created_at: datetime
     updated_at: datetime
 
@@ -46,6 +50,12 @@ class UserCreateInOrganisation(BaseModel):
     role_id: str
     organisation_id: str
     is_active: bool
+
+class UserRegistration(BaseModel):
+    email: EmailStr
+    password: str
+    role_id: str
+    organisation_id: str
 
 class UserUpdateInOrganisation(BaseModel):
     email: Optional[EmailStr] = None

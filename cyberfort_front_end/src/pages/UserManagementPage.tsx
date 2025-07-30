@@ -3,11 +3,12 @@ import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useUserStore from "../store/useUserStore.ts";
+import { useLocation } from 'wouter';
 
 
 const UserManagementPage = () => {
-
-    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser} = useUserStore();
+    const [, setLocation] = useLocation();
+    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser, current_user} = useUserStore();
 
     const [api, contextHolder] = notification.useNotification();
     const [orgName, setOrgName] = useState<string>('');
@@ -21,13 +22,20 @@ const UserManagementPage = () => {
     const [userEmail, setUserEmail] = useState<string>('');
     const [userPassword, setUserPassword] = useState<string>('');
     const [roleSelectedId, setRoleSelectedId] = useState<string>('');
-    const [userRole, setUserRole] = useState<string>('');
+    const [, setUserRole] = useState<string>('');
     const [elementIsDisabled, setElementIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
-        fetchOrganisations();
-        fetchRoles();
-    }, []);
+        // Check if user is super_admin, if not redirect to home
+        if (current_user && current_user.role_name !== 'super_admin') {
+            setLocation('/home');
+            return;
+        }
+        if (current_user && current_user.role_name === 'super_admin') {
+            fetchOrganisations();
+            fetchRoles();
+        }
+    }, [current_user]);
 
     useEffect(() => {
         if(!orgSelectedId) {
@@ -36,6 +44,11 @@ const UserManagementPage = () => {
             setElementIsDisabled(false);
         }
     }, [orgSelectedId]);
+
+    // Don't render the page if user is not super_admin
+    if (!current_user || current_user.role_name !== 'super_admin') {
+        return <div>Access Denied. Only super admins can access this page.</div>;
+    }
 
     //====Constants
     const optionsOrg = organisations.map(org => ({

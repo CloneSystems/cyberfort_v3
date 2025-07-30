@@ -3,6 +3,7 @@ import { Route, Switch, Redirect } from "wouter"
 import HomePage from "./pages/HomePage.tsx"
 import NotFoundPage from "./pages/NotFoundPage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
+import RegisterPage from "./pages/RegisterPage.tsx"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import AssessmentsPage from "./pages/AssessmentsPage.tsx";
 import UserManagementPage from "./pages/UserManagementPage.tsx";
@@ -26,6 +27,7 @@ function App() {
                         <Redirect to="/home" />
                     </Route>
                     <Route path="/login" component={LoginPage} />
+                    <Route path="/register" component={RegisterPage} />
 
                     {/* Protected Routes */}
                     <Route path="/home">

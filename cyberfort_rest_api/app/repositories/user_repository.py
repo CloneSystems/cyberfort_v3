@@ -282,3 +282,33 @@ def get_organisation_users(db, organisation_id):
         isouter=True
     ).filter(models.User.organisation_id == organisation_id).all()
 
+
+def get_role_by_id(db: Session, role_id: str):
+    return db.query(models.Role).filter(models.Role.id == uuid.UUID(role_id)).first()
+
+
+def get_organisation_by_id(db: Session, organisation_id: str):
+    return db.query(models.Organisations).filter(models.Organisations.id == uuid.UUID(organisation_id)).first()
+
+
+def get_org_admin(db: Session, organisation_id: str):
+    """Get the org_admin user for a specific organisation"""
+    return db.query(models.User).join(
+        models.Role, models.User.role_id == models.Role.id
+    ).filter(
+        models.User.organisation_id == uuid.UUID(organisation_id),
+        models.Role.role_name == 'org_admin'
+    ).first()
+
+
+def get_all_organisations_public(db: Session):
+    """Public endpoint to get all organisations for registration"""
+    return db.query(models.Organisations).all()
+
+
+def get_registration_roles(db: Session):
+    """Get only org_admin and org_user roles for registration"""
+    return db.query(models.Role).filter(
+        models.Role.role_name.in_(['org_admin', 'org_user'])
+    ).all()
+

@@ -209,7 +209,26 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="organisation name" value={orgName} onChange={(e) => setOrgName(e.target.value)}/>
                         <input type="text" className="framework-input" placeholder="organisation domain" value={orgDomain} onChange={(e) => setOrgDomain(e.target.value)}/>
-                        <img src={logoImage} alt="Org Logo" style={{width: '100px', height: '100px', border: '1px solid black'}}/>
+                        <div className="org-logo-container">
+                            {logoImage ? (
+                                <img 
+                                    src={logoImage} 
+                                    alt="Organization Logo" 
+                                    className="org-logo-image"
+                                    onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                        e.currentTarget.nextElementSibling!.style.display = 'flex';
+                                    }}
+                                />
+                            ) : null}
+                            <div className="org-logo-placeholder" style={{display: logoImage ? 'none' : 'flex'}}>
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                                    <circle cx="12" cy="13" r="3"/>
+                                </svg>
+                                <span>No Logo</span>
+                            </div>
+                        </div>
                         <label className={'assessment-button-file-upload'} >Upload Logo<input type="file" accept="image/*" onChange={handleLogoUpload} style={{display: 'none'}}/></label>
                         <button className="add-button" onClick={()=>handleAddNewOrg(null)}>Add New Organisation</button>
                         <button className="add-button" onClick={()=>handleUpdateOrg(orgSelectedId)}>Update Org</button>

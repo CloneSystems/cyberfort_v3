@@ -11,10 +11,22 @@ export default function HeaderBar() {
 
     return (
         <div className={'headerbar-parent'}>
-            <img src="/src/assets/cra_logo.png" alt="Logo" className="headerbar-logo" />
+            <img src="/src/assets/grc_logo.png" alt="GRC Logo" className="headerbar-logo-main" />
             <div className={'headerbar-user'}>
                 <UserOutlined style={{ fontSize: '40px' }} />
                 <span style={{marginLeft:'10px'}}>{current_user.email}</span>
+                {current_user?.organisation_logo && (
+                    <div className="headerbar-org-logo-container-inline">
+                        <img 
+                            src={current_user.organisation_logo} 
+                            alt={`${current_user.organisation_name} Logo`} 
+                            className="headerbar-org-logo-inline"
+                            onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                            }}
+                        />
+                    </div>
+                )}
                 <button onClick={logout} style={{marginLeft:'10px'}} className={'headerbar-logout-button'}>Logout</button>
             </div>
         </div>

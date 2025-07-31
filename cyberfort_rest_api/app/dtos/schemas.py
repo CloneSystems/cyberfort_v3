@@ -127,6 +127,10 @@ class QuestionResponse(QuestionBase):
 class FrameworkIdsRequest(BaseModel):
     framework_ids: List[str]
 
+class CloneFrameworksRequest(BaseModel):
+    framework_ids: List[str]
+    custom_name: Optional[str] = None
+
 
 class FrameworksQuestionsResponse(BaseModel):
     key: str

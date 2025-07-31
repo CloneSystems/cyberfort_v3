@@ -265,8 +265,8 @@ const AssessmentsPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
 
-                <div className={'page-content'} ref={exportToPdfRef}>
-                    <h3 className={'page-title'}>Conformity Assessment
+                <div className={'page-content'} ref={exportToPdfRef} style={{ marginLeft: '20px' }}>
+                    <h3 className={'page-title'}>Assessment
                         <span>
                             <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
                             <button className={'assessment-button-small'} onClick={()=>exportToPdf(exportToPdfRef.current, "assessment_report")}>Generate Report</button>

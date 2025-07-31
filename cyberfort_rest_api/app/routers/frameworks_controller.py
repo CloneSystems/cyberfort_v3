@@ -21,6 +21,11 @@ def read_frameworks(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
     frameworks = framework_repository.get_frameworks(db, current_user=current_user ,skip=skip, limit=limit)
     return frameworks
 
+@router.get("/all-for-cloning", response_model=List[schemas.FrameworkResponse])
+def read_all_frameworks_for_cloning(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    frameworks = framework_repository.get_all_frameworks_for_cloning(db, current_user=current_user, skip=skip, limit=limit)
+    return frameworks
+
 
 @router.get("/{framework_id}", response_model=schemas.FrameworkResponse)
 def read_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
@@ -64,6 +69,10 @@ def add_framework_questions(payload: schemas.FrameworkQuestionsCreate, db: Sessi
 
     return {"message": "Question(s) successfully added to framework(s)"}
 
+@router.post("/clone", response_model=List[schemas.FrameworkResponse])
+def clone_frameworks(payload: schemas.CloneFrameworksRequest, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    cloned_frameworks = framework_repository.clone_frameworks(db=db, framework_ids=payload.framework_ids, current_user=current_user, custom_name=payload.custom_name)
+    return cloned_frameworks
 
 @router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):

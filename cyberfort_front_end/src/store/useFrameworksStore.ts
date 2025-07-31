@@ -13,21 +13,25 @@ export interface Framework {
 interface FrameworksStore {
     frameworks: Framework[];
     selectedFramework: Framework | null;
+    clonableFrameworks: Framework[];
     loading: boolean;
     error: string | null;
 
     // Actions
     fetchFrameworks: () => Promise<void>;
+    fetchClonableFrameworks: () => Promise<void>;
     getFramework: (id: string) => Promise<void>;
     createFramework: (name: string, description: string) => Promise<boolean>;
     updateFramework: (framework: Framework) => Promise<boolean>;
     deleteFramework: (id: string) => Promise<boolean>;
+    cloneFrameworks: (frameworkIds: string[], customName?: string) => Promise<boolean>;
     setSelectedFramework: (framework: Framework | null) => void;
 }
 
 const useFrameworksStore = create<FrameworksStore>((set) => ({
     frameworks: [],
     selectedFramework: null,
+    clonableFrameworks: [],
     loading: false,
     error: null,
 
@@ -185,6 +189,70 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
 
     setSelectedFramework: (framework) => {
         set({ selectedFramework: framework });
+    },
+
+    fetchClonableFrameworks: async () => {
+        set({ loading: true, error: null });
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/all-for-cloning`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch clonable frameworks');
+            }
+
+            const data = await response.json();
+            set({
+                clonableFrameworks: data,
+                loading: false
+            });
+        } catch (error) {
+            console.error('Error fetching clonable frameworks:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch clonable frameworks',
+                loading: false
+            });
+        }
+    },
+
+    cloneFrameworks: async (frameworkIds: string[], customName?: string) => {
+        set({ loading: true, error: null });
+        try {
+            const requestBody: any = { framework_ids: frameworkIds };
+            if (customName && customName.trim() !== '') {
+                requestBody.custom_name = customName.trim();
+            }
+
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/clone`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const clonedFrameworks = await response.json();
+            set(state => ({
+                frameworks: [...state.frameworks, ...clonedFrameworks],
+                loading: false
+            }));
+            return true;
+        } catch (error) {
+            console.error('Error cloning frameworks:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to clone frameworks',
+                loading: false
+            });
+            return false;
+        }
     }
 }));
 

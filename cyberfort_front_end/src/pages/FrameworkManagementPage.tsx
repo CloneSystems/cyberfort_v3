@@ -16,7 +16,7 @@ const ManageFrameworks: React.FC = () => {
     const {chapters, objectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective} = useObjectiveStore();
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
-    const {frameworks, fetchFrameworks, createFramework}  = useFrameworksStore();
+    const {frameworks, fetchFrameworks, createFramework, clonableFrameworks, fetchClonableFrameworks, cloneFrameworks}  = useFrameworksStore();
 
     //====Local State
     const [newQuestionText, setNewQuestionText] = useState<string>('');
@@ -41,6 +41,10 @@ const ManageFrameworks: React.FC = () => {
 
     // State for selected assessment type
     const [selectedAssessmentType, setSelectedAssessmentType] = useState<string>('');
+    
+    // State for framework cloning
+    const [selectedClonableFrameworkIds, setSelectedClonableFrameworkIds] = useState<string[]>([]);
+    const [customFrameworkName, setCustomFrameworkName] = useState<string>('');
 
 
     //====On Component Mount
@@ -49,6 +53,7 @@ const ManageFrameworks: React.FC = () => {
         fetchChapters();
         fetchObjectives(); // Fetch objectives on component mount
         fetchAssessmentTypes(); // Fetch assessment types on component mount
+        fetchClonableFrameworks(); // Fetch frameworks available for cloning
     }, []);
 
     //====Constants
@@ -71,6 +76,12 @@ const ManageFrameworks: React.FC = () => {
             value: chapter.id,
             label: chapter.title,
         }));
+
+    // Clonable frameworks options
+    const clonableFrameworkOptions = clonableFrameworks.map(framework => ({
+        value: framework.id,
+        label: framework.name,
+    }));
 
 
     //====Component Functions
@@ -471,6 +482,40 @@ const ManageFrameworks: React.FC = () => {
         }
     };
 
+    const handleClonableFrameworkChange = (value: string[]) => {
+        setSelectedClonableFrameworkIds(value);
+    };
+
+    const handleCloneFrameworks = async () => {
+        if (selectedClonableFrameworkIds.length === 0) {
+            api.error({
+                message: 'No Frameworks Selected',
+                description: 'Please select at least one framework to clone!',
+                duration: 4,
+            });
+            return;
+        }
+
+        const success = await cloneFrameworks(selectedClonableFrameworkIds, customFrameworkName);
+        if (success) {
+            api.success({
+                message: 'Frameworks Cloned Successfully',
+                description: 'Selected frameworks have been cloned with their questions and objectives.',
+                duration: 4,
+            });
+            setSelectedClonableFrameworkIds([]);
+            setCustomFrameworkName('');
+            // Refresh frameworks to show the newly cloned ones
+            fetchFrameworks();
+        } else {
+            api.error({
+                message: 'Framework Cloning Failed',
+                description: 'Failed to clone the selected frameworks. Please try again.',
+                duration: 4,
+            });
+        }
+    };
+
     return (
         <div>
             {/* Add the notification context holder at the top level */}
@@ -493,6 +538,30 @@ const ManageFrameworks: React.FC = () => {
                         {/*optionRender={(option) => (<Space>{option.data.label}</Space>)}*/}
                         <Select mode="multiple" className="framework-dropdown" placeholder="select a framework" onChange={handleFrameworkChange} options={options} value={frameworkSelectedIds}/>
                         <button className="delete-button" onClick={()=>console.log('')}>Delete Framework</button>
+                    </div>
+
+                    <h1 className="framework-title" style={{ marginTop: '4rem', marginBottom: '1rem' }}>Clone Frameworks from Other Organizations</h1>
+                    <div className="framework-controls">
+                        <Select 
+                            mode="multiple" 
+                            className="framework-dropdown" 
+                            placeholder="Select frameworks to clone from other organizations" 
+                            onChange={handleClonableFrameworkChange} 
+                            options={clonableFrameworkOptions} 
+                            value={selectedClonableFrameworkIds}
+                            showSearch
+                            filterOption={(input, option) =>
+                                (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                            }
+                        />
+                        <input 
+                            type="text" 
+                            className="framework-input" 
+                            placeholder="Custom framework name (optional)" 
+                            value={customFrameworkName} 
+                            onChange={(e) => setCustomFrameworkName(e.target.value)}
+                        />
+                        <button className="add-button" onClick={handleCloneFrameworks}>Clone Selected Frameworks</button>
                     </div>
 
                     <h1 className="framework-title" style={{ marginTop: '5rem', marginBottom: '1rem' }}>Manage Chapters/Objectives</h1>

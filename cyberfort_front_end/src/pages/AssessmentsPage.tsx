@@ -68,12 +68,14 @@ const AssessmentsPage = () => {
     }, []);
 
     useEffect(() => {
-        if (!currentFrameworkId || currentFrameworkId.length === 0 || !assessments || assessments.length === 0) {
+        if (!currentFrameworkId || currentFrameworkId.length === 0 || 
+            !selectedAssessmentType || selectedAssessmentType.length === 0 || 
+            !assessments || assessments.length === 0) {
             setassessmentDropdownIsDisabled(true);
         } else {
             setassessmentDropdownIsDisabled(false);
         }
-    }, [currentFrameworkId, assessments]);
+    }, [currentFrameworkId, selectedAssessmentType, assessments]);
 
     //Component Functions
     const filterOption: SelectProps['filterOption'] = (input, option) =>

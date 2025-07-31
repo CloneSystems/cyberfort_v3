@@ -13,7 +13,10 @@ router = APIRouter(prefix="/frameworks",tags=["frameworks"],responses={404: {"de
 
 @router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
 def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
-    return framework_repository.create_framework(db=db, framework=framework, current_user=current_user)
+    try:
+        return framework_repository.create_framework(db=db, framework=framework, current_user=current_user, force_create=framework.force_create)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/", response_model=List[schemas.FrameworkResponse])
@@ -77,12 +80,16 @@ def clone_frameworks(payload: schemas.CloneFrameworksRequest, db: Session = Depe
 @router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
     try:
+        # Check if framework exists
         db_framework = framework_repository.get_framework(db, framework_id=framework_id)
         if db_framework is None:
             raise HTTPException(status_code=404, detail="Framework not found")
 
-        db.delete(db_framework)
-        db.commit()
+        # Use the new cascading delete function
+        success = framework_repository.delete_framework_with_relations(db, framework_id)
+        if not success:
+            raise HTTPException(status_code=404, detail="Framework not found")
+        
         return None
     except HTTPException:
         raise

@@ -87,7 +87,7 @@ class FrameworkBase(BaseModel):
     description: Optional[str] = None
 
 class FrameworkCreate(FrameworkBase):
-    pass
+    force_create: Optional[bool] = False
 
 class FrameworkAndUser(BaseModel):
     framework_id: str

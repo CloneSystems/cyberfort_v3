@@ -21,7 +21,7 @@ interface FrameworksStore {
     fetchFrameworks: () => Promise<void>;
     fetchClonableFrameworks: () => Promise<void>;
     getFramework: (id: string) => Promise<void>;
-    createFramework: (name: string, description: string) => Promise<boolean>;
+    createFramework: (name: string, description: string, forceCreate?: boolean) => Promise<{ success: boolean; error?: string }>;
     updateFramework: (framework: Framework) => Promise<boolean>;
     deleteFramework: (id: string) => Promise<boolean>;
     cloneFrameworks: (frameworkIds: string[], customName?: string) => Promise<boolean>;
@@ -65,7 +65,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     getFramework: async (id: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/${id}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -89,7 +89,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
         }
     },
 
-    createFramework: async (name: string, description?: string) => {
+    createFramework: async (name: string, description?: string, forceCreate: boolean = false) => {
         set({ loading: true, error: null });
         try {
             const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks`, {
@@ -98,12 +98,23 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
                     'Content-Type': 'application/json',
                     ...useAuthStore.getState().getAuthHeader()
                 },
-                body: JSON.stringify({ name, description })
+                body: JSON.stringify({ name, description, force_create: forceCreate })
             });
 
             if (!response.ok) {
-                // throw new Error('Failed to create framework');
-                return false;
+                if (response.status === 400) {
+                    const errorData = await response.json();
+                    set({
+                        error: errorData.detail || 'Framework name already exists',
+                        loading: false
+                    });
+                    return { success: false, error: errorData.detail || 'Framework name already exists' };
+                }
+                set({
+                    error: 'Failed to create framework',
+                    loading: false
+                });
+                return { success: false, error: 'Failed to create framework' };
             }
 
             const newFramework = await response.json();
@@ -111,21 +122,22 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
                 frameworks: [...state.frameworks, newFramework],
                 loading: false
             }));
-            return true;
+            return { success: true };
         } catch (error) {
             // console.error('Error creating framework:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to create framework';
             set({
-                error: error instanceof Error ? error.message : 'Failed to create framework',
+                error: errorMessage,
                 loading: false
             });
-            return false;
+            return { success: false, error: errorMessage };
         }
     },
 
     updateFramework: async (framework: Framework) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${framework.id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/${framework.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -160,7 +172,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     deleteFramework: async (id: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${cyberfort_back_end_rest_api}/api/frameworks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/${id}`, {
                 method: 'DELETE',
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()

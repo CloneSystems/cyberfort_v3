@@ -19,7 +19,30 @@ def get_frameworks(db: Session, current_user: schemas.UserBase ,skip: int = 0, l
     return query.offset(skip).limit(limit).all()
 
 
-def create_framework(db: Session, framework: schemas.FrameworkCreate, current_user: schemas.UserBase):
+def check_framework_name_exists(db: Session, name: str, organisation_id: str) -> bool:
+    """Check if a framework name already exists within an organization"""
+    existing_framework = db.query(models.Framework).filter(
+        models.Framework.name == name,
+        models.Framework.organisation_id == organisation_id
+    ).first()
+    return existing_framework is not None
+
+
+def create_framework(db: Session, framework: schemas.FrameworkCreate, current_user: schemas.UserBase, force_create: bool = False):
+    # Check if framework name already exists in the organization
+    if check_framework_name_exists(db, framework.name, current_user.organisation_id):
+        if not force_create:
+            raise ValueError(f"Framework name '{framework.name}' already exists in your organization")
+        else:
+            # Find a unique name by appending a number
+            base_name = framework.name
+            counter = 1
+            new_name = f"{base_name} ({counter})"
+            while check_framework_name_exists(db, new_name, current_user.organisation_id):
+                counter += 1
+                new_name = f"{base_name} ({counter})"
+            framework.name = new_name
+    
     # db_framework = models.Framework(**framework.model_dump())
     # db_framework.organisation_id = current_user.organisation_id
     db_framework = models.Framework(name=framework.name,description=framework.description,organisation_id=current_user.organisation_id)
@@ -89,6 +112,13 @@ def clone_frameworks(db: Session, framework_ids: list[str], current_user: schema
                 new_framework_name = f"{custom_name.strip()} - {original_framework.name} (from {org_name})"
         else:
             new_framework_name = f"{original_framework.name} (cloned from {org_name})"
+        
+        # Check if the name already exists and make it unique if necessary
+        base_name = new_framework_name
+        counter = 1
+        while check_framework_name_exists(db, new_framework_name, current_user.organisation_id):
+            new_framework_name = f"{base_name} ({counter})"
+            counter += 1
         cloned_framework = models.Framework(
             name=new_framework_name,
             description=original_framework.description,
@@ -161,3 +191,117 @@ def clone_frameworks(db: Session, framework_ids: list[str], current_user: schema
         cloned_frameworks.append(cloned_framework)
     
     return cloned_frameworks
+
+
+def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
+    """Delete a framework and all its related data"""
+    # Get the framework first to check if it exists
+    framework = get_framework(db, framework_id)
+    if not framework:
+        return False
+    
+    try:
+        print(f"Starting deletion of framework: {framework.name} (ID: {framework_id})")
+        
+        # Delete related data in correct dependency order
+        # Store question IDs for later deletion (after answers are deleted)
+        framework_question_ids = db.query(models.FrameworkQuestion.question_id).filter(
+            models.FrameworkQuestion.framework_id == framework_id
+        ).all()
+        question_ids = [fq.question_id for fq in framework_question_ids] if framework_question_ids else []
+        
+        # 1. Delete FrameworkQuestion relationships first
+        if framework_question_ids:
+            framework_questions_deleted = db.query(models.FrameworkQuestion).filter(
+                models.FrameworkQuestion.framework_id == framework_id
+            ).delete(synchronize_session=False)
+            print(f"Deleted {framework_questions_deleted} framework question relationships")
+        
+        # 2. Delete Objectives FIRST (they reference chapters)
+        # First get the objective IDs to delete (can't use join with delete)
+        objectives_to_delete = db.query(models.Objectives.id).join(
+            models.Chapters, models.Objectives.chapter_id == models.Chapters.id
+        ).filter(models.Chapters.framework_id == framework_id).all()
+        
+        if objectives_to_delete:
+            objective_ids = [obj.id for obj in objectives_to_delete]
+            objectives_count = len(objective_ids)
+            
+            # Delete objectives by their IDs
+            db.query(models.Objectives).filter(
+                models.Objectives.id.in_(objective_ids)
+            ).delete(synchronize_session=False)
+            print(f"Deleted {objectives_count} objective records")
+        
+        # 3. Delete Chapters for this framework (now safe since objectives are gone)
+        chapters_query = db.query(models.Chapters).filter(
+            models.Chapters.framework_id == framework_id
+        )
+        chapters_count = chapters_query.count()
+        if chapters_count > 0:
+            chapters_query.delete(synchronize_session=False)
+            print(f"Deleted {chapters_count} chapter records")
+        
+        # 4. Delete Answers and Evidence for assessments related to this framework
+        # First get assessment IDs for this framework
+        assessment_ids_to_delete = db.query(models.Assessment.id).filter(
+            models.Assessment.framework_id == framework_id
+        ).all()
+        
+        if assessment_ids_to_delete:
+            assessment_ids = [assessment.id for assessment in assessment_ids_to_delete]
+            
+            # Delete Evidence files for answers related to these assessments
+            # First get answer IDs for these assessments
+            answer_ids_to_delete = db.query(models.Answer.id).filter(
+                models.Answer.assessment_id.in_(assessment_ids)
+            ).all()
+            
+            if answer_ids_to_delete:
+                answer_ids = [answer.id for answer in answer_ids_to_delete]
+                
+                # Delete evidence files for these answers
+                evidence_deleted = db.query(models.Evidence).filter(
+                    models.Evidence.answer_id.in_(answer_ids)
+                ).delete(synchronize_session=False)
+                if evidence_deleted > 0:
+                    print(f"Deleted {evidence_deleted} evidence records")
+            
+            # Delete Answers for these assessments
+            answers_deleted = db.query(models.Answer).filter(
+                models.Answer.assessment_id.in_(assessment_ids)
+            ).delete(synchronize_session=False)
+            if answers_deleted > 0:
+                print(f"Deleted {answers_deleted} answer records")
+            
+            # Now delete the assessments (should be safe now)
+            assessments_deleted = db.query(models.Assessment).filter(
+                models.Assessment.framework_id == framework_id
+            ).delete(synchronize_session=False)
+            if assessments_deleted > 0:
+                print(f"Deleted {assessments_deleted} assessment records")
+        
+        # 5. Now delete the Questions (safe since answers are deleted)
+        if question_ids:
+            questions_deleted = db.query(models.Question).filter(
+                models.Question.id.in_(question_ids)
+            ).delete(synchronize_session=False)
+            if questions_deleted > 0:
+                print(f"Deleted {questions_deleted} question records")
+        
+        # 6. Finally, delete the framework itself
+        db.delete(framework)
+        print(f"Deleted framework: {framework.name}")
+        
+        # Commit all changes
+        db.commit()
+        print("Framework deletion completed successfully")
+        return True
+        
+    except Exception as e:
+        print(f"Error during framework deletion: {str(e)}")
+        print(f"Error type: {type(e).__name__}")
+        import traceback
+        traceback.print_exc()
+        db.rollback()
+        raise e

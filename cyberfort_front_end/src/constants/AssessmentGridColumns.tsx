@@ -10,6 +10,7 @@ export interface AssessmentTableType {
     assessment_type: string;
     progress: number;
     status: string;
+    organisation: string;
 }
 
 export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> => {
@@ -21,6 +22,7 @@ export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> =
     const distinctUsers = [...new Set(assessments.map(assessment => assessment.user))];
     const distinctAssessmentTypes = [...new Set(assessments.map(assessment => assessment.assessment_type))];
     const distinctStatuses = [...new Set(assessments.map(assessment => assessment.status))];
+    const distinctOrganisations = [...new Set(assessments.map(assessment => assessment.organisation))];
 
     // Create filters array from distinct values
     const nameFilter = distinctNames.map(name => ({
@@ -46,6 +48,11 @@ export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> =
     const statusFilter = distinctStatuses.map(status => ({
         text: status,
         value: status,
+    }));
+
+    const organisationFilter = distinctOrganisations.map(organisation => ({
+        text: organisation,
+        value: organisation,
     }));
 
     return [
@@ -76,6 +83,16 @@ export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> =
             sorter: (a, b) => a.user.localeCompare(b.user),
             filters: userFilter,
             onFilter: (value, record) => record.user.indexOf(value as string) === 0,
+            showSorterTooltip: { target: 'full-header' },
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'Organization',
+            dataIndex: 'organisation',
+            key: 'organisation',
+            sorter: (a, b) => a.organisation.localeCompare(b.organisation),
+            filters: organisationFilter,
+            onFilter: (value, record) => record.organisation.indexOf(value as string) === 0,
             showSorterTooltip: { target: 'full-header' },
             sortDirections: ['descend', 'ascend'],
         },

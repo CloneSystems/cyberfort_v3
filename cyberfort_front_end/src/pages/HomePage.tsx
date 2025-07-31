@@ -52,7 +52,8 @@ const HomePage = () => {
         user: assessment.user,
         assessment_type: assessment.assessment_type,
         progress: assessment.progress,
-        status: assessment.status
+        status: assessment.status,
+        organisation: assessment.organisation
     }));
 
 

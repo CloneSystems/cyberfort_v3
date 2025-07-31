@@ -19,6 +19,7 @@ export interface Assessment {
     completed: boolean;
     progress: number;
     status: string;
+    organisation: string;
 }
 
 export interface DashboardMetrics {

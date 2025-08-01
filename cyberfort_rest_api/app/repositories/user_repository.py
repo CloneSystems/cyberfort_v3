@@ -164,6 +164,21 @@ def update_user(db: Session, user_id: uuid.UUID, user: schemas.UserCreate):
 def delete_user(db: Session, user_id: uuid.UUID):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if db_user:
+        # First, delete all answers for assessments created by this user
+        user_assessments = db.query(models.Assessment).filter(models.Assessment.user_id == user_id).all()
+        for assessment in user_assessments:
+            # Delete all evidence for answers of this assessment
+            answer_ids = db.query(models.Answer.id).filter(models.Answer.assessment_id == assessment.id).all()
+            for answer_id_tuple in answer_ids:
+                db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id_tuple[0]).delete()
+            
+            # Delete all answers for this assessment
+            db.query(models.Answer).filter(models.Answer.assessment_id == assessment.id).delete()
+            
+        # Then delete all assessments created by this user
+        db.query(models.Assessment).filter(models.Assessment.user_id == user_id).delete()
+        
+        # Finally delete the user
         db.delete(db_user)
         db.commit()
         return True

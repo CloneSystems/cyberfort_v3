@@ -8,7 +8,7 @@ import { useLocation } from 'wouter';
 
 const UserManagementPage = () => {
     const [, setLocation] = useLocation();
-    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser, current_user} = useUserStore();
+    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser, deleteUser, current_user} = useUserStore();
 
     const [api, contextHolder] = notification.useNotification();
     const [orgName, setOrgName] = useState<string>('');
@@ -194,6 +194,27 @@ const UserManagementPage = () => {
         setUserPassword('');
     }
 
+    const handleDeleteUser = async () => {
+        if (!userSelectedId || userSelectedId.trim() === '') {
+            api.error({message: 'No User selected.', description: 'You must select a user to delete!', duration: 4,});
+            return;
+        }
+
+        // Show confirmation dialog
+        const userToDelete = users.find(user => user.id === userSelectedId);
+        if (!window.confirm(`Are you sure you want to delete user "${userToDelete?.email}"? This will also delete all their assessments and answers. This action cannot be undone.`)) {
+            return;
+        }
+
+        const success = await deleteUser(userSelectedId);
+        if (success) {
+            api.success({message: 'User Deleted', description: 'User and all associated data deleted successfully.', duration: 4,});
+            clearUser(); // Clear the form after successful deletion
+        } else {
+            api.error({message: 'Delete User Failed', description: error, duration: 4,});
+        }
+    }
+
     return (
         <div>
             {contextHolder}
@@ -238,7 +259,7 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="email" onChange={handleUserChange} options={optionsUser} filterOption={filterOption} value={userSelectedId || undefined} disabled={elementIsDisabled}/>
                         <button className="add-button" onClick={clearUser}>Clear User</button>
-                        <button className="delete-button" onClick={()=>console.log('')}>Delete User</button>
+                        <button className="delete-button" onClick={handleDeleteUser}>Delete User</button>
                     </div>
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} disabled={elementIsDisabled}/>

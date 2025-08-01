@@ -42,6 +42,7 @@ export interface UseUserStore {
     createOrUpdateOrganisation: (name:string, domain:string, logo:string, id: string | null) => Promise<boolean>;
     createUser: (email:string, password:string,role_id:string, organisation_id:string) => Promise<boolean>;
     updateUser: (email:string | null, password:string | null, role_id:string | null, user_id:string) => Promise<boolean>;
+    deleteUser: (user_id: string) => Promise<boolean>;
 }
 
 const useUserStore = create<UseUserStore>(set => ({
@@ -279,6 +280,40 @@ const useUserStore = create<UseUserStore>(set => ({
         }catch (error){
             set({
                 error: error instanceof Error ? error.message : 'Failed to create Οrganisation',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    deleteUser: async (user_id: string) => {
+        set({loading: true, error: null});
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/${user_id}`, {
+                method: 'DELETE',
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                set({
+                    error: errorData.detail || 'Failed to delete user',
+                    loading: false
+                });
+                return false;
+            }
+
+            // Remove the user from the users array
+            set(state => ({
+                users: state.users.filter(user => user.id !== user_id),
+                loading: false
+            }));
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to delete user',
                 loading: false
             });
             return false;

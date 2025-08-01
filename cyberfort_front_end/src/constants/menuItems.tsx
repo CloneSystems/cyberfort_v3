@@ -8,12 +8,14 @@ import {
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
+import useUserStore from '../store/useUserStore';
 import {Link} from "wouter"; // Update this path as needed
 
 export type MenuItem = Required<MenuProps>['items'][number];
 
 export const MenuItems = () => {
     const { isAuthenticated } = useAuthStore();
+    const { current_user } = useUserStore();
 
     const items: MenuItem[] = [
 
@@ -26,11 +28,20 @@ export const MenuItems = () => {
         {key: '1.7', label: <Link href="/update_password">Update Password</Link>, icon: <LockOutlined />,},
     ];
 
-    if (isAuthenticated) {
-        items.push(
-            { key: '3.1', label: <Link href="/user_management">Manage Users & Orgs</Link>, icon: <UsergroupAddOutlined /> },
-            { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <SettingOutlined /> },
-        );
+    if (isAuthenticated && current_user) {
+        // Only super_admin can see "Manage Organizations"
+        if (current_user.role_name === 'super_admin') {
+            items.push(
+                { key: '3.1', label: <Link href="/user_management">Manage Organizations</Link>, icon: <UsergroupAddOutlined /> }
+            );
+        }
+        
+        // Only super_admin and org_admin can see "Manage Sources" (hide from org_user)
+        if (current_user.role_name === 'super_admin' || current_user.role_name === 'org_admin') {
+            items.push(
+                { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <SettingOutlined /> }
+            );
+        }
     }
 
     items.push(

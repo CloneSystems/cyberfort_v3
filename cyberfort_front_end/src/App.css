@@ -1,19 +1,72 @@
 .login-input {
     border: 1px solid lightgrey;
     margin-top: 1rem;
-    width: 50%;
+    width: 314px;
     height: 35px;
     padding: 0 10px;
     border-radius: 0.5rem;
+    box-sizing: border-box;
 }
 
 .login-input::placeholder {
     color: #cccccc;
 }
 
+/* Override Ant Design Select to match login-input exactly */
+.ant-select {
+    font-family: inherit !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.ant-select .ant-select-selector {
+    border: 1px solid lightgrey !important;
+    border-radius: 0.5rem !important;
+    padding: 0 10px !important;
+    height: 35px !important;
+    box-sizing: border-box !important;
+    background: white !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: none !important;
+}
+
+.ant-select:hover .ant-select-selector,
+.ant-select.ant-select-focused .ant-select-selector,
+.ant-select.ant-select-open .ant-select-selector {
+    border: 1px solid lightgrey !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.ant-select .ant-select-selection-search-input {
+    padding: 0 !important;
+    height: 33px !important;
+    line-height: 33px !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.ant-select .ant-select-selection-item {
+    padding: 0 !important;
+    height: 33px !important;
+    line-height: 33px !important;
+}
+
+.ant-select .ant-select-selection-placeholder {
+    padding: 0 !important;
+    height: 33px !important;
+    line-height: 33px !important;
+    color: #cccccc !important;
+}
+
+.ant-select .ant-select-arrow {
+    right: 10px !important;
+}
+
 .login-button {
     margin-top: 1rem;
-    width: 53%;
+    width: 314px;
     height: 40px;
     border: none;
     background-color: #5b9bd5;

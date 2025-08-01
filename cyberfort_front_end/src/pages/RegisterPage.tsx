@@ -157,7 +157,6 @@ export default function RegisterPage() {
                 
                 <Select
                     showSearch
-                    style={{ width: '100%', height: '40px', marginBottom: '1rem' }}
                     placeholder="Select Organization"
                     value={selectedOrgId || undefined}
                     onChange={(value) => setSelectedOrgId(value)}
@@ -168,11 +167,15 @@ export default function RegisterPage() {
                     filterOption={(input, option) =>
                         (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
                     }
+                    style={{
+                        width: '50%',
+                        height: '35px',
+                        marginTop: '1rem'
+                    }}
                 />
 
                 <Select
                     showSearch
-                    style={{ width: '100%', height: '40px', marginBottom: '1rem' }}
                     placeholder="Select Role"
                     value={selectedRoleId || undefined}
                     onChange={(value) => setSelectedRoleId(value)}
@@ -181,6 +184,11 @@ export default function RegisterPage() {
                         value: role.id,
                         label: role.role_name,
                     }))}
+                    style={{
+                        width: '50%',
+                        height: '35px',
+                        marginTop: '1rem'
+                    }}
                 />
 
                 {orgAdminExists && (

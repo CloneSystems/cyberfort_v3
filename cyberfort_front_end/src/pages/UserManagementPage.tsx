@@ -8,7 +8,7 @@ import { useLocation } from 'wouter';
 
 const UserManagementPage = () => {
     const [, setLocation] = useLocation();
-    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser, deleteUser, current_user} = useUserStore();
+    const {createOrUpdateOrganisation, fetchOrganisations, organisations, error, users, roles, fetchRoles, fetchOrganisationUsers, createUser, updateUser, deleteUser, deleteOrganisation, current_user} = useUserStore();
 
     const [api, contextHolder] = notification.useNotification();
     const [orgName, setOrgName] = useState<string>('');
@@ -215,6 +215,27 @@ const UserManagementPage = () => {
         }
     }
 
+    const handleDeleteOrg = async () => {
+        if (!orgSelectedId || orgSelectedId.trim() === '') {
+            api.error({message: 'No Organisation selected.', description: 'You must select an organisation to delete!', duration: 4,});
+            return;
+        }
+
+        // Show confirmation dialog
+        const orgToDelete = organisations.find(org => org.id === orgSelectedId);
+        if (!window.confirm(`Are you sure you want to delete organisation "${orgToDelete?.name}"? This will permanently delete:\n\n• All users in this organisation\n• All assessments and answers by these users\n• All frameworks, chapters, and objectives\n• All associated data\n\nThis action cannot be undone.`)) {
+            return;
+        }
+
+        const success = await deleteOrganisation(orgSelectedId);
+        if (success) {
+            api.success({message: 'Organisation Deleted', description: 'Organisation and all associated data deleted successfully.', duration: 4,});
+            clearOrg(); // Clear the form after successful deletion
+        } else {
+            api.error({message: 'Delete Organisation Failed', description: error, duration: 4,});
+        }
+    }
+
     return (
         <div>
             {contextHolder}
@@ -226,7 +247,7 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="Organisation Name" onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}/>
                         <button className="add-button" onClick={clearOrg}>Clear Org</button>
-                        <button className="delete-button" onClick={()=>console.log('')}>Delete Org</button>
+                        <button className="delete-button" onClick={handleDeleteOrg}>Delete Org</button>
                     </div>
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="organisation name" value={orgName} onChange={(e) => setOrgName(e.target.value)}/>

@@ -327,3 +327,81 @@ def get_registration_roles(db: Session):
         models.Role.role_name.in_(['org_admin', 'org_user'])
     ).all()
 
+
+def delete_organisation(db: Session, organisation_id: uuid.UUID):
+    """Delete organization with complete cascading deletes"""
+    db_organisation = db.query(models.Organisations).filter(models.Organisations.id == organisation_id).first()
+    if not db_organisation:
+        return False
+    
+    try:
+        # Get all users in this organization
+        org_users = db.query(models.User).filter(models.User.organisation_id == organisation_id).all()
+        
+        # For each user, delete their assessments and answers
+        for user in org_users:
+            user_assessments = db.query(models.Assessment).filter(models.Assessment.user_id == user.id).all()
+            for assessment in user_assessments:
+                # Delete all evidence for answers of this assessment
+                answer_ids = db.query(models.Answer.id).filter(models.Answer.assessment_id == assessment.id).all()
+                for answer_id_tuple in answer_ids:
+                    db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id_tuple[0]).delete()
+                
+                # Delete all answers for this assessment
+                db.query(models.Answer).filter(models.Answer.assessment_id == assessment.id).delete()
+            
+            # Delete all assessments created by this user
+            db.query(models.Assessment).filter(models.Assessment.user_id == user.id).delete()
+        
+        # Delete all users in this organization
+        db.query(models.User).filter(models.User.organisation_id == organisation_id).delete()
+        
+        # Get all frameworks for this organization
+        org_frameworks = db.query(models.Framework).filter(models.Framework.organisation_id == organisation_id).all()
+        
+        for framework in org_frameworks:
+            # Delete all assessments using this framework (that weren't deleted above)
+            db.query(models.Assessment).filter(models.Assessment.framework_id == framework.id).delete()
+            
+            # Get all chapters for this framework
+            framework_chapters = db.query(models.Chapters).filter(models.Chapters.framework_id == framework.id).all()
+            
+            for chapter in framework_chapters:
+                # Get all objectives for this chapter
+                chapter_objectives = db.query(models.Objectives).filter(models.Objectives.chapter_id == chapter.id).all()
+                
+                for objective in chapter_objectives:
+                    # Delete policy objectives relationships
+                    db.query(models.PolicyObjectives).filter(models.PolicyObjectives.objective_id == objective.id).delete()
+                
+                # Delete all objectives in this chapter
+                db.query(models.Objectives).filter(models.Objectives.chapter_id == chapter.id).delete()
+            
+            # Delete all chapters in this framework
+            db.query(models.Chapters).filter(models.Chapters.framework_id == framework.id).delete()
+            
+            # Get all question IDs associated with this framework
+            framework_question_ids = db.query(models.FrameworkQuestion.question_id).filter(
+                models.FrameworkQuestion.framework_id == framework.id
+            ).all()
+            
+            # Delete framework questions relationships
+            db.query(models.FrameworkQuestion).filter(models.FrameworkQuestion.framework_id == framework.id).delete()
+            
+            # Delete the actual questions that were linked to this framework
+            for question_id_tuple in framework_question_ids:
+                db.query(models.Question).filter(models.Question.id == question_id_tuple[0]).delete()
+        
+        # Delete all frameworks in this organization
+        db.query(models.Framework).filter(models.Framework.organisation_id == organisation_id).delete()
+        
+        # Finally delete the organization
+        db.delete(db_organisation)
+        db.commit()
+        return True
+        
+    except Exception as e:
+        db.rollback()
+        print(f"Error deleting organisation: {e}")
+        return False
+

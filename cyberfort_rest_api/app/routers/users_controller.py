@@ -238,3 +238,25 @@ def read_user_notifications(user_id: uuid.UUID, skip: int = 0, limit: int = 100,
         raise HTTPException(status_code=404, detail="User not found")
     notifications = user_repository.get_user_notifications(db, user_id=user_id, skip=skip, limit=limit)
     return notifications
+
+
+@router.delete("/organisation/{organisation_id}")
+def delete_organisation(organisation_id: uuid.UUID, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+    """Delete organization with complete cascading deletes - only super_admin can delete organizations"""
+    try:
+        db_organisation = user_repository.get_organisation_by_id(db, str(organisation_id))
+        if db_organisation is None:
+            raise HTTPException(status_code=404, detail="Organisation not found")
+        
+        success = user_repository.delete_organisation(db, organisation_id)
+        if success:
+            return {"message": "Organisation and all associated data deleted successfully"}
+        else:
+            raise HTTPException(status_code=500, detail="Failed to delete organisation")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while deleting the organisation: {str(e)}"
+        )

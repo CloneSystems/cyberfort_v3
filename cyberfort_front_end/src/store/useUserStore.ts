@@ -43,6 +43,7 @@ export interface UseUserStore {
     createUser: (email:string, password:string,role_id:string, organisation_id:string) => Promise<boolean>;
     updateUser: (email:string | null, password:string | null, role_id:string | null, user_id:string) => Promise<boolean>;
     deleteUser: (user_id: string) => Promise<boolean>;
+    deleteOrganisation: (organisation_id: string) => Promise<boolean>;
 }
 
 const useUserStore = create<UseUserStore>(set => ({
@@ -314,6 +315,41 @@ const useUserStore = create<UseUserStore>(set => ({
         } catch (error) {
             set({
                 error: error instanceof Error ? error.message : 'Failed to delete user',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    deleteOrganisation: async (organisation_id: string) => {
+        set({loading: true, error: null});
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/users/organisation/${organisation_id}`, {
+                method: 'DELETE',
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                set({
+                    error: errorData.detail || 'Failed to delete organisation',
+                    loading: false
+                });
+                return false;
+            }
+
+            // Remove the organisation from the organisations array and clear users
+            set(state => ({
+                organisations: state.organisations.filter(org => org.id !== organisation_id),
+                users: [], // Clear users since they belonged to the deleted organization
+                loading: false
+            }));
+            return true;
+        } catch (error) {
+            set({
+                error: error instanceof Error ? error.message : 'Failed to delete organisation',
                 loading: false
             });
             return false;

@@ -76,6 +76,7 @@ const UserManagementPage = () => {
         setOrgName(organisations.find(org => org.id === value)?.name ?? '');
         setOrgDomain(organisations.find(org => org.id === value)?.domain ?? '');
         setLogoImage(organisations.find(org => org.id === value)?.logo ?? '');
+        clearUser(); // Clear all user fields when organization changes
         const success = await fetchOrganisationUsers(value);
         console.log('users: ', users);
         if(!success){

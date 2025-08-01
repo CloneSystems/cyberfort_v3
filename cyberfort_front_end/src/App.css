@@ -515,6 +515,16 @@
     background-color: #7BC962;
 }
 
+.delete-button:disabled {
+    background-color: #cccccc;
+    color: #666666;
+    cursor: not-allowed;
+}
+
+.delete-button:disabled:hover {
+    background-color: #cccccc;
+}
+
 /* Focus styles for better accessibility */
 .framework-input:focus,
 .question-input:focus,

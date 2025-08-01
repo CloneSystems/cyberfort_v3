@@ -24,6 +24,7 @@ const UserManagementPage = () => {
     const [roleSelectedId, setRoleSelectedId] = useState<string>('');
     const [, setUserRole] = useState<string>('');
     const [elementIsDisabled, setElementIsDisabled] = useState<boolean>(true);
+    const [deleteOrgDisabled, setDeleteOrgDisabled] = useState<boolean>(true);
 
     useEffect(() => {
         // Check if user is super_admin, if not redirect to home
@@ -44,6 +45,35 @@ const UserManagementPage = () => {
             setElementIsDisabled(false);
         }
     }, [orgSelectedId]);
+
+    useEffect(() => {
+        // Check if delete org button should be enabled
+        const canDeleteOrg = () => {
+            // Rule 1: User must be from "Clone Systems" organization
+            if (!current_user || current_user.organisation_name !== 'Clone Systems') {
+                return false;
+            }
+            
+            // Rule 2: Must have an organization selected
+            if (!orgSelectedId) {
+                return false;
+            }
+            
+            // Rule 3: Cannot delete own organization
+            if (orgSelectedId === current_user.organisation_id) {
+                return false;
+            }
+            
+            // Rule 4: Cannot delete if it's the last organization
+            if (organisations.length <= 1) {
+                return false;
+            }
+            
+            return true;
+        };
+
+        setDeleteOrgDisabled(!canDeleteOrg());
+    }, [orgSelectedId, current_user, organisations]);
 
     // Don't render the page if user is not super_admin
     if (!current_user || current_user.role_name !== 'super_admin') {
@@ -216,8 +246,24 @@ const UserManagementPage = () => {
     }
 
     const handleDeleteOrg = async () => {
+        // Validation checks
         if (!orgSelectedId || orgSelectedId.trim() === '') {
             api.error({message: 'No Organisation selected.', description: 'You must select an organisation to delete!', duration: 4,});
+            return;
+        }
+
+        if (!current_user || current_user.organisation_name !== 'Clone Systems') {
+            api.error({message: 'Access Denied', description: 'Only users from Clone Systems organisation can delete organisations!', duration: 4,});
+            return;
+        }
+
+        if (orgSelectedId === current_user.organisation_id) {
+            api.error({message: 'Cannot Delete Own Organisation', description: 'You cannot delete your own organisation!', duration: 4,});
+            return;
+        }
+
+        if (organisations.length <= 1) {
+            api.error({message: 'Cannot Delete Last Organisation', description: 'Cannot delete the last organisation in the system!', duration: 4,});
             return;
         }
 
@@ -247,7 +293,7 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="Organisation Name" onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}/>
                         <button className="add-button" onClick={clearOrg}>Clear Org</button>
-                        <button className="delete-button" onClick={handleDeleteOrg}>Delete Org</button>
+                        <button className="delete-button" onClick={handleDeleteOrg} disabled={deleteOrgDisabled}>Delete Org</button>
                     </div>
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="organisation name" value={orgName} onChange={(e) => setOrgName(e.target.value)}/>

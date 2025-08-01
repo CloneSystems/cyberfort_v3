@@ -242,11 +242,30 @@ def read_user_notifications(user_id: uuid.UUID, skip: int = 0, limit: int = 100,
 
 @router.delete("/organisation/{organisation_id}")
 def delete_organisation(organisation_id: uuid.UUID, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
-    """Delete organization with complete cascading deletes - only super_admin can delete organizations"""
+    """Delete organization with complete cascading deletes - only super_admin from Clone Systems can delete organizations"""
     try:
+        # Check if organization exists
         db_organisation = user_repository.get_organisation_by_id(db, str(organisation_id))
         if db_organisation is None:
             raise HTTPException(status_code=404, detail="Organisation not found")
+        
+        # Get current user's organization details
+        current_user_org = user_repository.get_organisation_by_id(db, str(current_user.organisation_id))
+        if not current_user_org:
+            raise HTTPException(status_code=403, detail="User organization not found")
+        
+        # Rule 1: Only users from "Clone Systems" organization can delete organizations
+        if current_user_org.name != "Clone Systems":
+            raise HTTPException(status_code=403, detail="Only users from Clone Systems organization can delete organizations")
+        
+        # Rule 2: Cannot delete own organization
+        if str(organisation_id) == str(current_user.organisation_id):
+            raise HTTPException(status_code=403, detail="Cannot delete your own organization")
+        
+        # Rule 3: Cannot delete the last organization
+        total_orgs = db.query(user_repository.models.Organisations).count()
+        if total_orgs <= 1:
+            raise HTTPException(status_code=403, detail="Cannot delete the last organization")
         
         success = user_repository.delete_organisation(db, organisation_id)
         if success:

@@ -219,11 +219,19 @@ def update_user(user_id: uuid.UUID,user_update: schemas.UserCreate,db: Session =
 @router.delete("/{user_id}") #status_code=status.HTTP_204_NO_CONTENT
 def delete_user(user_id: uuid.UUID,db: Session = Depends(get_db),current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))): # Only admins can delete users
     try:
+        # Check if user exists
         db_user = user_repository.get_user(db, user_id=user_id)
         if db_user is None:
             raise HTTPException(status_code=404, detail="User not found")
+        
+        # Rule: Cannot delete yourself
+        if str(user_id) == str(current_user.id):
+            raise HTTPException(status_code=403, detail="Cannot delete your own user account")
+        
         user_repository.delete_user(db, user_id=user_id)
         return {"message": "User deleted successfully"}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

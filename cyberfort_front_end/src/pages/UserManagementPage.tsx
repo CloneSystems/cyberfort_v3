@@ -25,6 +25,7 @@ const UserManagementPage = () => {
     const [, setUserRole] = useState<string>('');
     const [elementIsDisabled, setElementIsDisabled] = useState<boolean>(true);
     const [deleteOrgDisabled, setDeleteOrgDisabled] = useState<boolean>(true);
+    const [deleteUserDisabled, setDeleteUserDisabled] = useState<boolean>(true);
 
     useEffect(() => {
         // Check if user is super_admin, if not redirect to home
@@ -74,6 +75,25 @@ const UserManagementPage = () => {
 
         setDeleteOrgDisabled(!canDeleteOrg());
     }, [orgSelectedId, current_user, organisations]);
+
+    useEffect(() => {
+        // Check if delete user button should be enabled
+        const canDeleteUser = () => {
+            // Rule 1: Must have a user selected
+            if (!userSelectedId) {
+                return false;
+            }
+            
+            // Rule 2: Cannot delete yourself
+            if (userSelectedId === current_user?.id) {
+                return false;
+            }
+            
+            return true;
+        };
+
+        setDeleteUserDisabled(!canDeleteUser());
+    }, [userSelectedId, current_user]);
 
     // Don't render the page if user is not super_admin
     if (!current_user || current_user.role_name !== 'super_admin') {
@@ -225,8 +245,14 @@ const UserManagementPage = () => {
     }
 
     const handleDeleteUser = async () => {
+        // Validation checks
         if (!userSelectedId || userSelectedId.trim() === '') {
             api.error({message: 'No User selected.', description: 'You must select a user to delete!', duration: 4,});
+            return;
+        }
+
+        if (userSelectedId === current_user?.id) {
+            api.error({message: 'Cannot Delete Yourself', description: 'You cannot delete your own user account!', duration: 4,});
             return;
         }
 
@@ -326,7 +352,7 @@ const UserManagementPage = () => {
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="email" onChange={handleUserChange} options={optionsUser} filterOption={filterOption} value={userSelectedId || undefined} disabled={elementIsDisabled}/>
                         <button className="add-button" onClick={clearUser}>Clear User</button>
-                        <button className="delete-button" onClick={handleDeleteUser}>Delete User</button>
+                        <button className="delete-button" onClick={handleDeleteUser} disabled={deleteUserDisabled}>Delete User</button>
                     </div>
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} disabled={elementIsDisabled}/>

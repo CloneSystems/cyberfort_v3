@@ -13,10 +13,15 @@ const PolicyRegistrationPage = () => {
         policyStatuses,
         frameworks,
         objectives,
+        policyFiles,
+        selectedFilePreview,
         fetchPolicies,
         fetchPolicyStatuses,
         fetchFrameworks,
         fetchObjectives,
+        fetchPolicyFiles,
+        fetchPolicyFilePreview,
+        clearFilePreview,
         createPolicy,
         updatePolicy,
         deletePolicy,
@@ -39,15 +44,20 @@ const PolicyRegistrationPage = () => {
     // Parameters state
     const [companyName, setCompanyName] = useState('');
 
+    // Policy file selection state
+    const [selectedPolicyFile, setSelectedPolicyFile] = useState<string | undefined>(undefined);
+
     // Fetch dropdown options and policies on component mount
     useEffect(() => {
         const fetchData = async () => {
             await fetchPolicyStatuses();
             // fetchPolicies now also fetches frameworks, objectives, and their relationships
             await fetchPolicies();
+            // Fetch policy files
+            await fetchPolicyFiles();
         };
         fetchData();
-    }, [fetchPolicyStatuses, fetchPolicies]);
+    }, [fetchPolicyStatuses, fetchPolicies, fetchPolicyFiles]);
 
     // Handle form submission
     const handleSave = async () => {
@@ -121,6 +131,8 @@ const PolicyRegistrationPage = () => {
         setObjectiveIds([]);
         setCompanyName('');
         setSelectedPolicy(null);
+        setSelectedPolicyFile(undefined);
+        clearFilePreview();
     };
 
     // Handle policy deletion
@@ -184,6 +196,42 @@ const PolicyRegistrationPage = () => {
         }
     };
 
+    // Handle policy file selection
+    const handlePolicyFileChange = async (filename: string | undefined) => {
+        setSelectedPolicyFile(filename);
+        if (filename) {
+            await fetchPolicyFilePreview(filename);
+        } else {
+            clearFilePreview();
+        }
+    };
+
+    // Handle copy to clipboard
+    const handleCopyToClipboard = async () => {
+        if (selectedFilePreview?.html_content) {
+            try {
+                // Create a temporary div to extract text from HTML
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = selectedFilePreview.html_content;
+                const textContent = tempDiv.textContent || tempDiv.innerText || '';
+                
+                await navigator.clipboard.writeText(textContent);
+                api.success({
+                    message: 'Copied to Clipboard',
+                    description: 'Policy content copied to clipboard successfully',
+                    duration: 3,
+                });
+            } catch (error) {
+                console.error('Error copying to clipboard:', error);
+                api.error({
+                    message: 'Copy Failed',
+                    description: 'Failed to copy content to clipboard',
+                    duration: 4,
+                });
+            }
+        }
+    };
+
     // Filter options for Select components
     const filterOption = (input: string, option?: { label: string; value: string }) =>
         (option?.label ?? '').toLowerCase().includes(input.toLowerCase());
@@ -202,6 +250,11 @@ const PolicyRegistrationPage = () => {
     const objectiveOptions = objectives.map(objective => ({
         label: objective.title,
         value: objective.id
+    }));
+
+    const policyFileOptions = policyFiles.map(file => ({
+        label: file.filename,
+        value: file.filename
     }));
 
     return (
@@ -345,6 +398,62 @@ const PolicyRegistrationPage = () => {
                                         onChange={(e) => setPolicyBody(e.target.value)}
                                     />
                                 </div>
+
+                                <div style={{marginTop: '2rem'}}>
+                                    <label htmlFor="policyFileSelect" className={'styled-label'}>Policy Templates</label>
+                                    <Select
+                                        id="policyFileSelect"
+                                        showSearch
+                                        style={{ width: '80%', minWidth: '450px', maxWidth: '800px', display: 'block' }}
+                                        placeholder="Select a policy template to preview"
+                                        onChange={handlePolicyFileChange}
+                                        options={policyFileOptions}
+                                        filterOption={filterOption}
+                                        value={selectedPolicyFile}
+                                        allowClear
+                                    />
+                                </div>
+
+                                {selectedFilePreview && (
+                                    <div style={{marginTop: '2rem'}}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                                            <label className={'styled-label'}>Policy Preview - {selectedFilePreview.filename}</label>
+                                            <button
+                                                className="add-button"
+                                                onClick={handleCopyToClipboard}
+                                                style={{ fontSize: '12px', padding: '6px 12px' }}
+                                            >
+                                                Copy Content
+                                            </button>
+                                        </div>
+                                        <div 
+                                            style={{
+                                                width: '80%',
+                                                minWidth: '450px',
+                                                maxWidth: '800px',
+                                                height: '300px',
+                                                border: '1px solid #d9d9d9',
+                                                borderRadius: '4px',
+                                                padding: '10px',
+                                                overflow: 'auto',
+                                                backgroundColor: '#fafafa',
+                                                fontSize: '14px',
+                                                lineHeight: '1.6'
+                                            }}
+                                            dangerouslySetInnerHTML={{ __html: selectedFilePreview.html_content }}
+                                        />
+                                        {selectedFilePreview.conversion_messages.length > 0 && (
+                                            <div style={{ marginTop: '0.5rem', fontSize: '12px', color: '#666' }}>
+                                                <strong>Conversion notes:</strong>
+                                                <ul>
+                                                    {selectedFilePreview.conversion_messages.map((message, index) => (
+                                                        <li key={index}>{message}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                         </div>

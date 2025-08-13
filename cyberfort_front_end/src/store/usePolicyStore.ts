@@ -53,6 +53,18 @@ export interface PolicyObjective {
     order: number;
 }
 
+export interface PolicyFile {
+    filename: string;
+    size: number;
+    modified: number;
+}
+
+export interface PolicyFilePreview {
+    filename: string;
+    html_content: string;
+    conversion_messages: string[];
+}
+
 export interface PolicyStore {
     // Variables
     policies: Policy[];
@@ -61,6 +73,8 @@ export interface PolicyStore {
     objectives: Objective[];
     policyFrameworks: PolicyFramework[];
     policyObjectives: PolicyObjective[];
+    policyFiles: PolicyFile[];
+    selectedFilePreview: PolicyFilePreview | null;
     loading: boolean;
     error: string | null;
 
@@ -103,6 +117,11 @@ export interface PolicyStore {
     addObjectiveToPolicy: (policy_id: string, objective_id: string, order: number) => Promise<boolean>;
     updateObjectiveOrder: (policy_id: string, objective_id: string, order: number) => Promise<boolean>;
     removeObjectiveFromPolicy: (policy_id: string, objective_id: string) => Promise<boolean>;
+
+    // Policy File management
+    fetchPolicyFiles: () => Promise<boolean>;
+    fetchPolicyFilePreview: (filename: string) => Promise<boolean>;
+    clearFilePreview: () => void;
 }
 
 const usePolicyStore = create<PolicyStore>(set => ({
@@ -113,6 +132,8 @@ const usePolicyStore = create<PolicyStore>(set => ({
     objectives: [],
     policyFrameworks: [],
     policyObjectives: [],
+    policyFiles: [],
+    selectedFilePreview: null,
     loading: false,
     error: null,
 
@@ -627,6 +648,63 @@ const usePolicyStore = create<PolicyStore>(set => ({
             });
             return false;
         }
+    },
+
+    // Fetch policy files from backend
+    fetchPolicyFiles: async () => {
+        set({loading: true, error: null});
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/files`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+            if (!response.ok) {
+                return false;
+            }
+            const data = await response.json();
+            console.log('Policy files:', data);
+            set({policyFiles: data.files || [], loading: false});
+            return true;
+        } catch (error) {
+            console.error('Error fetching policy files:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch policy files',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    // Fetch policy file preview
+    fetchPolicyFilePreview: async (filename: string) => {
+        set({loading: true, error: null});
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/policies/files/${encodeURIComponent(filename)}/preview`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+            if (!response.ok) {
+                return false;
+            }
+            const data = await response.json();
+            console.log('Policy file preview:', data);
+            set({selectedFilePreview: data, loading: false});
+            return true;
+        } catch (error) {
+            console.error('Error fetching policy file preview:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch policy file preview',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    // Clear file preview
+    clearFilePreview: () => {
+        set({selectedFilePreview: null});
     }
 }));
 

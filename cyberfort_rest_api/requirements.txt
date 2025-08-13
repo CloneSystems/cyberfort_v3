@@ -8,3 +8,4 @@ email-validator
 passlib
 python-jose[cryptography]
 python-multipart
+mammoth

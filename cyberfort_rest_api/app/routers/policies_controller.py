@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 import uuid
+import os
+import mammoth
 
 from ..repositories import policy_repository
 from ..dtos import schemas
@@ -171,4 +173,68 @@ def remove_objective_from_policy(objective: schemas.PolicyObjectiveBase, db: Ses
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred while removing objective from policy: {str(e)}"
+        )
+
+@router.get("/files")
+def get_policy_files(current_user: schemas.UserBase = Depends(get_current_active_user)):
+    """Get list of all .docx files in the policies_files directory"""
+    try:
+        policies_dir = os.path.join(os.path.dirname(__file__), "..", "policies_files")
+        policies_dir = os.path.abspath(policies_dir)
+        
+        if not os.path.exists(policies_dir):
+            return {"files": []}
+        
+        files = []
+        for filename in os.listdir(policies_dir):
+            if filename.lower().endswith('.docx'):
+                file_path = os.path.join(policies_dir, filename)
+                file_stats = os.stat(file_path)
+                files.append({
+                    "filename": filename,
+                    "size": file_stats.st_size,
+                    "modified": file_stats.st_mtime
+                })
+        
+        # Sort by filename
+        files.sort(key=lambda x: x['filename'])
+        return {"files": files}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while listing policy files: {str(e)}"
+        )
+
+@router.get("/files/{filename}/preview")
+def get_policy_file_preview(filename: str, current_user: schemas.UserBase = Depends(get_current_active_user)):
+    """Convert a .docx file to HTML for preview"""
+    try:
+        policies_dir = os.path.join(os.path.dirname(__file__), "..", "policies_files")
+        policies_dir = os.path.abspath(policies_dir)
+        file_path = os.path.join(policies_dir, filename)
+        
+        # Security check - ensure file is within policies_files directory
+        if not file_path.startswith(policies_dir):
+            raise HTTPException(status_code=400, detail="Invalid file path")
+        
+        if not os.path.exists(file_path) or not filename.lower().endswith('.docx'):
+            raise HTTPException(status_code=404, detail="File not found")
+        
+        # Convert docx to HTML using mammoth
+        with open(file_path, "rb") as docx_file:
+            result = mammoth.convert_to_html(docx_file)
+            html_content = result.value
+            messages = result.messages
+        
+        return {
+            "filename": filename,
+            "html_content": html_content,
+            "conversion_messages": [str(msg) for msg in messages]
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while previewing policy file: {str(e)}"
         )

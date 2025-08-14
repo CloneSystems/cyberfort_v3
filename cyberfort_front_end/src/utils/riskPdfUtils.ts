@@ -31,12 +31,43 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
             return false;
         };
 
-        // Helper function to add text with word wrapping
+        // Helper function to add text with word wrapping and automatic page breaks
         const addWrappedText = (text: string, x: number, y: number, maxWidth: number, fontSize: number = 10): number => {
             pdf.setFontSize(fontSize);
             const lines = pdf.splitTextToSize(text, maxWidth);
-            pdf.text(lines, x, y);
-            return y + (lines.length * (fontSize * 0.35)); // Approximate line height
+            const lineHeight = fontSize * 0.4; // Better line height calculation
+            let currentLineY = y;
+            
+            for (let i = 0; i < lines.length; i++) {
+                // Check if we need a new page for this line
+                if (currentLineY + lineHeight > pageHeight - margin) {
+                    pdf.addPage();
+                    currentLineY = margin;
+                    // Update the global currentY to track the position after page break
+                    currentY = currentLineY;
+                }
+                
+                pdf.text(lines[i], x, currentLineY);
+                currentLineY += lineHeight;
+            }
+            
+            // Update the global currentY variable
+            currentY = currentLineY;
+            return currentLineY;
+        };
+
+        // Helper function to add simple text with page break checking
+        const addText = (text: string, x: number, y: number, fontSize: number = 10): number => {
+            const lineHeight = fontSize * 0.4;
+            if (y + lineHeight > pageHeight - margin) {
+                pdf.addPage();
+                y = margin;
+                currentY = y;
+            }
+            pdf.setFontSize(fontSize);
+            pdf.text(text, x, y);
+            currentY = y + lineHeight;
+            return currentY;
         };
 
         // Add title page
@@ -56,8 +87,9 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
         for (let i = 0; i < risks.length; i++) {
             const risk = risks[i];
             
-            // Check if we need a new page for this risk (estimate ~120mm per risk)
-            checkPageBreak(120);
+            // Start each risk on a new page
+            pdf.addPage();
+            currentY = margin;
 
             // Risk header
             pdf.setFontSize(16);
@@ -132,8 +164,6 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
 
             // Risk Description
             if (risk.risk_category_description) {
-                checkPageBreak(20);
-                
                 pdf.setFont('helvetica', 'bold');
                 pdf.text('Description:', margin, currentY);
                 pdf.setFont('helvetica', 'normal');
@@ -143,8 +173,6 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
 
             // Potential Impact
             if (risk.risk_potential_impact) {
-                checkPageBreak(20);
-                
                 pdf.setFont('helvetica', 'bold');
                 pdf.text('Potential Impact:', margin, currentY);
                 pdf.setFont('helvetica', 'normal');
@@ -154,21 +182,11 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
 
             // Risk Controls
             if (risk.risk_control) {
-                checkPageBreak(20);
-                
                 pdf.setFont('helvetica', 'bold');
                 pdf.text('Risk Controls:', margin, currentY);
                 pdf.setFont('helvetica', 'normal');
                 currentY = addWrappedText(risk.risk_control, margin, currentY + 5, contentWidth);
                 currentY += 5;
-            }
-
-            // Add separator between risks (except for the last one)
-            if (i < risks.length - 1) {
-                currentY += 5;
-                pdf.setDrawColor(200, 200, 200);
-                pdf.line(margin, currentY, pageWidth - margin, currentY);
-                currentY += 15;
             }
         }
 

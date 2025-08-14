@@ -41,12 +41,43 @@ export const exportProductsToPdf = async (products: Product[], filename: string 
             }
         };
 
-        // Helper function to add text with word wrapping
+        // Helper function to add text with word wrapping and automatic page breaks
         const addWrappedText = (text: string, x: number, y: number, maxWidth: number, fontSize: number = 10): number => {
             pdf.setFontSize(fontSize);
             const lines = pdf.splitTextToSize(text, maxWidth);
-            pdf.text(lines, x, y);
-            return y + (lines.length * (fontSize * 0.35)); // Approximate line height
+            const lineHeight = fontSize * 0.4; // Better line height calculation
+            let currentLineY = y;
+            
+            for (let i = 0; i < lines.length; i++) {
+                // Check if we need a new page for this line
+                if (currentLineY + lineHeight > pageHeight - margin) {
+                    pdf.addPage();
+                    currentLineY = margin;
+                    // Update the global currentY to track the position after page break
+                    currentY = currentLineY;
+                }
+                
+                pdf.text(lines[i], x, currentLineY);
+                currentLineY += lineHeight;
+            }
+            
+            // Update the global currentY variable
+            currentY = currentLineY;
+            return currentLineY;
+        };
+
+        // Helper function to add simple text with page break checking
+        const addText = (text: string, x: number, y: number, fontSize: number = 10): number => {
+            const lineHeight = fontSize * 0.4;
+            if (y + lineHeight > pageHeight - margin) {
+                pdf.addPage();
+                y = margin;
+                currentY = y;
+            }
+            pdf.setFontSize(fontSize);
+            pdf.text(text, x, y);
+            currentY = y + lineHeight;
+            return currentY;
         };
 
         // Add title page
@@ -66,8 +97,9 @@ export const exportProductsToPdf = async (products: Product[], filename: string 
         for (let i = 0; i < products.length; i++) {
             const product = products[i];
             
-            // Check if we need a new page for this product (estimate ~80mm per product)
-            checkPageBreak(80);
+            // Start each product on a new page
+            pdf.addPage();
+            currentY = margin;
 
             // Product header
             pdf.setFontSize(16);
@@ -144,8 +176,6 @@ export const exportProductsToPdf = async (products: Product[], filename: string 
 
             // SBOM Section
             if (product.sbom) {
-                checkPageBreak(30);
-                
                 pdf.setFont('helvetica', 'bold');
                 pdf.text('Software Bill of Materials (SBOM):', margin, currentY);
                 currentY += 7;
@@ -198,14 +228,6 @@ export const exportProductsToPdf = async (products: Product[], filename: string 
                 
                 pdf.setFontSize(10); // Reset font size
                 currentY += 5;
-            }
-
-            // Add separator between products (except for the last one)
-            if (i < products.length - 1) {
-                currentY += 5;
-                pdf.setDrawColor(200, 200, 200);
-                pdf.line(margin, currentY, pageWidth - margin, currentY);
-                currentY += 15;
             }
         }
 

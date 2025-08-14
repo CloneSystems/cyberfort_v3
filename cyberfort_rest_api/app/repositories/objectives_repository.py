@@ -109,13 +109,34 @@ def get_compliance_status(db: Session, status_id: uuid.UUID):
     return db.query(models.ComplianceStatuses).filter(models.ComplianceStatuses.id == status_id).first()
 
 # Objectives Checklist functionality
-def get_chapters_with_objectives(db: Session, framework_id: uuid.UUID = None):
+def get_chapters_with_objectives(db: Session, framework_id: uuid.UUID = None, current_user: schemas.UserBase = None):
     """Get all chapters with their objectives and compliance statuses for the checklist"""
 
     if framework_id:
+        # Filter by framework_id and ensure the framework belongs to the current user's organization
+        if current_user and current_user.role_name != "super_admin":
+            # First verify the framework belongs to the user's organization
+            framework = db.query(models.Framework).filter(
+                models.Framework.id == framework_id,
+                models.Framework.organisation_id == current_user.organisation_id
+            ).first()
+            if not framework:
+                return []  # Return empty list if framework doesn't belong to user's org
+        
         chapters = db.query(models.Chapters).filter(models.Chapters.framework_id == framework_id).all()
     else:
-        chapters = db.query(models.Chapters).all()
+        # If no framework_id provided, get chapters from all frameworks of the user's organization
+        if current_user and current_user.role_name != "super_admin":
+            # Get all frameworks belonging to user's organization, then get their chapters
+            user_framework_ids = db.query(models.Framework.id).filter(
+                models.Framework.organisation_id == current_user.organisation_id
+            ).all()
+            framework_ids = [fw.id for fw in user_framework_ids]
+            chapters = db.query(models.Chapters).filter(
+                models.Chapters.framework_id.in_(framework_ids)
+            ).all() if framework_ids else []
+        else:
+            chapters = db.query(models.Chapters).all()
 
     # For each chapter, get objectives with compliance status details
     result = []

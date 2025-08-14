@@ -122,7 +122,7 @@ def get_objectives_checklist(framework_id: str = None, db: Session = Depends(get
         framework_uuid = None
         if framework_id:
             framework_uuid = uuid.UUID(framework_id)
-        chapters_with_objectives = objectives_repository.get_chapters_with_objectives(db, framework_uuid)
+        chapters_with_objectives = objectives_repository.get_chapters_with_objectives(db, framework_uuid, current_user)
         return chapters_with_objectives
     except Exception as e:
         raise HTTPException(

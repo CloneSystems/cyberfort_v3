@@ -183,7 +183,7 @@ def clone_frameworks(db: Session, framework_ids: list[str], current_user: schema
                     chapter_id=new_chapter.id,
                     requirement_description=original_objective.requirement_description,
                     objective_utilities=original_objective.objective_utilities,
-                    compliance_status_id=original_objective.compliance_status_id
+                    compliance_status_id=None  # Reset compliance status for new organization
                 )
                 db.add(new_objective)
         

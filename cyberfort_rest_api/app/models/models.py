@@ -121,6 +121,7 @@ class Policies(Base):
     status_id = Column(UUID(as_uuid=True), ForeignKey("policy_statuses.id"), nullable=False)
     body = Column(Text, nullable=True)
     company_name = Column(String(255), nullable=True)
+    organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"), nullable=False)
     created_at = Column(DateTime, default=func.now())
 
 class PolicyStatuses(Base):
@@ -178,6 +179,7 @@ class Products(Base):
     economic_operator_id = Column(UUID(as_uuid=True), ForeignKey("economic_operators.id"), nullable=False)
     product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id"), nullable=False)
     criticality_id = Column(UUID(as_uuid=True), ForeignKey("criticalities.id"), nullable=True)
+    organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"), nullable=False)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -229,6 +231,7 @@ class Risks(Base):
     residual_risk = Column(UUID(as_uuid=True), ForeignKey("risk_severity.id"), nullable=False)
     risk_severity_id = Column(UUID(as_uuid=True), ForeignKey("risk_severity.id"), nullable=False)
     risk_status_id = Column(UUID(as_uuid=True), ForeignKey("risk_status.id"), nullable=False)
+    organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"), nullable=False)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

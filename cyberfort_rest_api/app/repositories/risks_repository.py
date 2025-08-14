@@ -8,16 +8,28 @@ from app.dtos import schemas
 logger = logging.getLogger(__name__)
 
 # Risk CRUD operations
-def get_risk(db: Session, risk_id: uuid.UUID):
+def get_risk(db: Session, risk_id: uuid.UUID, current_user: schemas.UserBase = None):
     try:
-        return db.query(models.Risks).filter(models.Risks.id == risk_id).first()
+        query = db.query(models.Risks).filter(models.Risks.id == risk_id)
+        
+        # Filter by organization for non-super_admin users
+        if current_user and current_user.role_name != "super_admin":
+            query = query.filter(models.Risks.organisation_id == current_user.organisation_id)
+        
+        return query.first()
     except Exception as e:
         logger.error(f"Error getting risk with ID {risk_id}: {str(e)}")
         return None
 
-def get_risks(db: Session, skip: int = 0, limit: int = 100):
+def get_risks(db: Session, current_user: schemas.UserBase = None, skip: int = 0, limit: int = 100):
     try:
-        risks = db.query(models.Risks).offset(skip).limit(limit).all()
+        query = db.query(models.Risks)
+        
+        # Filter by organization for non-super_admin users
+        if current_user and current_user.role_name != "super_admin":
+            query = query.filter(models.Risks.organisation_id == current_user.organisation_id)
+        
+        risks = query.offset(skip).limit(limit).all()
 
         # Enhance risks with related information
         for risk in risks:
@@ -45,7 +57,7 @@ def get_risks(db: Session, skip: int = 0, limit: int = 100):
         logger.error(f"Error getting risks: {str(e)}")
         return []
 
-def create_risk(db: Session, risk: dict):
+def create_risk(db: Session, risk: dict, current_user: schemas.UserBase = None):
     try:
         db_risk = models.Risks(
             product_type_id=uuid.UUID(risk["product_type_id"]) if risk["product_type_id"] else None,
@@ -56,7 +68,8 @@ def create_risk(db: Session, risk: dict):
             likelihood=uuid.UUID(risk["likelihood"]),
             residual_risk=uuid.UUID(risk["residual_risk"]),
             risk_severity_id=uuid.UUID(risk["risk_severity_id"]),
-            risk_status_id=uuid.UUID(risk["risk_status_id"])
+            risk_status_id=uuid.UUID(risk["risk_status_id"]),
+            organisation_id=current_user.organisation_id if current_user else None
         )
         db.add(db_risk)
         db.commit()
@@ -67,9 +80,9 @@ def create_risk(db: Session, risk: dict):
         logger.error(f"Error creating risk: {str(e)}")
         return None
 
-def update_risk(db: Session, risk_id: uuid.UUID, risk: dict):
+def update_risk(db: Session, risk_id: uuid.UUID, risk: dict, current_user: schemas.UserBase = None):
     try:
-        db_risk = get_risk(db, risk_id)
+        db_risk = get_risk(db, risk_id, current_user)
         if db_risk:
             db_risk.product_type_id = uuid.UUID(risk["product_type_id"]) if risk["product_type_id"] else None
             db_risk.risk_category_name = risk["risk_category_name"]
@@ -88,9 +101,9 @@ def update_risk(db: Session, risk_id: uuid.UUID, risk: dict):
         logger.error(f"Error updating risk with ID {risk_id}: {str(e)}")
         return None
 
-def delete_risk(db: Session, risk_id: uuid.UUID):
+def delete_risk(db: Session, risk_id: uuid.UUID, current_user: schemas.UserBase = None):
     try:
-        db_risk = get_risk(db, risk_id)
+        db_risk = get_risk(db, risk_id, current_user)
         if db_risk:
             db.delete(db_risk)
             db.commit()

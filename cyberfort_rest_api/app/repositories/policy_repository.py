@@ -6,11 +6,23 @@ from app.dtos import schemas
 from sqlalchemy.orm import joinedload
 
 # Policy CRUD operations
-def get_policy(db: Session, policy_id: uuid.UUID):
-    return db.query(models.Policies).filter(models.Policies.id == policy_id).first()
+def get_policy(db: Session, policy_id: uuid.UUID, current_user: schemas.UserBase = None):
+    query = db.query(models.Policies).filter(models.Policies.id == policy_id)
+    
+    # Filter by organization for non-super_admin users
+    if current_user and current_user.role_name != "super_admin":
+        query = query.filter(models.Policies.organisation_id == current_user.organisation_id)
+    
+    return query.first()
 
-def get_policies(db: Session, skip: int = 0, limit: int = 100):
-    policies = db.query(models.Policies).offset(skip).limit(limit).all()
+def get_policies(db: Session, current_user: schemas.UserBase = None, skip: int = 0, limit: int = 100):
+    query = db.query(models.Policies)
+    
+    # Filter by organization for non-super_admin users
+    if current_user and current_user.role_name != "super_admin":
+        query = query.filter(models.Policies.organisation_id == current_user.organisation_id)
+    
+    policies = query.offset(skip).limit(limit).all()
 
     # Enhance policies with related information
     for policy in policies:
@@ -45,7 +57,7 @@ def get_policies(db: Session, skip: int = 0, limit: int = 100):
 
     return policies
 
-def create_policy(db: Session, policy: dict):
+def create_policy(db: Session, policy: dict, current_user: schemas.UserBase = None):
     # Handle company name replacement in policy body
     policy_body = policy.get("body", "")
     if policy_body and policy.get("company_name"):
@@ -56,7 +68,8 @@ def create_policy(db: Session, policy: dict):
         owner=policy["owner"],
         status_id=uuid.UUID(policy["status_id"]),
         body=policy_body,
-        company_name=policy.get("company_name")
+        company_name=policy.get("company_name"),
+        organisation_id=current_user.organisation_id if current_user else None
     )
     db.add(db_policy)
     db.commit()
@@ -74,8 +87,8 @@ def create_policy(db: Session, policy: dict):
 
     return db_policy
 
-def update_policy(db: Session, policy_id: uuid.UUID, policy: dict):
-    db_policy = get_policy(db, policy_id)
+def update_policy(db: Session, policy_id: uuid.UUID, policy: dict, current_user: schemas.UserBase = None):
+    db_policy = get_policy(db, policy_id, current_user)
     if db_policy:
         # Handle company name replacement in policy body
         policy_body = policy.get("body", "")
@@ -112,17 +125,20 @@ def update_policy(db: Session, policy_id: uuid.UUID, policy: dict):
 
     return db_policy
 
-def delete_policy(db: Session, policy_id: uuid.UUID):
+def delete_policy(db: Session, policy_id: uuid.UUID, current_user: schemas.UserBase = None):
+    # First get the policy to ensure it belongs to the user's organization
+    db_policy = get_policy(db, policy_id, current_user)
+    if not db_policy:
+        return None
+    
     # First delete related records in policy_frameworks and policy_objectives
     db.query(models.PolicyFrameworks).filter(models.PolicyFrameworks.policy_id == policy_id).delete()
     db.query(models.PolicyObjectives).filter(models.PolicyObjectives.policy_id == policy_id).delete()
     db.commit()
 
     # Then delete the policy
-    db_policy = get_policy(db, policy_id)
-    if db_policy:
-        db.delete(db_policy)
-        db.commit()
+    db.delete(db_policy)
+    db.commit()
     return db_policy
 
 # Policy Status CRUD operations

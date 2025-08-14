@@ -16,7 +16,7 @@ router = APIRouter(prefix="/policies", tags=["policies"], responses={404: {"desc
 @router.get("", response_model=List[schemas.PolicyResponse])
 def get_all_policies(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        policies = policy_repository.get_policies(db, skip=skip, limit=limit)
+        policies = policy_repository.get_policies(db, current_user, skip=skip, limit=limit)
         return policies
     except Exception as e:
         raise HTTPException(
@@ -60,7 +60,7 @@ def get_all_policy_objectives(skip: int = 0, limit: int = 100, db: Session = Dep
 @router.post("", response_model=schemas.PolicyResponse)
 def create_policy(policy: schemas.PolicyCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return policy_repository.create_policy(db=db, policy=policy.model_dump())
+        return policy_repository.create_policy(db=db, policy=policy.model_dump(), current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -71,7 +71,7 @@ def create_policy(policy: schemas.PolicyCreate, db: Session = Depends(get_db), c
 def update_policy(policy_id: str, policy: schemas.PolicyUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         policy_data = policy.model_dump()
-        return policy_repository.update_policy(db=db, policy_id=uuid.UUID(policy_id), policy=policy_data)
+        return policy_repository.update_policy(db=db, policy_id=uuid.UUID(policy_id), policy=policy_data, current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -81,7 +81,7 @@ def update_policy(policy_id: str, policy: schemas.PolicyUpdate, db: Session = De
 @router.delete("/{policy_id}")
 def delete_policy(policy_id: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        policy = policy_repository.delete_policy(db=db, policy_id=uuid.UUID(policy_id))
+        policy = policy_repository.delete_policy(db=db, policy_id=uuid.UUID(policy_id), current_user=current_user)
         if policy is None:
             raise HTTPException(status_code=404, detail="Policy not found")
         return {"message": "Policy deleted successfully"}

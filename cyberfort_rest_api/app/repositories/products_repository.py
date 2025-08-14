@@ -6,11 +6,23 @@ from app.dtos import schemas
 from sqlalchemy.orm import joinedload
 
 # Product CRUD operations
-def get_product(db: Session, product_id: uuid.UUID):
-    return db.query(models.Products).filter(models.Products.id == product_id).first()
+def get_product(db: Session, product_id: uuid.UUID, current_user: schemas.UserBase = None):
+    query = db.query(models.Products).filter(models.Products.id == product_id)
+    
+    # Filter by organization for non-super_admin users
+    if current_user and current_user.role_name != "super_admin":
+        query = query.filter(models.Products.organisation_id == current_user.organisation_id)
+    
+    return query.first()
 
-def get_products(db: Session, skip: int = 0, limit: int = 100):
-    products = db.query(models.Products).offset(skip).limit(limit).all()
+def get_products(db: Session, current_user: schemas.UserBase = None, skip: int = 0, limit: int = 100):
+    query = db.query(models.Products)
+    
+    # Filter by organization for non-super_admin users
+    if current_user and current_user.role_name != "super_admin":
+        query = query.filter(models.Products.organisation_id == current_user.organisation_id)
+    
+    products = query.offset(skip).limit(limit).all()
 
     # Enhance products with related information
     for product in products:
@@ -57,7 +69,7 @@ def get_products(db: Session, skip: int = 0, limit: int = 100):
 
     return products
 
-def create_product(db: Session, product: dict):
+def create_product(db: Session, product: dict, current_user: schemas.UserBase = None):
     criticality_id = None
     if product.get("criticality_id"):
         criticality_id = uuid.UUID(product["criticality_id"])
@@ -83,15 +95,16 @@ def create_product(db: Session, product: dict):
         product_status_id=uuid.UUID(product["product_status_id"]),
         economic_operator_id=uuid.UUID(product["economic_operator_id"]),
         product_type_id=uuid.UUID(product["product_type_id"]),
-        criticality_id=criticality_id
+        criticality_id=criticality_id,
+        organisation_id=current_user.organisation_id if current_user else None
     )
     db.add(db_product)
     db.commit()
     db.refresh(db_product)
     return db_product
 
-def update_product(db: Session, product_id: uuid.UUID, product: dict):
-    db_product = get_product(db, product_id)
+def update_product(db: Session, product_id: uuid.UUID, product: dict, current_user: schemas.UserBase = None):
+    db_product = get_product(db, product_id, current_user)
     if db_product:
         criticality_id = None
         if product.get("criticality_id"):
@@ -123,8 +136,8 @@ def update_product(db: Session, product_id: uuid.UUID, product: dict):
 
     return db_product
 
-def delete_product(db: Session, product_id: uuid.UUID):
-    db_product = get_product(db, product_id)
+def delete_product(db: Session, product_id: uuid.UUID, current_user: schemas.UserBase = None):
+    db_product = get_product(db, product_id, current_user)
     if db_product:
         db.delete(db_product)
         db.commit()

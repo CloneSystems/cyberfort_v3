@@ -14,7 +14,7 @@ router = APIRouter(prefix="/products", tags=["products"], responses={404: {"desc
 @router.get("", response_model=List[schemas.ProductResponse])
 def get_all_products(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        products = products_repository.get_products(db, skip=skip, limit=limit)
+        products = products_repository.get_products(db, current_user, skip=skip, limit=limit)
         return products
     except Exception as e:
         raise HTTPException(
@@ -69,7 +69,7 @@ def get_all_criticalities(skip: int = 0, limit: int = 100, db: Session = Depends
 @router.post("", response_model=schemas.ProductResponse)
 def create_product(product: schemas.ProductCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return products_repository.create_product(db=db, product=product.model_dump())
+        return products_repository.create_product(db=db, product=product.model_dump(), current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -80,7 +80,7 @@ def create_product(product: schemas.ProductCreate, db: Session = Depends(get_db)
 def update_product(product_id: str, product: schemas.ProductUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         product_data = product.model_dump()
-        return products_repository.update_product(db=db, product_id=uuid.UUID(product_id), product=product_data)
+        return products_repository.update_product(db=db, product_id=uuid.UUID(product_id), product=product_data, current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -90,7 +90,7 @@ def update_product(product_id: str, product: schemas.ProductUpdate, db: Session 
 @router.delete("/{product_id}")
 def delete_product(product_id: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        product = products_repository.delete_product(db=db, product_id=uuid.UUID(product_id))
+        product = products_repository.delete_product(db=db, product_id=uuid.UUID(product_id), current_user=current_user)
         if product is None:
             raise HTTPException(status_code=404, detail="Product not found")
         return {"message": "Product deleted successfully"}

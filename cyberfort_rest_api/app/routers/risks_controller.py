@@ -14,7 +14,7 @@ router = APIRouter(prefix="/risks", tags=["risks"], responses={404: {"descriptio
 @router.get("", response_model=List[schemas.RiskResponse])
 def get_all_risks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        risks = risks_repository.get_risks(db, skip=skip, limit=limit)
+        risks = risks_repository.get_risks(db, current_user, skip=skip, limit=limit)
         return risks
     except Exception as e:
         raise HTTPException(
@@ -59,7 +59,7 @@ def get_risk_statuses(skip: int = 0, limit: int = 100, db: Session = Depends(get
 @router.post("", response_model=schemas.RiskResponse)
 def create_risk(risk: schemas.RiskCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return risks_repository.create_risk(db=db, risk=risk.model_dump())
+        return risks_repository.create_risk(db=db, risk=risk.model_dump(), current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -70,7 +70,7 @@ def create_risk(risk: schemas.RiskCreate, db: Session = Depends(get_db), current
 def update_risk(risk_id: str, risk: schemas.RiskUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         risk_data = risk.model_dump()
-        return risks_repository.update_risk(db=db, risk_id=uuid.UUID(risk_id), risk=risk_data)
+        return risks_repository.update_risk(db=db, risk_id=uuid.UUID(risk_id), risk=risk_data, current_user=current_user)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -80,7 +80,7 @@ def update_risk(risk_id: str, risk: schemas.RiskUpdate, db: Session = Depends(ge
 @router.delete("/{risk_id}")
 def delete_risk(risk_id: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        risk = risks_repository.delete_risk(db=db, risk_id=uuid.UUID(risk_id))
+        risk = risks_repository.delete_risk(db=db, risk_id=uuid.UUID(risk_id), current_user=current_user)
         if risk is None:
             raise HTTPException(status_code=404, detail="Risk not found")
         return {"message": "Risk deleted successfully"}

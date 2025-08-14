@@ -138,6 +138,7 @@ def create_answers_for_assessment(db: Session, framework_id: uuid.UUID, assessme
                           .join(models.Question, models.FrameworkQuestion.question_id == models.Question.id)
                           .filter(models.FrameworkQuestion.framework_id == framework_id,
                                  models.Question.assessment_type_id == assessment_type_id)
+                          .order_by(models.FrameworkQuestion.order)
                           .all())
     
     for framework_question in framework_questions:
@@ -177,8 +178,10 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
             models.Question.description,
             models.Question.mandatory,
             models.AssessmentType.type_name,
-            models.Policies.title
+            models.Policies.title,
+            models.FrameworkQuestion.order
         )
+        .order_by(models.FrameworkQuestion.order)
         .all()
     )
 

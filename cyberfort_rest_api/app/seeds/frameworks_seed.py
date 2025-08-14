@@ -120,6 +120,10 @@ class FrameworksSeed(BaseSeed):
                     "order": i + 1
                 }
             )
+            # Ensure the order is set correctly even if the record already existed
+            if not created and framework_question.order != i + 1:
+                framework_question.order = i + 1
+                self.db.commit()
 
         # CRA Audit Questions
         cra_audit_questions_data = [
@@ -253,6 +257,10 @@ class FrameworksSeed(BaseSeed):
                     "order": audit_start_order + i  # Start after conformity questions
                 }
             )
+            # Ensure the order is set correctly even if the record already existed
+            if not created and framework_question.order != audit_start_order + i:
+                framework_question.order = audit_start_order + i
+                self.db.commit()
 
         # Create CRA Chapters and Objectives
         cra_chapters_objectives_data = [

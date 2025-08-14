@@ -28,11 +28,13 @@ def get_all_questions_for_frameworks(db: Session, framework_ids: schemas.Framewo
             models.Question.text.label("question_text"),
             models.Question.mandatory.label("is_question_mandatory"),
             models.AssessmentType.type_name.label("assessment_type"),
+            models.FrameworkQuestion.order.label("order"),
         )
         .join(models.FrameworkQuestion, models.Framework.id == models.FrameworkQuestion.framework_id)
         .join(models.Question, models.FrameworkQuestion.question_id == models.Question.id)
         .join(models.AssessmentType, models.Question.assessment_type_id == models.AssessmentType.id)
         .filter(models.Framework.id.in_(framework_ids.framework_ids))
+        .order_by(models.FrameworkQuestion.order)
         .all()
     )
 

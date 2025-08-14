@@ -57,7 +57,27 @@ def get_objective(db: Session, objective_id: uuid.UUID):
     return db.query(models.Objectives).filter(models.Objectives.id == objective_id).first()
 
 def get_objectives(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Objectives).offset(skip).limit(limit).all()
+    try:
+        # Use JOIN to get objectives with chapter names in one query
+        objectives_with_chapters = db.query(
+            models.Objectives,
+            models.Chapters.title.label('chapter_title')
+        ).join(
+            models.Chapters, models.Objectives.chapter_id == models.Chapters.id
+        ).offset(skip).limit(limit).all()
+        
+        # Convert to list of objectives with chapter_name attribute
+        objectives = []
+        for obj_tuple in objectives_with_chapters:
+            objective = obj_tuple[0]  # The Objectives object
+            chapter_title = obj_tuple[1]  # The chapter title
+            objective.chapter_name = chapter_title
+            objectives.append(objective)
+        
+        return objectives
+    except Exception as e:
+        logger.error(f"Error getting objectives: {str(e)}")
+        return []
 
 def create_objective(db: Session, objective: dict):
     compliance_status_id = None
@@ -215,10 +235,23 @@ def get_objectives_by_framework_ids(db: Session, framework_ids: List[uuid.UUID],
         
         chapter_ids = [chapter.id for chapter in chapters]
         
-        # Get objectives for these chapters
-        objectives = db.query(models.Objectives).filter(
+        # Get objectives with chapter names using JOIN
+        objectives_with_chapters = db.query(
+            models.Objectives,
+            models.Chapters.title.label('chapter_title')
+        ).join(
+            models.Chapters, models.Objectives.chapter_id == models.Chapters.id
+        ).filter(
             models.Objectives.chapter_id.in_(chapter_ids)
         ).all()
+        
+        # Convert to list of objectives with chapter_name attribute
+        objectives = []
+        for obj_tuple in objectives_with_chapters:
+            objective = obj_tuple[0]  # The Objectives object
+            chapter_title = obj_tuple[1]  # The chapter title
+            objective.chapter_name = chapter_title
+            objectives.append(objective)
         
         return objectives
     except Exception as e:

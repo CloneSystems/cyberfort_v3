@@ -264,7 +264,7 @@ const PolicyRegistrationPage = () => {
     }));
 
     const objectiveOptions = objectives.map(objective => ({
-        label: objective.title,
+        label: objective.chapter_name ? `${objective.chapter_name} - ${objective.title}` : objective.title,
         value: objective.id
     }));
 

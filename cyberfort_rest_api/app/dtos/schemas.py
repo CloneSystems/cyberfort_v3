@@ -337,8 +337,9 @@ class ObjectiveResponse(BaseModel):
     compliance_status_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
-    # Additional field for UI display
+    # Additional fields for UI display
     compliance_status: Optional[str] = None
+    chapter_name: Optional[str] = None
 
     class Config:
         orm_mode = True

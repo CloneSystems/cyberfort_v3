@@ -42,6 +42,8 @@ export interface Objective {
     objective_utilities: string | null;
     created_at: string;
     updated_at: string;
+    // Additional field for UI display
+    chapter_name?: string;
 }
 
 export interface PolicyFramework {

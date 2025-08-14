@@ -7,6 +7,7 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
     // Extract distinct values for filtering
     const distinctTitles = [...new Set(policies.map(policy => policy.title))];
     const distinctStatuses = [...new Set(policies.map(policy => policy.status).filter(Boolean))];
+    const distinctOrganisations = [...new Set(policies.map(policy => policy.organisation_name).filter(Boolean))];
     const distinctFrameworks = [...new Set(policies.flatMap(policy => policy.frameworks || []))];
     const distinctObjectives = [...new Set(policies.flatMap(policy => policy.objectives || []))];
 
@@ -19,6 +20,11 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
     const statusFilter = distinctStatuses.map(status => ({
         text: status,
         value: status,
+    }));
+
+    const organisationFilter = distinctOrganisations.map(org => ({
+        text: org,
+        value: org,
     }));
 
     return [
@@ -57,6 +63,21 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
                 const aStatus = a.status || '';
                 const bStatus = b.status || '';
                 return aStatus.localeCompare(bStatus);
+            },
+            render: (text) => text || '-',
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'Organisation',
+            dataIndex: 'organisation_name',
+            key: 'organisation_name',
+            showSorterTooltip: { target: 'full-header' },
+            filters: organisationFilter,
+            onFilter: (value, record) => record.organisation_name?.indexOf(value as string) === 0,
+            sorter: (a, b) => {
+                const aOrg = a.organisation_name || '';
+                const bOrg = b.organisation_name || '';
+                return aOrg.localeCompare(bOrg);
             },
             render: (text) => text || '-',
             sortDirections: ['descend', 'ascend'],

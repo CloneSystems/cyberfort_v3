@@ -46,6 +46,7 @@ export interface Product {
     economic_operator_id: string;
     product_type_id: string;
     criticality_id?: string;
+    organisation_id?: string;
     created_at: string;
     updated_at: string;
     // Additional fields for UI display
@@ -53,6 +54,7 @@ export interface Product {
     economic_operator?: string;
     product_type?: string;
     criticality?: string;
+    organisation_name?: string;
 }
 
 export interface ProductStore {

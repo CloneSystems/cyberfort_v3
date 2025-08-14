@@ -34,6 +34,11 @@ def get_risks(db: Session, current_user: schemas.UserBase = None, skip: int = 0,
         # Enhance risks with related information
         for risk in risks:
             try:
+                # Get organization name
+                organization = db.query(models.Organisations).filter(models.Organisations.id == risk.organisation_id).first()
+                if organization:
+                    risk.organisation_name = organization.name
+
                 # Get product type
                 product_type = db.query(models.ProductTypes).filter(models.ProductTypes.id == risk.product_type_id).first()
                 if product_type:

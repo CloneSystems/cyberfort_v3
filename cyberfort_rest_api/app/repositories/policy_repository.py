@@ -31,6 +31,11 @@ def get_policies(db: Session, current_user: schemas.UserBase = None, skip: int =
         if status:
             policy.status = status.status
 
+        # Get organization name
+        organization = db.query(models.Organisations).filter(models.Organisations.id == policy.organisation_id).first()
+        if organization:
+            policy.organisation_name = organization.name
+
         # Get related frameworks
         policy_frameworks = db.query(models.PolicyFrameworks).filter(
             models.PolicyFrameworks.policy_id == policy.id

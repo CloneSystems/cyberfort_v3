@@ -11,6 +11,7 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
     const distinctOperators = [...new Set(products.map(product => product.economic_operator).filter(Boolean))];
     const distinctTypes = [...new Set(products.map(product => product.product_type).filter(Boolean))];
     const distinctCriticalities = [...new Set(products.map(product => product.criticality).filter(Boolean))];
+    const distinctOrganisations = [...new Set(products.map(product => product.organisation_name).filter(Boolean))];
 
     // Create filters array from distinct values
     const nameFilter = distinctNames.map(name => ({
@@ -41,6 +42,11 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
     const criticalityFilter = distinctCriticalities.map(criticality => ({
         text: criticality,
         value: criticality,
+    }));
+
+    const organisationFilter = distinctOrganisations.map(org => ({
+        text: org,
+        value: org,
     }));
 
     return [
@@ -120,6 +126,21 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
                 const aCriticality = a.criticality || '';
                 const bCriticality = b.criticality || '';
                 return aCriticality.localeCompare(bCriticality);
+            },
+            render: (text) => text || '-',
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'Organisation',
+            dataIndex: 'organisation_name',
+            key: 'organisation_name',
+            showSorterTooltip: { target: 'full-header' },
+            filters: organisationFilter,
+            onFilter: (value, record) => record.organisation_name?.indexOf(value as string) === 0,
+            sorter: (a, b) => {
+                const aOrg = a.organisation_name || '';
+                const bOrg = b.organisation_name || '';
+                return aOrg.localeCompare(bOrg);
             },
             render: (text) => text || '-',
             sortDirections: ['descend', 'ascend'],

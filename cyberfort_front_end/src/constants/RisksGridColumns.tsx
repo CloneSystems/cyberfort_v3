@@ -11,6 +11,7 @@ export const RisksGridColumns = (): TableColumnsType<Risk> => {
     const distinctSeverities = [...new Set(risks.map(risk => risk.risk_severity).filter(Boolean))];
     const distinctLikelihoods = [...new Set(risks.map(risk => risk.likelihood).filter(Boolean))];
     const distinctResidualRisks = [...new Set(risks.map(risk => risk.residual_risk).filter(Boolean))];
+    const distinctOrganisations = [...new Set(risks.map(risk => risk.organisation_name).filter(Boolean))];
 
     // Create filters array from distinct values
     const categoryFilter = distinctCategories.map(category => ({
@@ -41,6 +42,11 @@ export const RisksGridColumns = (): TableColumnsType<Risk> => {
     const residualRiskFilter = distinctResidualRisks.map(residualRisk => ({
         text: residualRisk,
         value: residualRisk,
+    }));
+
+    const organisationFilter = distinctOrganisations.map(org => ({
+        text: org,
+        value: org,
     }));
 
     return [
@@ -177,6 +183,21 @@ export const RisksGridColumns = (): TableColumnsType<Risk> => {
                 const severity = riskSeverities.find(s => s.id === text);
                 return severity?.risk_severity_name || text || '-';
             },
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'Organisation',
+            dataIndex: 'organisation_name',
+            key: 'organisation_name',
+            showSorterTooltip: { target: 'full-header' },
+            filters: organisationFilter,
+            onFilter: (value, record) => record.organisation_name?.indexOf(value as string) === 0,
+            sorter: (a, b) => {
+                const aOrg = a.organisation_name || '';
+                const bOrg = b.organisation_name || '';
+                return aOrg.localeCompare(bOrg);
+            },
+            render: (text) => text || '-',
             sortDirections: ['descend', 'ascend'],
         },
         {

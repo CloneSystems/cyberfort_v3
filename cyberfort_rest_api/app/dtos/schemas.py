@@ -396,6 +396,7 @@ class ProductResponse(BaseModel):
     economic_operator_id: uuid.UUID
     product_type_id: uuid.UUID
     criticality_id: Optional[uuid.UUID] = None
+    organisation_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
     # Additional fields for UI display
@@ -403,6 +404,7 @@ class ProductResponse(BaseModel):
     economic_operator: Optional[str] = None
     product_type: Optional[str] = None
     criticality: Optional[str] = None
+    organisation_name: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -512,12 +514,14 @@ class RiskResponse(BaseModel):
     residual_risk: uuid.UUID
     risk_severity_id: uuid.UUID
     risk_status_id: uuid.UUID
+    organisation_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
     # Additional fields for UI display
     product_type: Optional[str] = None
     risk_severity: Optional[str] = None
     risk_status: Optional[str] = None
+    organisation_name: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -597,9 +601,11 @@ class PolicyResponse(BaseModel):
     status_id: uuid.UUID
     body: Optional[str] = None
     company_name: Optional[str] = None
+    organisation_id: Optional[uuid.UUID] = None
     created_at: datetime
     # Additional fields for UI display
     status: Optional[str] = None
+    organisation_name: Optional[str] = None
     frameworks: Optional[List[str]] = None
     objectives: Optional[List[str]] = None
 

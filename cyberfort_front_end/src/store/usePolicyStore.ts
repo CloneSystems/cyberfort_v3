@@ -15,9 +15,11 @@ export interface Policy {
     status_id: string;
     body: string | null;
     company_name: string | null;
+    organisation_id?: string;
     created_at: string;
     // Additional fields for UI display
     status?: string;
+    organisation_name?: string;
     frameworks?: string[];
     objectives?: string[];
 }

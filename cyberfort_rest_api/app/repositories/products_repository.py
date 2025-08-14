@@ -31,6 +31,11 @@ def get_products(db: Session, current_user: schemas.UserBase = None, skip: int =
         if status:
             product.product_status = status.status
 
+        # Get organization name
+        organization = db.query(models.Organisations).filter(models.Organisations.id == product.organisation_id).first()
+        if organization:
+            product.organisation_name = organization.name
+
         # Get economic operator
         operator = db.query(models.EconomicOperators).filter(models.EconomicOperators.id == product.economic_operator_id).first()
         if operator:

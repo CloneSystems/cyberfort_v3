@@ -38,12 +38,14 @@ export interface Risk {
     residual_risk: string;
     risk_severity_id: string;
     risk_status_id: string;
+    organisation_id?: string;
     created_at: string;
     updated_at: string;
     // Additional fields for UI display
     product_type?: string;
     risk_severity?: string;
     risk_status?: string;
+    organisation_name?: string;
 }
 
 export interface RiskStore {

@@ -19,6 +19,7 @@ const PolicyRegistrationPage = () => {
         fetchPolicyStatuses,
         fetchFrameworks,
         fetchObjectives,
+        fetchObjectivesByFrameworks,
         fetchPolicyFiles,
         fetchPolicyFilePreview,
         clearFilePreview,
@@ -58,6 +59,21 @@ const PolicyRegistrationPage = () => {
         };
         fetchData();
     }, [fetchPolicyStatuses, fetchPolicies, fetchPolicyFiles]);
+
+    // Handle framework selection change - fetch objectives when frameworks are selected
+    const handleFrameworkChange = async (values: string[]) => {
+        setFrameworkIds(values);
+        // Clear current objective selection when frameworks change
+        setObjectiveIds([]);
+        
+        // Fetch objectives for selected frameworks
+        if (values.length > 0) {
+            await fetchObjectivesByFrameworks(values);
+        } else {
+            // Clear objectives when no frameworks selected
+            await fetchObjectivesByFrameworks([]);
+        }
+    };
 
     // Handle form submission
     const handleSave = async () => {
@@ -301,8 +317,13 @@ const PolicyRegistrationPage = () => {
                                                 .filter(framework => record.frameworks?.includes(framework.name))
                                                 .map(framework => framework.id);
                                             setFrameworkIds(selectedFrameworkIds);
+                                            // Fetch objectives for selected frameworks
+                                            if (selectedFrameworkIds.length > 0) {
+                                                fetchObjectivesByFrameworks(selectedFrameworkIds);
+                                            }
                                         } else {
                                             setFrameworkIds([]);
+                                            fetchObjectivesByFrameworks([]);
                                         }
 
                                         if (record.objectives) {
@@ -338,7 +359,7 @@ const PolicyRegistrationPage = () => {
                                     mode="multiple"
                                     style={{ width: '22%', height: '41px', position:'relative', top:'1px', marginRight: '10px' }}
                                     placeholder="Framework(s)"
-                                    onChange={(values) => setFrameworkIds(values)}
+                                    onChange={handleFrameworkChange}
                                     options={frameworkOptions}
                                     filterOption={filterOption}
                                     value={frameworkIds}
@@ -351,6 +372,7 @@ const PolicyRegistrationPage = () => {
                                     options={objectiveOptions}
                                     filterOption={filterOption}
                                     value={objectiveIds}
+                                    disabled={frameworkIds.length === 0}
                                 />
                                 <button
                                     className="add-button"

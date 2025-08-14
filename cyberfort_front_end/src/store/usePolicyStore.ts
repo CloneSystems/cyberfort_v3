@@ -85,6 +85,7 @@ export interface PolicyStore {
     fetchPolicyStatuses: () => Promise<boolean>;
     fetchFrameworks: () => Promise<boolean>;
     fetchObjectives: () => Promise<boolean>;
+    fetchObjectivesByFrameworks: (frameworkIds: string[]) => Promise<boolean>;
     fetchPolicyFrameworks: () => Promise<boolean>;
     fetchPolicyObjectives: () => Promise<boolean>;
 
@@ -278,6 +279,38 @@ const usePolicyStore = create<PolicyStore>(set => ({
             console.error('Error fetching objectives:', error);
             set({
                 error: error instanceof Error ? error.message : 'Failed to fetch objectives',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    // Fetch objectives by framework IDs
+    fetchObjectivesByFrameworks: async (frameworkIds: string[]) => {
+        set({loading: true, error: null});
+        try {
+            if (frameworkIds.length === 0) {
+                set({objectives: [], loading: false});
+                return true;
+            }
+            
+            const frameworkIdsParam = frameworkIds.join(',');
+            const response = await fetch(`${cyberfort_back_end_rest_api}/objectives/by_frameworks?framework_ids=${frameworkIdsParam}`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+            if (!response.ok) {
+                return false;
+            }
+            const data = await response.json();
+            console.log('Objectives by frameworks:', data);
+            set({objectives: data, loading: false});
+            return true;
+        } catch (error) {
+            console.error('Error fetching objectives by frameworks:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch objectives by frameworks',
                 loading: false
             });
             return false;

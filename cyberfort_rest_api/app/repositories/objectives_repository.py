@@ -1,8 +1,12 @@
 # objectives_repository.py
 from sqlalchemy.orm import Session
 import uuid
+import logging
+from typing import List
 from app.models import models
 from app.dtos import schemas
+
+logger = logging.getLogger(__name__)
 
 # Chapter CRUD operations
 def get_chapter(db: Session, chapter_id: uuid.UUID):
@@ -180,3 +184,43 @@ def get_chapters_with_objectives(db: Session, framework_id: uuid.UUID = None, cu
         result.append(chapter_data)
 
     return result
+
+def get_objectives_by_framework_ids(db: Session, framework_ids: List[uuid.UUID], current_user: schemas.UserBase = None):
+    """Get objectives for specific framework IDs"""
+    try:
+        if not framework_ids:
+            return []
+        
+        # Filter by organization for non-super_admin users
+        if current_user and current_user.role_name != "super_admin":
+            # Verify all frameworks belong to the user's organization
+            user_frameworks = db.query(models.Framework.id).filter(
+                models.Framework.id.in_(framework_ids),
+                models.Framework.organisation_id == current_user.organisation_id
+            ).all()
+            verified_framework_ids = [fw.id for fw in user_frameworks]
+        else:
+            verified_framework_ids = framework_ids
+        
+        if not verified_framework_ids:
+            return []
+        
+        # Get chapters for the verified frameworks
+        chapters = db.query(models.Chapters).filter(
+            models.Chapters.framework_id.in_(verified_framework_ids)
+        ).all()
+        
+        if not chapters:
+            return []
+        
+        chapter_ids = [chapter.id for chapter in chapters]
+        
+        # Get objectives for these chapters
+        objectives = db.query(models.Objectives).filter(
+            models.Objectives.chapter_id.in_(chapter_ids)
+        ).all()
+        
+        return objectives
+    except Exception as e:
+        logger.error(f"Error getting objectives by framework IDs: {str(e)}")
+        return []

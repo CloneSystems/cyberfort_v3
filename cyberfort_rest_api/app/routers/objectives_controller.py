@@ -129,3 +129,20 @@ def get_objectives_checklist(framework_id: str = None, db: Session = Depends(get
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred while fetching objectives checklist: {str(e)}"
         )
+
+@router.get("/by_frameworks", response_model=List[schemas.ObjectiveResponse])
+def get_objectives_by_frameworks(framework_ids: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    try:
+        # Parse comma-separated framework IDs
+        framework_uuid_list = []
+        if framework_ids:
+            for framework_id in framework_ids.split(','):
+                framework_uuid_list.append(uuid.UUID(framework_id.strip()))
+        
+        objectives = objectives_repository.get_objectives_by_framework_ids(db, framework_uuid_list, current_user)
+        return objectives
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while fetching objectives by frameworks: {str(e)}"
+        )

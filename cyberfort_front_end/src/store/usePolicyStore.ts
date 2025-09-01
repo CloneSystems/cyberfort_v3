@@ -22,6 +22,7 @@ export interface Policy {
     organisation_name?: string;
     frameworks?: string[];
     objectives?: string[];
+    chapters?: string[];
 }
 
 export interface Framework {
@@ -188,11 +189,18 @@ const usePolicyStore = create<PolicyStore>(set => ({
                     .filter(objective => relatedObjectiveIds.includes(objective.id))
                     .map(objective => objective.title);
 
-                // Return policy with added frameworks and objectives
+                // Find related chapters from objectives
+                const relatedChapters = [...new Set(state.objectives
+                    .filter(objective => relatedObjectiveIds.includes(objective.id))
+                    .map(objective => objective.chapter_name)
+                    .filter(Boolean))];
+
+                // Return policy with added frameworks, objectives, and chapters
                 return {
                     ...policy,
                     frameworks: relatedFrameworks,
-                    objectives: relatedObjectives
+                    objectives: relatedObjectives,
+                    chapters: relatedChapters
                 };
             });
 

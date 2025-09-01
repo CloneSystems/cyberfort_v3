@@ -10,6 +10,7 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
     const distinctOrganisations = [...new Set(policies.map(policy => policy.organisation_name).filter(Boolean))];
     const distinctFrameworks = [...new Set(policies.flatMap(policy => policy.frameworks || []))];
     const distinctObjectives = [...new Set(policies.flatMap(policy => policy.objectives || []))];
+    const distinctChapters = [...new Set(policies.flatMap(policy => policy.chapters || []))];
 
     // Create filters array from distinct values
     const titleFilter = distinctTitles.map(title => ({
@@ -88,6 +89,14 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
             key: 'frameworks',
             showSorterTooltip: { target: 'full-header' },
             render: (frameworks) => frameworks ? frameworks.join(', ') : '-',
+            sortDirections: ['descend', 'ascend'],
+        },
+        {
+            title: 'Chapters',
+            dataIndex: 'chapters',
+            key: 'chapters',
+            showSorterTooltip: { target: 'full-header' },
+            render: (chapters) => chapters ? chapters.join(', ') : '-',
             sortDirections: ['descend', 'ascend'],
         },
         {

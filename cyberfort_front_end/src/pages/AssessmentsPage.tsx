@@ -276,7 +276,7 @@ const AssessmentsPage = () => {
                     </h3>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
                             <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} />
-                            <Select className='standard-dropdown' onChange={onAssessmentTypeChange} showSearch placeholder="Type" filterOption={filterOption} options={assessmentType_options} value={selectedAssessmentType} />
+                            <Select className='standard-dropdown' onChange={onAssessmentTypeChange} showSearch placeholder="Type" filterOption={filterOption} options={assessmentType_options} />
                             <Select className='standard-dropdown' onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
                             {showElement && <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
                             {showElement && <div style={{ paddingBottom: '15px' }}>

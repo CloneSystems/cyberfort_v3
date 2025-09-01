@@ -110,7 +110,7 @@ export const AssessmentGridColumns = (): TableColumnsType<AssessmentTableType> =
             title: 'Progress',
             dataIndex: 'progress',
             key: 'progress',
-            render: (progress) => `${progress}%`,
+            render: (progress) => `${progress.toFixed(2)}%`,
             sorter: (a, b) => a.progress - b.progress,
             showSorterTooltip: { target: 'full-header' },
             sortDirections: ['descend', 'ascend'],

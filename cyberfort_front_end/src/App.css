@@ -585,8 +585,8 @@
 }
 
 .standard-input{
-    height: 39px;
-    min-height: 39px;
+    height: 40px;
+    min-height: 40px;
     width: 20%;
     min-width: 150px;
     flex: 1 1 150px;
@@ -602,6 +602,10 @@
 .standard-input::placeholder{
     color: #cccccc;
     font-size: 14px;
+}
+
+textarea.standard-input::placeholder {
+    padding-top: 8px;
 }
 
 .standard-item-row-container{
@@ -722,7 +726,16 @@
 }
 
 .standard-dropdown.ant-select .ant-select-selector {
+    height: 40px !important;
     border-radius: 0.5rem !important;
+}
+
+.standard-dropdown.ant-select .ant-select-selection-placeholder {
+    font-size: 14px !important;
+}
+
+.standard-dropdown.ant-select .ant-select-selection-search-input {
+    height: 38px !important;
 }
 
 .framework-dropdown.ant-select .ant-select-selection-search-input,

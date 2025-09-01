@@ -393,13 +393,15 @@ const ProductRegistrationPage = () => {
                             style={{ width: '1200px', minWidth: '300px' }}
                         />
                     </div>
-                    <textarea
-                        className="standard-input"
-                        placeholder="SBOM (Software Bill of Materials)"
-                        value={sbom}
-                        onChange={(e) => setSbom(e.target.value)}
-                        style={{ width: '1150px', height: '300px', resize: 'none' }}
-                    />
+                    <div className='standard-item-row-container'>
+                        <textarea
+                            className="standard-input"
+                            placeholder="SBOM (Software Bill of Materials)"
+                            value={sbom}
+                            onChange={(e) => setSbom(e.target.value)}
+                            style={{ width: '100%', height: '300px', resize: 'none' }}
+                        />
+                    </div>
                     <div className='simple-item-row-container'>
                         <button
                             className="add-button"

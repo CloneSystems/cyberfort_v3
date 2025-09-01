@@ -327,33 +327,6 @@ const RiskRegistrationPage = () => {
                             filterOption={(input, option) => (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())}
                             value={productTypeId}
                         />
-                        <AutoComplete
-                            className='standard-dropdown'
-                            options={filteredRiskCategories}
-                            placeholder="Risk Category"
-                            filterOption={filterOption}
-                            value={riskCategoryName}
-                            onChange={(value) => setRiskCategoryName(value)}
-                            onSelect={handleRiskCategorySelect}
-                        />
-                        <AutoComplete
-                            className='standard-dropdown'
-                            placeholder="Description"
-                            value={riskDescription}
-                            onChange={(value) => setRiskDescription(value)}
-                        />
-                        <AutoComplete
-                            className='standard-dropdown'
-                            placeholder="Potential Impact"
-                            value={potentialImpact}
-                            onChange={(value) => setPotentialImpact(value)}
-                        />
-                        <AutoComplete
-                            className='standard-dropdown'
-                            placeholder="Controls"
-                            value={controls}
-                            onChange={(value) => setControls(value)}
-                        />
                         <Select
                             showSearch
                             className='standard-dropdown'
@@ -389,6 +362,41 @@ const RiskRegistrationPage = () => {
                             options={severityOptions}
                             filterOption={(input, option) => (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())}
                             value={residualRiskId}
+                        />
+                    </div>
+                    <div className='standard-item-row-container' style={{ marginTop: '0.5rem' }}>
+                        <AutoComplete
+                            className='standard-dropdown'
+                            options={filteredRiskCategories}
+                            placeholder="Risk Category"
+                            filterOption={filterOption}
+                            value={riskCategoryName}
+                            onChange={(value) => setRiskCategoryName(value)}
+                            onSelect={handleRiskCategorySelect}
+                            style={{ width: '400px !important', minWidth: '400px !important' }}
+                        />
+                        <AutoComplete
+                            className='standard-dropdown'
+                            placeholder="Description"
+                            value={riskDescription}
+                            onChange={(value) => setRiskDescription(value)}
+                            style={{ width: '400px !important', minWidth: '400px !important' }}
+                        />
+                    </div>
+                    <div className='standard-item-row-container' style={{ marginTop: '0.5rem' }}>
+                        <AutoComplete
+                            className='standard-dropdown'
+                            placeholder="Potential Impact"
+                            value={potentialImpact}
+                            onChange={(value) => setPotentialImpact(value)}
+                            style={{ width: '400px !important', minWidth: '400px !important' }}
+                        />
+                        <AutoComplete
+                            className='standard-dropdown'
+                            placeholder="Controls"
+                            value={controls}
+                            onChange={(value) => setControls(value)}
+                            style={{ width: '400px !important', minWidth: '400px !important' }}
                         />
                     </div>
                     <div className='simple-item-row-container'>

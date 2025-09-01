@@ -1,5 +1,5 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, Select, Table, notification} from "antd";
+import {Menu, Select, Table, notification, Tooltip} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import useProductStore from "../store/useProductStore.ts";
 import {useEffect, useState} from "react";
@@ -196,7 +196,11 @@ const ProductRegistrationPage = () => {
         label: <span>{criticality.label}</span>,
         title: criticality.label,
         options: criticality.options.map(option => ({
-            label: <span>{option.value}</span>,
+            label: (
+                <Tooltip title={option.value} placement="topLeft">
+                    <span>{option.value}</span>
+                </Tooltip>
+            ),
             value: `${criticality.id}:${option.id}`
         }))
     }));

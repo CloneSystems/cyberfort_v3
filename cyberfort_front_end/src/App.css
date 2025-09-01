@@ -805,3 +805,24 @@ textarea.standard-input::placeholder {
     color: #999;
     letter-spacing: 0.5px;
 }
+
+/* UserManagementPage field consistency fixes */
+.page-content .ant-select .ant-select-selector {
+    height: 40px !important;
+    border-radius: 0.5rem !important;
+}
+
+.page-content .ant-select .ant-select-selection-placeholder {
+    font-size: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 38px !important;
+}
+
+.page-content .framework-input {
+    height: 40px !important;
+}
+
+.page-content .framework-input::placeholder {
+    font-size: 14px !important;
+}

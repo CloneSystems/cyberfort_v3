@@ -582,6 +582,7 @@
 
 .param-input::placeholder{
     color: #cccccc;
+    font-size: 14px;
 }
 
 .standard-input{
@@ -723,6 +724,9 @@ textarea.standard-input::placeholder {
 .framework-dropdown.ant-select .ant-select-selection-placeholder,
 .question-input.ant-select .ant-select-selection-placeholder {
     font-size: 14px !important;
+    line-height: 38px !important;
+    padding-left: 12px !important;
+    margin: 0 0 5px 0 !important;
 }
 
 .standard-dropdown.ant-select .ant-select-selector {

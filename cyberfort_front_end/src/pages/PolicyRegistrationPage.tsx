@@ -346,57 +346,63 @@ const PolicyRegistrationPage = () => {
                     <div className={'flex-row-wrap-space'} style={{marginTop:'1rem'}}>
                         <div className={'left_area'}>
                             <div>
-                                <Select
-                                    showSearch
-                                    style={{ width: '22%', height: '41px', marginRight: '10px' }}
-                                    placeholder="Status"
-                                    onChange={(value) => setStatusId(value)}
-                                    options={statusOptions}
-                                    filterOption={filterOption}
-                                    value={statusId}
-                                />
-                                <Select
-                                    mode="multiple"
-                                    style={{ width: '22%', height: '41px', position:'relative', top:'1px', marginRight: '10px' }}
-                                    placeholder="Framework(s)"
-                                    onChange={handleFrameworkChange}
-                                    options={frameworkOptions}
-                                    filterOption={filterOption}
-                                    value={frameworkIds}
-                                />
-                                <Select
-                                    mode="multiple"
-                                    style={{ width: '22%', height: '41px', position:'relative', top:'1px', marginRight: '10px' }}
-                                    placeholder="Objective(s)"
-                                    onChange={(values) => setObjectiveIds(values)}
-                                    options={objectiveOptions}
-                                    filterOption={filterOption}
-                                    value={objectiveIds}
-                                    disabled={frameworkIds.length === 0}
-                                />
-                                <button
-                                    className="add-button"
-                                    onClick={handleClear}
-                                    disabled={loading}
-                                >
-                                    Clear
-                                </button>
-                                <button
-                                    className="delete-button"
-                                    style={{marginLeft:'5px'}}
-                                    onClick={handleDelete}
-                                    disabled={loading || !selectedPolicy}
-                                >
-                                    Delete
-                                </button>
-                                <button
-                                    className="add-button"
-                                    style={{marginLeft:'5px'}}
-                                    onClick={handleSave}
-                                    disabled={loading}
-                                >
-                                    {loading ? 'Saving...' : selectedPolicy ? 'Update' : 'Save'}
-                                </button>
+                                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: '1rem' }}>
+                                    <Select
+                                        showSearch
+                                        style={{ width: '22%', height: '40px', marginRight: '10px' }}
+                                        placeholder="Status"
+                                        onChange={(value) => setStatusId(value)}
+                                        options={statusOptions}
+                                        filterOption={filterOption}
+                                        value={statusId}
+                                    />
+                                    <Select
+                                        mode="multiple"
+                                        style={{ width: '22%', height: '40px', position:'relative', top:'1px', marginRight: '10px' }}
+                                        placeholder="Framework(s)"
+                                        onChange={handleFrameworkChange}
+                                        options={frameworkOptions}
+                                        filterOption={filterOption}
+                                        value={frameworkIds}
+                                    />
+                                </div>
+                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem' }}>
+                                    <Select
+                                        mode="multiple"
+                                        style={{ width: '44%', height: '40px', position:'relative', top:'1px' }}
+                                        placeholder="Objective(s)"
+                                        onChange={(values) => setObjectiveIds(values)}
+                                        options={objectiveOptions}
+                                        filterOption={filterOption}
+                                        value={objectiveIds}
+                                        disabled={frameworkIds.length === 0}
+                                    />
+                                </div>
+                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem' }}>
+                                    <button
+                                        className="add-button"
+                                        onClick={handleClear}
+                                        disabled={loading}
+                                        style={{ marginRight: '5px' }}
+                                    >
+                                        Clear
+                                    </button>
+                                    <button
+                                        className="delete-button"
+                                        style={{ marginRight: '5px' }}
+                                        onClick={handleDelete}
+                                        disabled={loading || !selectedPolicy}
+                                    >
+                                        Delete
+                                    </button>
+                                    <button
+                                        className="add-button"
+                                        onClick={handleSave}
+                                        disabled={loading}
+                                    >
+                                        {loading ? 'Saving...' : selectedPolicy ? 'Update' : 'Save'}
+                                    </button>
+                                </div>
                             </div>
                             <div>
                                 <div style={{marginTop: '3rem'}}>
@@ -405,6 +411,7 @@ const PolicyRegistrationPage = () => {
                                         id="policyTitle"
                                         type="text"
                                         className="framework-input"
+                                        placeholder="title"
                                         style={{width: '80%', minWidth: '450px', maxWidth: '800px'}}
                                         value={policyTitle}
                                         onChange={(e) => setPolicyTitle(e.target.value)}
@@ -415,6 +422,7 @@ const PolicyRegistrationPage = () => {
                                     <textarea
                                         id="policyBody"
                                         className="framework-input"
+                                        placeholder="body"
                                         style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '300px', padding:'10px'}}
                                         value={policyBody}
                                         onChange={(e) => setPolicyBody(e.target.value)}

@@ -374,7 +374,7 @@
 .framework-input,
 .question-input {
     flex: 1;
-    height: 42px;
+    height: 40px;
     padding: 0 12px;
     border: 1px solid #ccc;
     outline: none;
@@ -384,13 +384,14 @@
 
 .framework-dropdown{
     flex: 1;
-    height: 42px;
+    height: 40px;
     border-radius: 0.5rem;
 }
 
 .framework-input::placeholder,
 .question-input::placeholder {
-    color: #cccccc; /* Replace with your desired color */
+    color: #cccccc;
+    font-size: 14px;
 }
 
 /* Framework select dropdown */
@@ -711,8 +712,13 @@
 
 .framework-dropdown.ant-select .ant-select-selector,
 .question-input.ant-select .ant-select-selector {
-    height: 42px !important;
+    height: 40px !important;
     border-radius: 0.5rem !important;
+}
+
+.framework-dropdown.ant-select .ant-select-selection-placeholder,
+.question-input.ant-select .ant-select-selection-placeholder {
+    font-size: 14px !important;
 }
 
 .standard-dropdown.ant-select .ant-select-selector {
@@ -721,7 +727,7 @@
 
 .framework-dropdown.ant-select .ant-select-selection-search-input,
 .question-input.ant-select .ant-select-selection-search-input {
-    height: 40px !important;
+    height: 38px !important;
 }
 
 /* Organization Logo Container */

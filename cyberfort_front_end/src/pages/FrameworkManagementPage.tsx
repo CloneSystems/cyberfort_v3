@@ -853,7 +853,7 @@ const ManageFrameworks: React.FC = () => {
                                 placeholder="Type"
                                 className="question-input no-border-select"
                                 options={assessmentTypeOptions}
-                                value={selectedAssessmentType}
+                                value={selectedAssessmentType || undefined}
                                 onChange={setSelectedAssessmentType}
                             />
                             <input type="text" className="question-input" placeholder="enter your question(request)" value={newQuestionText} onChange={(e) => setNewQuestionText(e.target.value)}/>

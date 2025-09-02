@@ -389,7 +389,8 @@
 }
 
 .framework-input::placeholder,
-.question-input::placeholder {
+.question-input::placeholder,
+.framework-input-textarea::placeholder {
     color: #cccccc;
     font-size: 14px;
 }

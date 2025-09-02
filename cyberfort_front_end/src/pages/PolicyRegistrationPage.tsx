@@ -366,10 +366,10 @@ const PolicyRegistrationPage = () => {
                                         value={frameworkIds}
                                     />
                                 </div>
-                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem' }}>
+                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem', marginBottom: '16px', overflowY: 'hidden' }}>
                                     <Select
                                         mode="multiple"
-                                        style={{ width: '44%', height: '40px', position:'relative', top:'1px' }}
+                                        style={{ width: '44%', height: '40px' }}
                                         placeholder="Objective(s)"
                                         onChange={(values) => setObjectiveIds(values)}
                                         options={objectiveOptions}
@@ -421,15 +421,25 @@ const PolicyRegistrationPage = () => {
                                     <label htmlFor="policyBody" className={'styled-label'}>Body</label>
                                     <textarea
                                         id="policyBody"
-                                        className="framework-input"
+                                        className="framework-input-textarea"
                                         placeholder="body"
-                                        style={{width: '80%', minWidth: '450px', maxWidth: '800px', height: '300px', padding:'10px'}}
+                                        style={{
+                                            width: '80%', 
+                                            minWidth: '450px', 
+                                            maxWidth: '800px', 
+                                            height: '300px', 
+                                            padding: '10px',
+                                            border: '1px solid #ccc',
+                                            outline: 'none',
+                                            fontSize: '16px',
+                                            borderRadius: '0.5rem'
+                                        }}
                                         value={policyBody}
                                         onChange={(e) => setPolicyBody(e.target.value)}
                                     />
                                 </div>
 
-                                <div style={{marginTop: '2rem'}}>
+                                <div style={{marginTop: '2rem', marginBottom: '3rem'}}>
                                     <label htmlFor="policyFileSelect" className={'styled-label'}>Policy Templates</label>
                                     <Select
                                         id="policyFileSelect"

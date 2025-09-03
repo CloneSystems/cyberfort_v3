@@ -222,16 +222,72 @@ const PolicyRegistrationPage = () => {
         }
     };
 
-    // Handle copy to clipboard
+    // Convert HTML to formatted plain text
+    const convertHtmlToFormattedText = (html: string): string => {
+        // Create a temporary div to parse HTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+        
+        // Process different HTML elements to preserve structure
+        const processNode = (node: Node): string => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                return node.textContent || '';
+            }
+            
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                const element = node as Element;
+                let text = '';
+                
+                // Handle different HTML tags
+                switch (element.tagName?.toLowerCase()) {
+                    case 'br':
+                        return '\n';
+                    case 'p':
+                    case 'div':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return text + '\n\n';
+                    case 'h1':
+                    case 'h2':
+                    case 'h3':
+                    case 'h4':
+                    case 'h5':
+                    case 'h6':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return text.toUpperCase() + '\n\n';
+                    case 'ul':
+                    case 'ol':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return text + '\n';
+                    case 'li':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return '• ' + text + '\n';
+                    case 'strong':
+                    case 'b':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return text.toUpperCase();
+                    case 'em':
+                    case 'i':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return '_' + text + '_';
+                    default:
+                        return Array.from(element.childNodes).map(processNode).join('');
+                }
+            }
+            
+            return '';
+        };
+        
+        const result = Array.from(tempDiv.childNodes).map(processNode).join('');
+        // Clean up multiple newlines and trim
+        return result.replace(/\n{3,}/g, '\n\n').trim();
+    };
+
+    // Handle copy formatted content to clipboard
     const handleCopyToClipboard = async () => {
         if (selectedFilePreview?.html_content) {
             try {
-                // Create a temporary div to extract text from HTML
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = selectedFilePreview.html_content;
-                const textContent = tempDiv.textContent || tempDiv.innerText || '';
-                
-                await navigator.clipboard.writeText(textContent);
+                const formattedText = convertHtmlToFormattedText(selectedFilePreview.html_content);
+                await navigator.clipboard.writeText(formattedText);
                 api.success({
                     message: 'Copied to Clipboard',
                     description: 'Policy content copied to clipboard successfully',
@@ -245,6 +301,19 @@ const PolicyRegistrationPage = () => {
                     duration: 4,
                 });
             }
+        }
+    };
+
+    // Handle copy content directly to body textarea
+    const handleCopyToBody = () => {
+        if (selectedFilePreview?.html_content) {
+            const formattedText = convertHtmlToFormattedText(selectedFilePreview.html_content);
+            setPolicyBody(formattedText);
+            api.success({
+                message: 'Content Copied to Body',
+                description: 'Policy content has been copied to the body field',
+                duration: 3,
+            });
         }
     };
 
@@ -439,13 +508,22 @@ const PolicyRegistrationPage = () => {
                                     <div style={{marginTop: '2rem'}}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                             <label className={'styled-label'}>Policy Preview - {selectedFilePreview.filename}</label>
-                                            <button
-                                                className="add-button"
-                                                onClick={handleCopyToClipboard}
-                                                style={{ fontSize: '12px', padding: '6px 12px' }}
-                                            >
-                                                Copy Content
-                                            </button>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button
+                                                    className="add-button"
+                                                    onClick={handleCopyToClipboard}
+                                                    style={{ fontSize: '12px', padding: '6px 12px' }}
+                                                >
+                                                    Copy Content
+                                                </button>
+                                                <button
+                                                    className="add-button"
+                                                    onClick={handleCopyToBody}
+                                                    style={{ fontSize: '12px', padding: '6px 12px' }}
+                                                >
+                                                    Copy to Body
+                                                </button>
+                                            </div>
                                         </div>
                                         <div 
                                             style={{

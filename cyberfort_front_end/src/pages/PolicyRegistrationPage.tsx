@@ -39,8 +39,8 @@ const PolicyRegistrationPage = () => {
     const [policyTitle, setPolicyTitle] = useState('');
     const [policyBody, setPolicyBody] = useState('');
     const [statusId, setStatusId] = useState<string | undefined>(undefined);
-    const [frameworkIds, setFrameworkIds] = useState<string[]>([]);
-    const [objectiveIds, setObjectiveIds] = useState<string[]>([]);
+    const [frameworkIds, setFrameworkIds] = useState<string | undefined>(undefined);
+    const [objectiveIds, setObjectiveIds] = useState<string | undefined>(undefined);
 
     // Parameters state
     const [companyName, setCompanyName] = useState('');
@@ -61,14 +61,14 @@ const PolicyRegistrationPage = () => {
     }, [fetchPolicyStatuses, fetchPolicies, fetchPolicyFiles]);
 
     // Handle framework selection change - fetch objectives when frameworks are selected
-    const handleFrameworkChange = async (values: string[]) => {
-        setFrameworkIds(values);
+    const handleFrameworkChange = async (value: string | undefined) => {
+        setFrameworkIds(value);
         // Clear current objective selection when frameworks change
-        setObjectiveIds([]);
+        setObjectiveIds(undefined);
         
         // Fetch objectives for selected frameworks
-        if (values.length > 0) {
-            await fetchObjectivesByFrameworks(values);
+        if (value) {
+            await fetchObjectivesByFrameworks([value]);
         } else {
             // Clear objectives when no frameworks selected
             await fetchObjectivesByFrameworks([]);
@@ -90,10 +90,10 @@ const PolicyRegistrationPage = () => {
         const isUpdate = selectedPolicy !== null;
 
         // Convert objectiveIds to the format expected by the API
-        const formattedObjectiveIds = objectiveIds.map((id, index) => ({
-            id,
-            order: index + 1
-        }));
+        const formattedObjectiveIds = objectiveIds ? [{
+            id: objectiveIds,
+            order: 1
+        }] : [];
 
         if (isUpdate && selectedPolicy) {
             // Update existing policy
@@ -103,7 +103,7 @@ const PolicyRegistrationPage = () => {
                 null, // owner - not implemented in UI yet
                 statusId,
                 policyBody,
-                frameworkIds,
+                frameworkIds ? [frameworkIds] : [],
                 formattedObjectiveIds,
                 companyName
             );
@@ -114,7 +114,7 @@ const PolicyRegistrationPage = () => {
                 null, // owner - not implemented in UI yet
                 statusId,
                 policyBody,
-                frameworkIds,
+                frameworkIds ? [frameworkIds] : [],
                 formattedObjectiveIds,
                 companyName
             );
@@ -143,8 +143,8 @@ const PolicyRegistrationPage = () => {
         setPolicyTitle('');
         setPolicyBody('');
         setStatusId(undefined);
-        setFrameworkIds([]);
-        setObjectiveIds([]);
+        setFrameworkIds(undefined);
+        setObjectiveIds(undefined);
         setCompanyName('');
         setSelectedPolicy(null);
         setSelectedPolicyFile(undefined);
@@ -311,29 +311,29 @@ const PolicyRegistrationPage = () => {
                                         setCompanyName(record.company_name || '');
 
                                         // Set frameworks and objectives if available in the record
-                                        if (record.frameworks) {
-                                            // Find framework IDs based on names
-                                            const selectedFrameworkIds = frameworks
-                                                .filter(framework => record.frameworks?.includes(framework.name))
-                                                .map(framework => framework.id);
-                                            setFrameworkIds(selectedFrameworkIds);
-                                            // Fetch objectives for selected frameworks
-                                            if (selectedFrameworkIds.length > 0) {
-                                                fetchObjectivesByFrameworks(selectedFrameworkIds);
+                                        if (record.frameworks && record.frameworks.length > 0) {
+                                            // Find framework ID based on first framework name (single selection)
+                                            const selectedFramework = frameworks
+                                                .find(framework => record.frameworks?.includes(framework.name));
+                                            const selectedFrameworkId = selectedFramework?.id;
+                                            setFrameworkIds(selectedFrameworkId);
+                                            // Fetch objectives for selected framework
+                                            if (selectedFrameworkId) {
+                                                fetchObjectivesByFrameworks([selectedFrameworkId]);
                                             }
                                         } else {
-                                            setFrameworkIds([]);
+                                            setFrameworkIds(undefined);
                                             fetchObjectivesByFrameworks([]);
                                         }
 
-                                        if (record.objectives) {
-                                            // Find objective IDs based on titles
-                                            const selectedObjectiveIds = objectives
-                                                .filter(objective => record.objectives?.includes(objective.title))
-                                                .map(objective => objective.id);
-                                            setObjectiveIds(selectedObjectiveIds);
+                                        if (record.objectives && record.objectives.length > 0) {
+                                            // Find objective ID based on first objective title (single selection)
+                                            const selectedObjective = objectives
+                                                .find(objective => record.objectives?.includes(objective.title));
+                                            const selectedObjectiveId = selectedObjective?.id;
+                                            setObjectiveIds(selectedObjectiveId);
                                         } else {
-                                            setObjectiveIds([]);
+                                            setObjectiveIds(undefined);
                                         }
                                     },
                                     style: { cursor: 'pointer'}
@@ -357,25 +357,27 @@ const PolicyRegistrationPage = () => {
                                         value={statusId}
                                     />
                                     <Select
-                                        mode="multiple"
+                                        showSearch
                                         style={{ width: '22%', height: '40px', position:'relative', top:'1px', marginRight: '10px' }}
-                                        placeholder="Framework(s)"
+                                        placeholder="Framework"
                                         onChange={handleFrameworkChange}
                                         options={frameworkOptions}
                                         filterOption={filterOption}
                                         value={frameworkIds}
+                                        allowClear
                                     />
                                 </div>
                                 <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem', marginBottom: '16px', overflowY: 'hidden' }}>
                                     <Select
-                                        mode="multiple"
+                                        showSearch
                                         style={{ width: '44%', height: '40px' }}
-                                        placeholder="Objective(s)"
-                                        onChange={(values) => setObjectiveIds(values)}
+                                        placeholder="Objective"
+                                        onChange={(value) => setObjectiveIds(value)}
                                         options={objectiveOptions}
                                         filterOption={filterOption}
                                         value={objectiveIds}
-                                        disabled={frameworkIds.length === 0}
+                                        disabled={!frameworkIds}
+                                        allowClear
                                     />
                                 </div>
                                 <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem' }}>

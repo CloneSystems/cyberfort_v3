@@ -1,5 +1,5 @@
 import HeaderBar from "../components/HeaderBar.tsx";
-import {Menu, Select, Table, notification} from "antd";
+import {Menu, Select, Table, notification, Tooltip} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
 import usePolicyStore from "../store/usePolicyStore.ts";
 import {useEffect, useState} from "react";
@@ -264,7 +264,11 @@ const PolicyRegistrationPage = () => {
     }));
 
     const objectiveOptions = objectives.map(objective => ({
-        label: objective.chapter_name ? `${objective.chapter_name} - ${objective.title}` : objective.title,
+        label: (
+            <Tooltip title={objective.chapter_name ? `${objective.chapter_name} - ${objective.title}` : objective.title} placement="topLeft">
+                <span>{objective.chapter_name ? `${objective.chapter_name} - ${objective.title}` : objective.title}</span>
+            </Tooltip>
+        ),
         value: objective.id
     }));
 

@@ -11,4 +11,5 @@ RUN nohup ollama serve > /dev/null 2>&1 & \
 EXPOSE 11434
 
 # Set the default command (if needed)
-CMD ["ollama", "serve"]
+#CMD ["ollama", "serve"]
+CMD ["serve"]

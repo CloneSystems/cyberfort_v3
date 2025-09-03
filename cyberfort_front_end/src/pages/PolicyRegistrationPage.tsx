@@ -380,31 +380,6 @@ const PolicyRegistrationPage = () => {
                                         allowClear
                                     />
                                 </div>
-                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '0.5rem' }}>
-                                    <button
-                                        className="add-button"
-                                        onClick={handleClear}
-                                        disabled={loading}
-                                        style={{ marginRight: '5px' }}
-                                    >
-                                        Clear
-                                    </button>
-                                    <button
-                                        className="delete-button"
-                                        style={{ marginRight: '5px' }}
-                                        onClick={handleDelete}
-                                        disabled={loading || !selectedPolicy}
-                                    >
-                                        Delete
-                                    </button>
-                                    <button
-                                        className="add-button"
-                                        onClick={handleSave}
-                                        disabled={loading}
-                                    >
-                                        {loading ? 'Saving...' : selectedPolicy ? 'Update' : 'Save'}
-                                    </button>
-                                </div>
                             </div>
                             <div>
                                 <div style={{marginTop: '3rem'}}>
@@ -496,6 +471,32 @@ const PolicyRegistrationPage = () => {
                                         )}
                                     </div>
                                 )}
+
+                                <div className='param-input-parent' style={{ flexDirection: 'row', alignItems: 'center', paddingTop: '0', marginTop: '2rem' }}>
+                                    <button
+                                        className="add-button"
+                                        onClick={handleClear}
+                                        disabled={loading}
+                                        style={{ marginRight: '5px' }}
+                                    >
+                                        Clear
+                                    </button>
+                                    <button
+                                        className="delete-button"
+                                        style={{ marginRight: '5px' }}
+                                        onClick={handleDelete}
+                                        disabled={loading || !selectedPolicy}
+                                    >
+                                        Delete
+                                    </button>
+                                    <button
+                                        className="add-button"
+                                        onClick={handleSave}
+                                        disabled={loading}
+                                    >
+                                        {loading ? 'Saving...' : selectedPolicy ? 'Update' : 'Save'}
+                                    </button>
+                                </div>
                             </div>
 
                         </div>

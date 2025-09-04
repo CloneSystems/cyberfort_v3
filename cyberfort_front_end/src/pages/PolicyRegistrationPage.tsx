@@ -224,9 +224,28 @@ const PolicyRegistrationPage = () => {
 
     // Convert HTML to formatted plain text
     const convertHtmlToFormattedText = (html: string): string => {
+        // First, identify and protect template placeholders (text inside < > that aren't HTML tags)
+        // Common HTML tags to exclude from escaping
+        const htmlTags = [
+            'p', 'div', 'span', 'br', 'hr', 'a', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'table', 'tr', 'td', 'th',
+            'thead', 'tbody', 'tfoot', 'blockquote', 'pre', 'code', 'sub', 'sup'
+        ];
+        
+        // Replace template placeholders with escaped versions
+        let processedHtml = html.replace(/<([^>]+)>/g, (match, content) => {
+            // Check if this is an HTML tag (opening, closing, or self-closing)
+            const tagMatch = content.match(/^\/?\s*(\w+)(?:\s|\/|$)/);
+            if (tagMatch && htmlTags.includes(tagMatch[1].toLowerCase())) {
+                return match; // Keep HTML tags as-is
+            }
+            // This is a template placeholder, escape it
+            return `&lt;${content}&gt;`;
+        });
+        
         // Create a temporary div to parse HTML
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
+        tempDiv.innerHTML = processedHtml;
         
         // Process different HTML elements to preserve structure
         const processNode = (node: Node): string => {
@@ -241,11 +260,13 @@ const PolicyRegistrationPage = () => {
                 // Handle different HTML tags
                 switch (element.tagName?.toLowerCase()) {
                     case 'br':
-                        return '\n';
+                        return '<br>';
                     case 'p':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return `<p>${text}</p>`;
                     case 'div':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return text + '\n\n';
+                        return `<div>${text}</div>`;
                     case 'h1':
                     case 'h2':
                     case 'h3':
@@ -253,22 +274,24 @@ const PolicyRegistrationPage = () => {
                     case 'h5':
                     case 'h6':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return text.toUpperCase() + '\n\n';
+                        return `<${element.tagName.toLowerCase()}>${text.toUpperCase()}</${element.tagName.toLowerCase()}>`;
                     case 'ul':
+                        text = Array.from(element.childNodes).map(processNode).join('');
+                        return `<ul>${text}</ul>`;
                     case 'ol':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return text + '\n';
+                        return `<ol>${text}</ol>`;
                     case 'li':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return '• ' + text + '\n';
+                        return `<li>${text}</li>`;
                     case 'strong':
                     case 'b':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return text.toUpperCase();
+                        return `<strong>${text}</strong>`;
                     case 'em':
                     case 'i':
                         text = Array.from(element.childNodes).map(processNode).join('');
-                        return '_' + text + '_';
+                        return `<em>${text}</em>`;
                     default:
                         return Array.from(element.childNodes).map(processNode).join('');
                 }
@@ -469,10 +492,10 @@ const PolicyRegistrationPage = () => {
                                 </div>
                                 <div style={{marginTop: '2rem'}}>
                                     <label htmlFor="policyBody" className={'styled-label'}>Body</label>
-                                    <textarea
+                                    <div
                                         id="policyBody"
+                                        contentEditable
                                         className="framework-input-textarea"
-                                        placeholder="body"
                                         style={{
                                             width: '80%', 
                                             minWidth: '450px', 
@@ -482,10 +505,27 @@ const PolicyRegistrationPage = () => {
                                             border: '1px solid #ccc',
                                             outline: 'none',
                                             fontSize: '16px',
-                                            borderRadius: '0.5rem'
+                                            borderRadius: '0.5rem',
+                                            overflow: 'auto',
+                                            color: policyBody.trim() === '' ? '#999' : '#000'
                                         }}
-                                        value={policyBody}
-                                        onChange={(e) => setPolicyBody(e.target.value)}
+                                        dangerouslySetInnerHTML={{ 
+                                            __html: policyBody.trim() === '' ? 'body' : policyBody 
+                                        }}
+                                        onInput={(e) => setPolicyBody(e.currentTarget.innerHTML)}
+                                        onFocus={(e) => {
+                                            if (policyBody.trim() === '') {
+                                                e.currentTarget.innerHTML = '';
+                                                e.currentTarget.style.color = '#000';
+                                            }
+                                        }}
+                                        onBlur={(e) => {
+                                            if (e.currentTarget.innerHTML.trim() === '') {
+                                                e.currentTarget.innerHTML = 'body';
+                                                e.currentTarget.style.color = '#999';
+                                                setPolicyBody('');
+                                            }
+                                        }}
                                     />
                                 </div>
 

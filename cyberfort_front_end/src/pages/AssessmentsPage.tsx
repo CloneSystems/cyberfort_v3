@@ -43,7 +43,7 @@ const AssessmentsPage = () => {
 
     const assessmentType_options = assessmentTypes.map(assessmentType => ({
         value: assessmentType.id,
-        label: assessmentType.type_name,
+        label: assessmentType.type_name.charAt(0).toUpperCase() + assessmentType.type_name.slice(1),
     }));
 
     const assessment_options = assessments.map(assessment => ({

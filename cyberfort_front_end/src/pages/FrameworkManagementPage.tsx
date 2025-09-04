@@ -70,7 +70,7 @@ const ManageFrameworks: React.FC = () => {
     // Assessment type options
     const assessmentTypeOptions = assessmentTypes.map(assessmentType => ({
         value: assessmentType.id,
-        label: assessmentType.type_name,
+        label: assessmentType.type_name.charAt(0).toUpperCase() + assessmentType.type_name.slice(1),
     }));
 
     // Filter chapters based on selected framework

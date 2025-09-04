@@ -101,7 +101,8 @@ def create_user_in_organisation(db, user):
 def update_user_in_organisation(db, user):
     try:
         # Find the user with user.user_id first
-        db_user = db.query(models.User).filter(models.User.id == user.user_id).first()
+        user_uuid = uuid.UUID(user.user_id) if isinstance(user.user_id, str) else user.user_id
+        db_user = db.query(models.User).filter(models.User.id == user_uuid).first()
         if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
 

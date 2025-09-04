@@ -84,8 +84,31 @@ def create_user_in_organisation(request: schemas.UserCreateInOrganisation, db: S
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while creating the user in the organisation: {str(e)}")
 
 @router.post("/update_user_in_organisation", response_model=schemas.FullUserResponse)
-def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(check_user_role(["super_admin"]))):
+def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
+        # Get the user being updated
+        target_user = user_repository.get_user(db, user_id=uuid.UUID(request.user_id))
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Permission checks
+        if current_user.role_name == "super_admin":
+            # Super admin can update any user
+            pass
+        elif current_user.role_name == "org_admin":
+            # Org admin can update users in their organization
+            if str(current_user.organisation_id) != str(target_user.organisation_id):
+                raise HTTPException(status_code=403, detail="Not authorized to update users outside your organization")
+        elif current_user.role_name == "org_user":
+            # Org user can only update their own profile
+            if str(current_user.id) != request.user_id:
+                raise HTTPException(status_code=403, detail="Not authorized to update other users")
+            # Org user cannot change their role
+            if request.role_id and request.role_id != str(target_user.role_id):
+                raise HTTPException(status_code=403, detail="Not authorized to change your role")
+        else:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
         user = user_repository.update_user_in_organisation(db, user=request)
         response = schemas.FullUserResponse(
             id=str(user.id),
@@ -98,6 +121,8 @@ def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: S
             organisation_logo=user.organisation_logo
         )
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"An error occurred while updating the user in the organisation: {str(e)}")
 

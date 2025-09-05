@@ -97,7 +97,7 @@ def delete_objective(request: schemas.OnlyIdInStringFormat, db: Session = Depend
 @router.get("/get_all_objectives", response_model=List[schemas.ObjectiveResponse])
 def get_all_objectives(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        objectives = objectives_repository.get_objectives(db, skip=skip, limit=limit)
+        objectives = objectives_repository.get_objectives(db, skip=skip, limit=limit, current_user=current_user)
         return objectives
     except Exception as e:
         raise HTTPException(

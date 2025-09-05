@@ -13,7 +13,7 @@ const ManageFrameworks: React.FC = () => {
 
     //====Global State
     const {questions, frameworks_questions ,addQuestion, removeQuestion, clearQuestions,toggleMandatory, uploadQuestionsFromCSV, saveQuestions, fetchFrameworksQuestions, deleteQuestion} = useQuestionsStore();
-    const {chapters, objectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective} = useObjectiveStore();
+    const {chapters, objectives, chaptersWithObjectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective, fetchObjectivesChecklist} = useObjectiveStore();
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
     const {frameworks, fetchFrameworks, createFramework, clonableFrameworks, fetchClonableFrameworks, cloneFrameworks, deleteFramework, error: frameworkError}  = useFrameworksStore();
@@ -74,12 +74,13 @@ const ManageFrameworks: React.FC = () => {
     }));
 
     // Filter chapters based on selected framework
-    const chapterOptions = chapters
-        .filter(chapter => frameworkSelectedIds.length === 1 ? chapter.framework_id === frameworkSelectedIds[0] : true)
-        .map(chapter => ({
+    // Only show chapters when exactly one framework is selected and we have chaptersWithObjectives
+    const chapterOptions = frameworkSelectedIds.length === 1 && chaptersWithObjectives.length > 0
+        ? chaptersWithObjectives.map(chapter => ({
             value: chapter.id,
             label: chapter.title,
-        }));
+        }))
+        : [];
 
     // Clonable frameworks options
     const clonableFrameworkOptions = clonableFrameworks.map(framework => ({
@@ -330,7 +331,6 @@ const ManageFrameworks: React.FC = () => {
         // Since option.value already contains the ID, we can use the values directly
         // No need for mapping through options anymore
         const selectedIds = value.filter(Boolean); // Filter out any falsy values
-        console.log("Selected framework IDs:", selectedIds);
         setFrameworkSelectedIds(selectedIds);
 
         // Clear selected chapter and related data when framework selection changes
@@ -341,14 +341,15 @@ const ManageFrameworks: React.FC = () => {
         setRequirementDescription('');
         setObjectiveUtilities('');
 
-        // Fetch chapters to ensure we have the latest data
-        await fetchChapters();
+        // If exactly one framework is selected, fetch its specific chapters
+        if (selectedIds.length === 1) {
+            await fetchObjectivesChecklist(selectedIds[0]);
+        }
 
         await fetchFrameworksQuestions(selectedIds);
     };
 
     const handleChapterChange = async (value: string) => {
-        console.log("Selected chapter ID:", value);
         setChapterSelectedIds(value);
 
         // Clear selected objective and form fields
@@ -357,15 +358,24 @@ const ManageFrameworks: React.FC = () => {
         setRequirementDescription('');
         setObjectiveUtilities('');
 
-        // Fetch all objectives if not already fetched
-        await fetchObjectives();
-
-        // Get the latest objectives directly from the store
-        const latestObjectives = useObjectiveStore.getState().objectives;
-
-        // Filter objectives for the selected chapter using the latest data
-        const filteredObjectives = latestObjectives.filter(obj => obj.chapter_id === value);
-        setChapterObjectives(filteredObjectives);
+        // Use the working objectives checklist endpoint instead
+        if (frameworkSelectedIds.length === 1) {
+            await fetchObjectivesChecklist(frameworkSelectedIds[0]);
+            
+            // Get the chapters with objectives from the store
+            const chaptersWithObjectives = useObjectiveStore.getState().chaptersWithObjectives;
+            
+            // Find the selected chapter and get its objectives
+            const selectedChapter = chaptersWithObjectives.find(chapter => chapter.id === value);
+            
+            if (selectedChapter) {
+                setChapterObjectives(selectedChapter.objectives);
+            } else {
+                setChapterObjectives([]);
+            }
+        } else {
+            setChapterObjectives([]);
+        }
     };
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -388,12 +398,17 @@ const ManageFrameworks: React.FC = () => {
 
     // Function to handle row click for objectives
     const handleObjectiveRowClick = (objective: Objective) => {
+        console.log('Clicked objective:', objective);
         setSelectedObjective(objective);
 
         // Populate form fields with objective data
         setObjectiveTitle(objective.title);
         setRequirementDescription(objective.requirement_description || '');
         setObjectiveUtilities(objective.objective_utilities || '');
+        
+        console.log('Set objective title:', objective.title);
+        console.log('Set requirement description:', objective.requirement_description || '');
+        console.log('Set objective utilities:', objective.objective_utilities || '');
     };
 
     // Function to handle row click for framework questions
@@ -837,6 +852,7 @@ const ManageFrameworks: React.FC = () => {
                             onRow={(record) => {
                                 return {
                                     onClick: () => {
+                                        console.log("Table row clicked:", record);
                                         handleObjectiveRowClick(record);
                                     }
                                 };

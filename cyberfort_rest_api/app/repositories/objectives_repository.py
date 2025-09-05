@@ -56,15 +56,23 @@ def delete_chapter(db: Session, chapter_id: uuid.UUID):
 def get_objective(db: Session, objective_id: uuid.UUID):
     return db.query(models.Objectives).filter(models.Objectives.id == objective_id).first()
 
-def get_objectives(db: Session, skip: int = 0, limit: int = 100):
+def get_objectives(db: Session, skip: int = 0, limit: int = 100, current_user: schemas.UserBase = None):
     try:
-        # Use JOIN to get objectives with chapter names in one query
-        objectives_with_chapters = db.query(
+        # Base query with JOIN to get objectives with chapter names
+        query = db.query(
             models.Objectives,
             models.Chapters.title.label('chapter_title')
         ).join(
             models.Chapters, models.Objectives.chapter_id == models.Chapters.id
-        ).offset(skip).limit(limit).all()
+        ).join(
+            models.Framework, models.Chapters.framework_id == models.Framework.id
+        )
+        
+        # Filter by organization for non-super_admin users
+        if current_user and current_user.role_name != "super_admin":
+            query = query.filter(models.Framework.organisation_id == current_user.organisation_id)
+        
+        objectives_with_chapters = query.offset(skip).limit(limit).all()
         
         # Convert to list of objectives with chapter_name attribute
         objectives = []

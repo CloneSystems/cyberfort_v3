@@ -492,10 +492,12 @@ const PolicyRegistrationPage = () => {
                                 </div>
                                 <div style={{marginTop: '2rem'}}>
                                     <label htmlFor="policyBody" className={'styled-label'}>Body</label>
-                                    <div
+                                    <textarea
                                         id="policyBody"
-                                        contentEditable
                                         className="framework-input-textarea"
+                                        placeholder="body"
+                                        value={policyBody}
+                                        onChange={(e) => setPolicyBody(e.target.value)}
                                         style={{
                                             width: '80%', 
                                             minWidth: '450px', 
@@ -506,25 +508,8 @@ const PolicyRegistrationPage = () => {
                                             outline: 'none',
                                             fontSize: '16px',
                                             borderRadius: '0.5rem',
-                                            overflow: 'auto',
-                                            color: policyBody.trim() === '' ? '#999' : '#000'
-                                        }}
-                                        dangerouslySetInnerHTML={{ 
-                                            __html: policyBody.trim() === '' ? 'body' : policyBody 
-                                        }}
-                                        onInput={(e) => setPolicyBody(e.currentTarget.innerHTML)}
-                                        onFocus={(e) => {
-                                            if (policyBody.trim() === '') {
-                                                e.currentTarget.innerHTML = '';
-                                                e.currentTarget.style.color = '#000';
-                                            }
-                                        }}
-                                        onBlur={(e) => {
-                                            if (e.currentTarget.innerHTML.trim() === '') {
-                                                e.currentTarget.innerHTML = 'body';
-                                                e.currentTarget.style.color = '#999';
-                                                setPolicyBody('');
-                                            }
+                                            resize: 'vertical',
+                                            fontFamily: 'inherit'
                                         }}
                                     />
                                 </div>

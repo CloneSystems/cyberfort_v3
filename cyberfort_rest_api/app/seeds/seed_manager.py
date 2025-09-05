@@ -7,6 +7,8 @@ from .organizations_seed import OrganizationsSeed
 from .users_seed import UsersSeed
 from .lookup_tables_seed import LookupTablesSeed
 from .frameworks_seed import FrameworksSeed
+from .iso27001_seed import ISO27001Seed
+from .nis2_seed import NIS2Seed
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,22 @@ class SeedManager:
             )
             frameworks_result = frameworks_seed.seed()
 
+            # Seed ISO 27001 framework (requires organizations and assessment types)
+            iso27001_seed = ISO27001Seed(
+                self.db,
+                organizations_result["organizations"],
+                lookup_result["assessment_types"]
+            )
+            iso27001_result = iso27001_seed.seed()
+
+            # Seed NIS2 framework (requires organizations and assessment types)
+            nis2_seed = NIS2Seed(
+                self.db,
+                organizations_result["organizations"],
+                lookup_result["assessment_types"]
+            )
+            nis2_result = nis2_seed.seed()
+
             logger.info("Database seeding completed successfully!")
 
             return {
@@ -57,7 +75,9 @@ class SeedManager:
                 "organizations": organizations_result,
                 "users": users_result,
                 "lookup_tables": lookup_result,
-                "frameworks": frameworks_result
+                "frameworks": frameworks_result,
+                "iso27001": iso27001_result,
+                "nis2": nis2_result
             }
 
         except Exception as e:

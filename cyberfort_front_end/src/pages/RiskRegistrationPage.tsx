@@ -236,7 +236,7 @@ const RiskRegistrationPage = () => {
     // Handle PDF export
     const handleExportToPdf = async () => {
         try {
-            await exportRisksToPdf(risks, 'risks-report');
+            await exportRisksToPdf(risks, riskSeverities, 'risks-report');
             api.success({
                 message: 'Export Success',
                 description: 'Risks have been exported to PDF successfully.',

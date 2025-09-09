@@ -1,13 +1,14 @@
 import jsPDF from 'jspdf';
-import { Risk } from '../store/useRiskStore';
+import { Risk, RiskSeverity } from '../store/useRiskStore';
 
 /**
  * Exports all risks to a structured PDF with modern styling
  * @param risks - Array of risks to export
+ * @param riskSeverities - Array of risk severities for GUID resolution
  * @param filename - Name of the output PDF file (without extension)
  * @returns Promise that resolves when PDF is generated
  */
-export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-report'): Promise<void> => {
+export const exportRisksToPdf = async (risks: Risk[], riskSeverities: RiskSeverity[], filename: string = 'risks-report'): Promise<void> => {
     try {
         const pdf = new jsPDF({
             orientation: 'portrait',
@@ -20,6 +21,12 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
         const margin = 20;
         const contentWidth = pageWidth - (margin * 2);
         let currentY = margin;
+
+        // Helper function to resolve GUID to severity name
+        const getSeverityName = (severityId: string): string => {
+            const severity = riskSeverities.find(s => s.id === severityId);
+            return severity ? severity.risk_severity_name : 'N/A';
+        };
 
         // Helper function to add a new page if needed
         const checkPageBreak = (requiredHeight: number) => {
@@ -136,14 +143,14 @@ export const exportRisksToPdf = async (risks: Risk[], filename: string = 'risks-
             pdf.setFont('helvetica', 'bold');
             pdf.text('Likelihood:', leftColumnX, leftY);
             pdf.setFont('helvetica', 'normal');
-            leftY = addWrappedText(risk.likelihood || 'N/A', leftColumnX + 30, leftY, columnWidth - 30);
+            leftY = addWrappedText(getSeverityName(risk.likelihood), leftColumnX + 30, leftY, columnWidth - 30);
             leftY += 5;
 
             // Right column
             pdf.setFont('helvetica', 'bold');
             pdf.text('Residual Risk:', rightColumnX, rightY);
             pdf.setFont('helvetica', 'normal');
-            rightY = addWrappedText(risk.residual_risk || 'N/A', rightColumnX + 30, rightY, columnWidth - 30);
+            rightY = addWrappedText(getSeverityName(risk.residual_risk), rightColumnX + 30, rightY, columnWidth - 30);
             rightY += 5;
 
             pdf.setFont('helvetica', 'bold');

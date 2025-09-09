@@ -222,87 +222,60 @@ const PolicyRegistrationPage = () => {
         }
     };
 
-    // Convert HTML to formatted plain text
+    // Convert HTML to formatted plain text with preserved formatting
     const convertHtmlToFormattedText = (html: string): string => {
-        // First, identify and protect template placeholders (text inside < > that aren't HTML tags)
-        // Common HTML tags to exclude from escaping
+        // First, decode HTML entities to get proper characters
+        let processedHtml = html
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+        
+        // Identify template placeholders (text inside < > that aren't HTML tags)
         const htmlTags = [
             'p', 'div', 'span', 'br', 'hr', 'a', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
             'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'table', 'tr', 'td', 'th',
             'thead', 'tbody', 'tfoot', 'blockquote', 'pre', 'code', 'sub', 'sup'
         ];
         
-        // Replace template placeholders with escaped versions
-        let processedHtml = html.replace(/<([^>]+)>/g, (match, content) => {
-            // Check if this is an HTML tag (opening, closing, or self-closing)
+        // Replace template placeholders with * markers
+        processedHtml = processedHtml.replace(/<([^>]+)>/g, (match, content) => {
             const tagMatch = content.match(/^\/?\s*(\w+)(?:\s|\/|$)/);
             if (tagMatch && htmlTags.includes(tagMatch[1].toLowerCase())) {
                 return match; // Keep HTML tags as-is
             }
-            // This is a template placeholder, escape it
-            return `&lt;${content}&gt;`;
+            return `*${content}*`; // Use * markers for template placeholders
         });
         
-        // Create a temporary div to parse HTML
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = processedHtml;
+        // Convert HTML patterns to text
+        processedHtml = processedHtml
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/p>/gi, '\n\n')
+            .replace(/<p[^>]*>/gi, '')
+            .replace(/<\/div>/gi, '\n')
+            .replace(/<div[^>]*>/gi, '')
+            .replace(/<li[^>]*>/gi, '• ')
+            .replace(/<\/li>/gi, '\n')
+            .replace(/<\/ul>/gi, '\n')
+            .replace(/<ul[^>]*>/gi, '')
+            .replace(/<\/ol>/gi, '\n')
+            .replace(/<ol[^>]*>/gi, '')
+            .replace(/<h[1-6][^>]*>/gi, '')
+            .replace(/<\/h[1-6]>/gi, '\n\n');
         
-        // Process different HTML elements to preserve structure
-        const processNode = (node: Node): string => {
-            if (node.nodeType === Node.TEXT_NODE) {
-                return node.textContent || '';
-            }
-            
-            if (node.nodeType === Node.ELEMENT_NODE) {
-                const element = node as Element;
-                let text = '';
-                
-                // Handle different HTML tags
-                switch (element.tagName?.toLowerCase()) {
-                    case 'br':
-                        return '<br>';
-                    case 'p':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<p>${text}</p>`;
-                    case 'div':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<div>${text}</div>`;
-                    case 'h1':
-                    case 'h2':
-                    case 'h3':
-                    case 'h4':
-                    case 'h5':
-                    case 'h6':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<${element.tagName.toLowerCase()}>${text.toUpperCase()}</${element.tagName.toLowerCase()}>`;
-                    case 'ul':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<ul>${text}</ul>`;
-                    case 'ol':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<ol>${text}</ol>`;
-                    case 'li':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<li>${text}</li>`;
-                    case 'strong':
-                    case 'b':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<strong>${text}</strong>`;
-                    case 'em':
-                    case 'i':
-                        text = Array.from(element.childNodes).map(processNode).join('');
-                        return `<em>${text}</em>`;
-                    default:
-                        return Array.from(element.childNodes).map(processNode).join('');
-                }
-            }
-            
-            return '';
-        };
+        // Remove all remaining HTML tags (including nested bold/italic)
+        processedHtml = processedHtml.replace(/<[^>]+>/g, '');
         
-        const result = Array.from(tempDiv.childNodes).map(processNode).join('');
-        // Clean up multiple newlines and trim
-        return result.replace(/\n{3,}/g, '\n\n').trim();
+        // Clean up whitespace and newlines
+        processedHtml = processedHtml
+            .replace(/\n{3,}/g, '\n\n') // Replace 3+ newlines with 2
+            .replace(/[ \t]+/g, ' ')     // Replace multiple spaces/tabs with single space
+            .replace(/\n /g, '\n')       // Remove spaces at start of new lines
+            .replace(/ \n/g, '\n')       // Remove spaces at end of lines
+            .trim();
+        
+        return processedHtml;
     };
 
     // Handle copy formatted content to clipboard
@@ -327,17 +300,78 @@ const PolicyRegistrationPage = () => {
         }
     };
 
-    // Handle copy content directly to body textarea
+    // Handle copy content directly to body textarea (with formatting indicators)
     const handleCopyToBody = () => {
         if (selectedFilePreview?.html_content) {
-            const formattedText = convertHtmlToFormattedText(selectedFilePreview.html_content);
+            const formattedText = convertHtmlToFormattedTextWithIndicators(selectedFilePreview.html_content);
             setPolicyBody(formattedText);
             api.success({
                 message: 'Content Copied to Body',
-                description: 'Policy content has been copied to the body field',
+                description: 'Policy content has been copied to the body field with formatting indicators',
                 duration: 3,
             });
         }
+    };
+
+    // Convert HTML to formatted plain text with bold/italic indicators
+    const convertHtmlToFormattedTextWithIndicators = (html: string): string => {
+        // First, decode HTML entities to get proper characters
+        let processedHtml = html
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+        
+        // Identify template placeholders (text inside < > that aren't HTML tags)
+        const htmlTags = [
+            'p', 'div', 'span', 'br', 'hr', 'a', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'table', 'tr', 'td', 'th',
+            'thead', 'tbody', 'tfoot', 'blockquote', 'pre', 'code', 'sub', 'sup'
+        ];
+        
+        // Replace template placeholders with * markers
+        processedHtml = processedHtml.replace(/<([^>]+)>/g, (match, content) => {
+            const tagMatch = content.match(/^\/?\s*(\w+)(?:\s|\/|$)/);
+            if (tagMatch && htmlTags.includes(tagMatch[1].toLowerCase())) {
+                return match; // Keep HTML tags as-is
+            }
+            return `*${content}*`; // Use * markers for template placeholders
+        });
+        
+        // Convert HTML patterns to text with markdown-style indicators
+        processedHtml = processedHtml
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/p>/gi, '\n\n')
+            .replace(/<p[^>]*>/gi, '')
+            .replace(/<\/div>/gi, '\n')
+            .replace(/<div[^>]*>/gi, '')
+            .replace(/<li[^>]*>/gi, '• ')
+            .replace(/<\/li>/gi, '\n')
+            .replace(/<\/ul>/gi, '\n')
+            .replace(/<ul[^>]*>/gi, '')
+            .replace(/<\/ol>/gi, '\n')
+            .replace(/<ol[^>]*>/gi, '')
+            .replace(/<h[1-6][^>]*>/gi, '')
+            .replace(/<\/h[1-6]>/gi, '\n\n')
+            // Convert bold and italic to markdown-style indicators
+            .replace(/<(strong|b)[^>]*>/gi, '**')
+            .replace(/<\/(strong|b)>/gi, '**')
+            .replace(/<(em|i)[^>]*>/gi, '*')
+            .replace(/<\/(em|i)>/gi, '*');
+        
+        // Remove any remaining HTML tags
+        processedHtml = processedHtml.replace(/<[^>]+>/g, '');
+        
+        // Clean up whitespace and newlines
+        processedHtml = processedHtml
+            .replace(/\n{3,}/g, '\n\n') // Replace 3+ newlines with 2
+            .replace(/[ \t]+/g, ' ')     // Replace multiple spaces/tabs with single space
+            .replace(/\n /g, '\n')       // Remove spaces at start of new lines
+            .replace(/ \n/g, '\n')       // Remove spaces at end of lines
+            .trim();
+        
+        return processedHtml;
     };
 
     // Filter options for Select components

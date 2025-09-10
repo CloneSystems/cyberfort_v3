@@ -4,6 +4,8 @@ import {MenuItems} from "../constants/menuItems.tsx";
 import {useEffect, useState} from "react";
 import useUserStore from "../store/useUserStore.ts";
 import { useLocation } from 'wouter';
+import InfoTitle from "../components/InfoTitle.tsx";
+import { ManageOrganisationsInfo, ManageUsersInfo } from "../constants/infoContent.tsx";
 
 
 const UserManagementPage = () => {
@@ -315,7 +317,11 @@ const UserManagementPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className="page-content">
-                    <h1 className="framework-title">Manage Organisations</h1>
+                    <InfoTitle 
+                        title="Manage Organisations" 
+                        infoContent={ManageOrganisationsInfo}
+                        className="framework-title"
+                    />
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="Organisation Name" onChange={handleOrgChange} options={optionsOrg} filterOption={filterOption} value={orgSelectedId || undefined}/>
                         <button className="add-button" onClick={clearOrg}>Clear Org</button>
@@ -348,7 +354,12 @@ const UserManagementPage = () => {
                         <button className="add-button" onClick={()=>handleAddNewOrg(null)}>Add New Organisation</button>
                         <button className="add-button" onClick={()=>handleUpdateOrg(orgSelectedId)}>Update Org</button>
                     </div>
-                    <h1 className="framework-title" style={{marginTop:'4rem'}}>Manage Users</h1>
+                    <InfoTitle 
+                        title="Manage Users" 
+                        infoContent={ManageUsersInfo}
+                        className="framework-title"
+                        style={{marginTop:'4rem'}}
+                    />
                     <div className="framework-controls">
                         <Select showSearch style={{ width: '25%', height: '40px' }} placeholder="email" onChange={handleUserChange} options={optionsUser} filterOption={filterOption} value={userSelectedId || undefined} disabled={elementIsDisabled}/>
                         <button className="add-button" onClick={clearUser}>Clear User</button>

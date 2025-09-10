@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import useNmapStore from "../store/useNmapStore.ts";
 import { ExportOutlined, DownOutlined } from '@ant-design/icons';
 import html2pdf from 'html2pdf.js';
+import InfoTitle from "../components/InfoTitle.tsx";
+import { NetworkScannerInfo } from "../constants/infoContent.tsx";
 
 const NmapPage = () => {
     // Get functions and state from the store
@@ -278,7 +280,11 @@ const NmapPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'} style={{ maxWidth: '1000px' }}>
-                    <h1 className="framework-title">Network Scanner</h1>
+                    <InfoTitle 
+                        title="Network Scanner" 
+                        infoContent={NetworkScannerInfo}
+                        className="framework-title"
+                    />
 
                     <div className="framework-controls">
                         <Select

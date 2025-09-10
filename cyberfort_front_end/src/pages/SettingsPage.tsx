@@ -7,6 +7,8 @@ import { MenuItems } from "../constants/menuItems.tsx";
 import { useLocation } from 'wouter';
 import useUserStore from "../store/useUserStore.ts";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { SettingsInfo, CloneFrameworksInfo } from "../constants/infoContent.tsx";
 
 const SettingsPage = () => {
     const [, setLocation] = useLocation();
@@ -112,7 +114,11 @@ const SettingsPage = () => {
             <div className={'page-parent'}>
                 <Menu onClick={onClick} style={{ width: 256 }} defaultSelectedKeys={['4.1']} defaultOpenKeys={['4.1']} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
-                    <h3 className={'page-title'}>Settings</h3>
+                    <InfoTitle 
+                        title="Settings" 
+                        infoContent={SettingsInfo}
+                        className="page-title"
+                    />
                     
                     <div style={{ marginBottom: '2rem' }}>
                         <p>System configuration and administrative settings available to super administrators.</p>
@@ -120,7 +126,12 @@ const SettingsPage = () => {
 
                     {/* Clone Frameworks Section */}
                     <div style={{ marginBottom: '3rem' }}>
-                        <h1 className="framework-title" style={{ marginBottom: '1rem' }}>Clone Frameworks from Other Organizations</h1>
+                        <InfoTitle 
+                            title="Clone Frameworks from Other Organizations" 
+                            infoContent={CloneFrameworksInfo}
+                            className="framework-title"
+                            style={{ marginBottom: '1rem' }}
+                        />
                         <div className="framework-controls" style={{ marginBottom: '1rem' }}>
                             <Select 
                                 mode="multiple" 

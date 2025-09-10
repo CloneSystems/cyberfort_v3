@@ -8,6 +8,8 @@ import { Chart } from "react-google-charts";
 import { useLocation } from 'wouter';
 import useDashboardStore from "../store/useDashboardStore.ts";
 import { AssessmentGridColumns, AssessmentTableType, onAssessmentTableChange } from "../constants/AssessmentGridColumns.tsx";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { DashboardInfo } from "../constants/infoContent.tsx";
 
 
 const HomePage = () => {
@@ -68,7 +70,11 @@ const HomePage = () => {
             <div className={'page-parent'}>
                 <Menu onClick={onClick} style={{ width: 256 }} defaultSelectedKeys={['1.1']} defaultOpenKeys={['1.1']} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'}>
-                    <h3 className={'page-title'}>Dashboard</h3>
+                    <InfoTitle 
+                        title="Dashboard" 
+                        infoContent={DashboardInfo}
+                        className="page-title"
+                    />
                     <div className={'flex-row-wrap-space'}>
                         <div className={'home-metric-item'}>
                             <p style={{fontWeight:'bold'}}>{metrics.totalAssessments}</p>

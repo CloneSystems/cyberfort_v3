@@ -8,6 +8,15 @@ import useAssessmentTypesStore from "../store/useAssessmentTypesStore.ts";
 import {FrameworksQuestionsGridColumns} from "../constants/FrameworksQuestionsGridColumns.tsx";
 import {ObjectivesGridColumns} from "../constants/ObjectivesGridColumns.tsx";
 import useObjectiveStore, {Chapter, Objective, ObjectiveStore} from "../store/useObjectiveStore.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { 
+    AddFrameworkFromTemplateInfo, 
+    ManageSourcesInfo, 
+    ManageChaptersObjectivesInfo, 
+    EditObjectivesInfo, 
+    AddQuestionsInfo, 
+    EditQuestionsInfo 
+} from "../constants/infoContent.tsx";
 
 const ManageFrameworks: React.FC = () => {
 
@@ -755,7 +764,12 @@ const ManageFrameworks: React.FC = () => {
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
                 <div className="page-content">
                     {/* Add Framework from template Section */}
-                    <h1 className="framework-title" style={{ marginBottom: '1rem' }}>Add Framework from Template</h1>
+                    <InfoTitle 
+                        title="Add Framework from Template" 
+                        infoContent={AddFrameworkFromTemplateInfo}
+                        className="framework-title"
+                        style={{ marginBottom: '1rem' }}
+                    />
                     <div className="framework-controls" style={{ marginBottom: '1rem' }}>
                         <Select 
                             className="framework-dropdown" 
@@ -777,7 +791,11 @@ const ManageFrameworks: React.FC = () => {
                         </button>
                     </div>
 
-                    <h1 className="framework-title">Manage Sources</h1>
+                    <InfoTitle 
+                        title="Manage Sources" 
+                        infoContent={ManageSourcesInfo}
+                        className="framework-title"
+                    />
 
                     {/* Framework management section */}
                     <div className="framework-controls">
@@ -812,7 +830,12 @@ const ManageFrameworks: React.FC = () => {
                     </div>
 
 
-                    <h1 className="framework-title" style={{ marginTop: '5rem', marginBottom: '1rem' }}>Manage Chapters/Objectives</h1>
+                    <InfoTitle 
+                        title="Manage Chapters/Objectives" 
+                        infoContent={ManageChaptersObjectivesInfo}
+                        className="framework-title"
+                        style={{ marginTop: '5rem', marginBottom: '1rem' }}
+                    />
                     <div className="framework-controls">
                         <input type="text" className="framework-input" placeholder="Chapter Name" value={newChapterName} onChange={(e) => setNewChapterName(e.target.value)}/>
                         <button className="add-button" onClick={handleCreateChapter}>Add New Chapter</button>
@@ -840,7 +863,11 @@ const ManageFrameworks: React.FC = () => {
                     </div>
 
                     <div style={{ marginTop: '3rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Edit Objectives</h1>
+                        <InfoTitle 
+                            title="Edit Objectives" 
+                            infoContent={EditObjectivesInfo}
+                            className="framework-title"
+                        />
                         <Table<Objective>
                             columns={ObjectivesGridColumns()}
                             dataSource={chapterObjectives.map(obj => ({ ...obj, key: obj.id }))}
@@ -862,7 +889,11 @@ const ManageFrameworks: React.FC = () => {
 
                     {/* Question management section */}
                     <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Add Questions</h1>
+                        <InfoTitle 
+                            title="Add Questions" 
+                            infoContent={AddQuestionsInfo}
+                            className="framework-title"
+                        />
                         <div style={{display: 'flex',flex:1,gap:'20px'}}>
                             <Select
                                 placeholder="Type"
@@ -895,7 +926,11 @@ const ManageFrameworks: React.FC = () => {
                     </div>
 
                     <div style={{ marginTop: '5rem', marginBottom: '1rem' }}>
-                        <h1 className="framework-title">Edit Questions</h1>
+                        <InfoTitle 
+                            title="Edit Questions" 
+                            infoContent={EditQuestionsInfo}
+                            className="framework-title"
+                        />
                         <div className="framework-controls">
                             <input type="text" className="framework-input" placeholder="framework" value={selectedTableRow ? selectedTableRow.framework_name : ""} readOnly={true}/>
                             <input type="text" className="framework-input" placeholder="question" value={selectedTableRow ? selectedTableRow.question_text : ""} readOnly={true}/>

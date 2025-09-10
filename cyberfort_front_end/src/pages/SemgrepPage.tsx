@@ -5,6 +5,8 @@ import { useEffect, useState, useRef } from "react";
 import useSemgrepStore from "../store/useSemgrepStore.ts";
 import { ExportOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import html2pdf from 'html2pdf.js';
+import InfoTitle from "../components/InfoTitle.tsx";
+import { CodeAnalysisInfo } from "../constants/infoContent.tsx";
 
 const SemgrepPage = () => {
     // Get functions and state from the store
@@ -227,7 +229,11 @@ const SemgrepPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'} style={{ maxWidth: '1000px' }}>
-                    <h1 className="framework-title">Code Analysis</h1>
+                    <InfoTitle 
+                        title="Code Analysis" 
+                        infoContent={CodeAnalysisInfo}
+                        className="framework-title"
+                    />
 
                     <div className="framework-controls">
                         <Select

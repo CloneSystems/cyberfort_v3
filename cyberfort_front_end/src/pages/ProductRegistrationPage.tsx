@@ -5,6 +5,8 @@ import useProductStore from "../store/useProductStore.ts";
 import {useEffect, useState} from "react";
 import {ProductsGridColumns, onProductsTableChange} from "../constants/ProductsGridColumns.tsx";
 import {exportProductsToPdf} from "../utils/productPdfUtils.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { ProductsInfo } from "../constants/infoContent.tsx";
 
 const ProductRegistrationPage = () => {
     // Store access
@@ -273,7 +275,11 @@ const ProductRegistrationPage = () => {
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                            <h1 className="framework-title">Products</h1>
+                            <InfoTitle 
+                                title="Products" 
+                                infoContent={ProductsInfo}
+                                className="framework-title"
+                            />
                             <button
                                 className="add-button"
                                 onClick={handleExportToPdf}
@@ -313,7 +319,11 @@ const ProductRegistrationPage = () => {
                             rowKey="id"
                         />
                     </div>
-                    <h3 className={'page-title'}>Product Registration</h3>
+                    <InfoTitle 
+                        title="Product Registration" 
+                        infoContent={ProductsInfo}
+                        className="page-title"
+                    />
                     {/*<iframe src="http://localhost:5173" width="1920px" height="1080px" frameborder="0"></iframe>*/}
                     <div className='standard-item-row-container'>
                         <input

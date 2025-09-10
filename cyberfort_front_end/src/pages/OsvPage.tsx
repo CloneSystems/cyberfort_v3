@@ -5,6 +5,8 @@ import { useEffect, useState, useRef } from "react";
 import useOsvStore from "../store/useOsvStore.ts";
 import { ExportOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import html2pdf from 'html2pdf.js';
+import InfoTitle from "../components/InfoTitle.tsx";
+import { DependencyAnalysisInfo } from "../constants/infoContent.tsx";
 
 const OsvPage = () => {
     // Get functions and state from the store
@@ -220,7 +222,11 @@ const OsvPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'} style={{ maxWidth: '1000px' }}>
-                    <h1 className="framework-title">Dependency Vulnerability Analysis</h1>
+                    <InfoTitle 
+                        title="Dependency Vulnerability Analysis" 
+                        infoContent={DependencyAnalysisInfo}
+                        className="framework-title"
+                    />
 
                     <div className="framework-controls">
                         <button className="add-button" onClick={handleClear}>Clear</button>

@@ -6,6 +6,8 @@ import useZapStore from "../store/useZapStore.ts";
 import { ZapGridColumns, prepareZapTableData, onZapTableChange } from "../constants/ZapGridColumns.tsx";
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { exportZapResultsToPdf } from "../utils/zapPdfUtils.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { WebAppScannerInfo } from "../constants/infoContent.tsx";
 
 const { Panel } = Collapse;
 
@@ -204,7 +206,11 @@ const ZapPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" items={MenuItems()}/>
                 <div className={'page-content'} style={{ maxWidth: '1200px' }}>
-                    <h1 className="framework-title">Web Application Scanner</h1>
+                    <InfoTitle 
+                        title="Web Application Scanner" 
+                        infoContent={WebAppScannerInfo}
+                        className="framework-title"
+                    />
 
                     <div className="framework-controls">
                         <Select

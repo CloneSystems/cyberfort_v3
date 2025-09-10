@@ -5,6 +5,8 @@ import usePolicyStore from "../store/usePolicyStore.ts";
 import {useEffect, useState} from "react";
 import {PolicyGridColumns, onPolicyTableChange} from "../constants/PolicyGridColumns.tsx";
 import {exportPoliciesToPdf} from "../utils/policyPdfUtils.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { PoliciesInfo } from "../constants/infoContent.tsx";
 
 const PolicyRegistrationPage = () => {
     // Store access
@@ -472,7 +474,11 @@ const PolicyRegistrationPage = () => {
                             rowKey="id"
                         />
                     </div>
-                    <h3 className={'page-title'}>Policy Registration</h3>
+                    <InfoTitle 
+                        title="Policy Registration" 
+                        infoContent={PoliciesInfo}
+                        className="page-title"
+                    />
                     <div className={'flex-row-wrap-space'} style={{marginTop:'1rem'}}>
                         <div className={'left_area'}>
                             <div>

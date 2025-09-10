@@ -5,6 +5,8 @@ import useRiskStore from "../store/useRiskStore.ts";
 import {useEffect, useState} from "react";
 import {RisksGridColumns, onRisksTableChange} from "../constants/RisksGridColumns.tsx";
 import {exportRisksToPdf} from "../utils/riskPdfUtils.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { RisksInfo } from "../constants/infoContent.tsx";
 
 const RiskRegistrationPage = () => {
     // Store access
@@ -316,7 +318,11 @@ const RiskRegistrationPage = () => {
                             rowKey="id"
                         />
                     </div>
-                    <h3 className={'page-title'}>Risk Registration/Assessment</h3>
+                    <InfoTitle 
+                        title="Risk Registration/Assessment" 
+                        infoContent={RisksInfo}
+                        className="page-title"
+                    />
                     <div className='standard-item-row-container'>
                         <Select
                             showSearch

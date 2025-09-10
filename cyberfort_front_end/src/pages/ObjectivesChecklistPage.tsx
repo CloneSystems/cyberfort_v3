@@ -7,6 +7,8 @@ import { MenuItems } from '../constants/menuItems.tsx';
 import useObjectiveStore from '../store/useObjectiveStore.ts';
 import useFrameworksStore from '../store/useFrameworksStore.ts';
 import type { ColumnsType } from 'antd/es/table';
+import InfoTitle from '../components/InfoTitle.tsx';
+import { ObjectivesChecklistInfo } from '../constants/infoContent.tsx';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -149,7 +151,11 @@ const ObjectivesChecklistPage: React.FC = () => {
                 <div className={'page-content'}>
                     <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24 }}>
                         <CheckCircleOutlined style={{ fontSize: 24, marginRight: 12, color: '#1890ff' }} />
-                        <Title level={3} style={{ margin: 0 }}>Objectives Checklist</Title>
+                        <InfoTitle 
+                            title="Objectives Checklist" 
+                            infoContent={ObjectivesChecklistInfo}
+                            className="page-title"
+                        />
                     </div>
 
                     <Text type="secondary" style={{ marginBottom: 24, display: 'block' }}>

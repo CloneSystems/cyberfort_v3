@@ -279,7 +279,11 @@ const RiskRegistrationPage = () => {
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                            <h1 className="framework-title">Risks</h1>
+                            <InfoTitle 
+                                title="Risks" 
+                                infoContent={RisksInfo}
+                                className="framework-title"
+                            />
                             <button
                                 className="add-button"
                                 onClick={handleExportToPdf}

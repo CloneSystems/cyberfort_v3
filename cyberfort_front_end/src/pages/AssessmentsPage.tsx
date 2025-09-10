@@ -13,6 +13,8 @@ import useAssessmentsStore, {
     FrameworkAndUser,
     FrameworkUserAndAssessmentType
 } from "../store/useAssessmentsStore.ts";
+import InfoTitle from "../components/InfoTitle.tsx";
+import { AssessmentsInfo } from "../constants/infoContent.tsx";
 import useUserStore from "../store/useUserStore.ts";
 import usePolicyStore from "../store/usePolicyStore.ts";
 import {exportToPdf} from "../utils/pdfUtils.ts";
@@ -276,12 +278,17 @@ const AssessmentsPage = () => {
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
 
                 <div className={'page-content'} ref={exportToPdfRef} style={{ marginLeft: '20px' }}>
-                    <h3 className={'page-title'}>Assessment
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                        <InfoTitle 
+                            title="Assessment" 
+                            infoContent={AssessmentsInfo}
+                            className="page-title"
+                        />
                         <span>
                             <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
                             <button className={'assessment-button-small'} onClick={()=>exportToPdf(exportToPdfRef.current, "assessment_report")}>Generate Report</button>
                         </span>
-                    </h3>
+                    </div>
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
                             <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} value={currentFrameworkId || undefined} />
                             <Select className='standard-dropdown' onChange={onAssessmentTypeChange} showSearch placeholder="Type" filterOption={filterOption} options={assessmentType_options} value={selectedAssessmentType || undefined} />

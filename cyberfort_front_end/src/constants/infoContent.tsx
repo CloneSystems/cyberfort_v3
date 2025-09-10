@@ -484,3 +484,74 @@ export const ManageUsersInfo = (
         </ul>
     </div>
 );
+
+// Assessments Page info content
+export const AssessmentsInfo = (
+    <div>
+        <p><strong>Assessments</strong></p>
+        <p>Conduct compliance assessments and track progress:</p>
+        <ul>
+            <li><strong>Create Assessment:</strong>
+                <ol>
+                    <li>Select a framework to assess</li>
+                    <li>Choose assessment type (Conformity or Audit)</li>
+                    <li>Enter assessment name and description</li>
+                    <li>Click "Create Assessment"</li>
+                </ol>
+            </li>
+            <li><strong>Assessment Types:</strong>
+                <ul>
+                    <li><strong>Conformity:</strong> Self-assessment against compliance requirements</li>
+                    <li><strong>Audit:</strong> Formal audit assessment process</li>
+                </ul>
+            </li>
+            <li><strong>Assessment Process:</strong>
+                <ul>
+                    <li>Answer all framework questions</li>
+                    <li>Provide evidence and documentation</li>
+                    <li>Track completion progress</li>
+                    <li>Review and finalize assessment</li>
+                </ul>
+            </li>
+            <li><strong>Progress Tracking:</strong> View assessment completion status and identify remaining questions</li>
+            <li><strong>Export Capabilities:</strong> Generate PDF reports for compliance documentation</li>
+        </ul>
+    </div>
+);
+
+// Objectives Checklist Page info content  
+export const ObjectivesChecklistInfo = (
+    <div>
+        <p><strong>Objectives Checklist</strong></p>
+        <p>Track and manage compliance objectives within frameworks:</p>
+        <ul>
+            <li><strong>Framework Selection:</strong>
+                <ol>
+                    <li>Select a framework from the dropdown</li>
+                    <li>View all objectives organized by chapters</li>
+                    <li>Track compliance status for each objective</li>
+                </ol>
+            </li>
+            <li><strong>Compliance Status Options:</strong>
+                <ul>
+                    <li><strong>Not Assessed:</strong> Objective not yet evaluated</li>
+                    <li><strong>Not Compliant:</strong> Requirements not met</li>
+                    <li><strong>Partially Compliant:</strong> Some requirements met</li>
+                    <li><strong>In Review:</strong> Under assessment review</li>
+                    <li><strong>Compliant:</strong> All requirements satisfied</li>
+                    <li><strong>Not Applicable:</strong> Objective doesn't apply to organization</li>
+                </ul>
+            </li>
+            <li><strong>Updating Status:</strong>
+                <ul>
+                    <li>Click on any objective row to edit</li>
+                    <li>Select appropriate compliance status</li>
+                    <li>Add notes or evidence as needed</li>
+                    <li>Save changes to track progress</li>
+                </ul>
+            </li>
+            <li><strong>Progress Overview:</strong> Visual indicators show overall framework compliance progress</li>
+            <li><strong>Export Function:</strong> Generate compliance reports and documentation</li>
+        </ul>
+    </div>
+);

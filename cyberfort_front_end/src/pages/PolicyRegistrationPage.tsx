@@ -414,7 +414,11 @@ const PolicyRegistrationPage = () => {
                 <div className={'page-content'}>
                     <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                            <h1 className="framework-title">Policies</h1>
+                            <InfoTitle 
+                                title="Policies" 
+                                infoContent={PoliciesInfo}
+                                className="framework-title"
+                            />
                             <button
                                 className="add-button"
                                 onClick={handleExportToPdf}

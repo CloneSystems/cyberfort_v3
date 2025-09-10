@@ -130,6 +130,7 @@ class FrameworkIdsRequest(BaseModel):
 class CloneFrameworksRequest(BaseModel):
     framework_ids: List[str]
     custom_name: Optional[str] = None
+    target_organization_id: Optional[str] = None
 
 
 class FrameworksQuestionsResponse(BaseModel):

@@ -74,7 +74,13 @@ def add_framework_questions(payload: schemas.FrameworkQuestionsCreate, db: Sessi
 
 @router.post("/clone", response_model=List[schemas.FrameworkResponse])
 def clone_frameworks(payload: schemas.CloneFrameworksRequest, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
-    cloned_frameworks = framework_repository.clone_frameworks(db=db, framework_ids=payload.framework_ids, current_user=current_user, custom_name=payload.custom_name)
+    cloned_frameworks = framework_repository.clone_frameworks(
+        db=db, 
+        framework_ids=payload.framework_ids, 
+        current_user=current_user, 
+        custom_name=payload.custom_name,
+        target_organization_id=payload.target_organization_id
+    )
     return cloned_frameworks
 
 @router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)

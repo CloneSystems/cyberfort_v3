@@ -29,17 +29,18 @@ export const MenuItems = () => {
     ];
 
     if (isAuthenticated && current_user) {
-        // Only super_admin can see "Manage Organizations"
+        // Only super_admin can see "Manage Organizations" and "Settings"
         if (current_user.role_name === 'super_admin') {
             items.push(
-                { key: '3.1', label: <Link href="/user_management">Manage Organizations</Link>, icon: <UsergroupAddOutlined /> }
+                { key: '3.1', label: <Link href="/user_management">Manage Organizations</Link>, icon: <UsergroupAddOutlined /> },
+                { key: '4.1', label: <Link href="/settings">Settings</Link>, icon: <SettingOutlined /> }
             );
         }
         
         // Only super_admin and org_admin can see "Manage Sources" (hide from org_user)
         if (current_user.role_name === 'super_admin' || current_user.role_name === 'org_admin') {
             items.push(
-                { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <SettingOutlined /> }
+                { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <PaperClipOutlined /> }
             );
         }
     }

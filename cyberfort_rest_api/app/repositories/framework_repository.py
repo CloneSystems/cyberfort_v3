@@ -89,9 +89,15 @@ def get_all_frameworks_for_cloning(db: Session, current_user: schemas.UserBase, 
     
     return result
 
-def clone_frameworks(db: Session, framework_ids: list[str], current_user: schemas.UserBase, custom_name: str = None):
-    """Clone frameworks with their questions to the current user's organization"""
+def clone_frameworks(db: Session, framework_ids: list[str], current_user: schemas.UserBase, custom_name: str = None, target_organization_id: str = None):
+    """Clone frameworks with their questions to the specified organization (or current user's organization if not specified)"""
     cloned_frameworks = []
+    
+    # Determine target organization - for super_admin, use provided target_organization_id or fallback to current user's org
+    if current_user.role_name == "super_admin" and target_organization_id:
+        target_org_id = target_organization_id
+    else:
+        target_org_id = current_user.organisation_id
     
     for framework_id in framework_ids:
         # Get the original framework
@@ -116,13 +122,13 @@ def clone_frameworks(db: Session, framework_ids: list[str], current_user: schema
         # Check if the name already exists and make it unique if necessary
         base_name = new_framework_name
         counter = 1
-        while check_framework_name_exists(db, new_framework_name, current_user.organisation_id):
+        while check_framework_name_exists(db, new_framework_name, target_org_id):
             new_framework_name = f"{base_name} ({counter})"
             counter += 1
         cloned_framework = models.Framework(
             name=new_framework_name,
             description=original_framework.description,
-            organisation_id=current_user.organisation_id
+            organisation_id=target_org_id
         )
         db.add(cloned_framework)
         db.commit()

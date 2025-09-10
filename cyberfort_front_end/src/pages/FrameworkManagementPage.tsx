@@ -16,7 +16,7 @@ const ManageFrameworks: React.FC = () => {
     const {chapters, objectives, chaptersWithObjectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective, fetchObjectivesChecklist} = useObjectiveStore();
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
-    const {frameworks, fetchFrameworks, createFramework, clonableFrameworks, fetchClonableFrameworks, cloneFrameworks, deleteFramework, error: frameworkError}  = useFrameworksStore();
+    const {frameworks, fetchFrameworks, createFramework, deleteFramework, error: frameworkError}  = useFrameworksStore();
 
     //====Local State
     const [newQuestionText, setNewQuestionText] = useState<string>('');
@@ -42,13 +42,8 @@ const ManageFrameworks: React.FC = () => {
     // State for selected assessment type
     const [selectedAssessmentType, setSelectedAssessmentType] = useState<string>('');
     
-    // State for framework cloning
-    const [selectedClonableFrameworkIds, setSelectedClonableFrameworkIds] = useState<string[]>([]);
-    const [customFrameworkName, setCustomFrameworkName] = useState<string>('');
-    
     // State for validation feedback
     const [frameworkNameError, setFrameworkNameError] = useState<string>('');
-    const [customNameError, setCustomNameError] = useState<string>('');
 
 
     //====On Component Mount
@@ -57,7 +52,6 @@ const ManageFrameworks: React.FC = () => {
         fetchChapters();
         fetchObjectives(); // Fetch objectives on component mount
         fetchAssessmentTypes(); // Fetch assessment types on component mount
-        fetchClonableFrameworks(); // Fetch frameworks available for cloning
     }, []);
 
     //====Constants
@@ -82,11 +76,6 @@ const ManageFrameworks: React.FC = () => {
         }))
         : [];
 
-    // Clonable frameworks options
-    const clonableFrameworkOptions = clonableFrameworks.map(framework => ({
-        value: framework.id,
-        label: framework.name,
-    }));
 
 
     //====Validation Functions
@@ -102,17 +91,6 @@ const ManageFrameworks: React.FC = () => {
         return existingFramework ? `Framework name "${name}" already exists in your organization` : '';
     };
 
-    const validateCustomFrameworkName = (name: string): string => {
-        if (!name || name.trim() === '') {
-            return '';
-        }
-        
-        const existingFramework = frameworks.find(fw => 
-            fw.name.toLowerCase() === name.trim().toLowerCase()
-        );
-        
-        return existingFramework ? `Framework name "${name}" already exists in your organization` : '';
-    };
 
     const handleFrameworkNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
@@ -120,11 +98,6 @@ const ManageFrameworks: React.FC = () => {
         setFrameworkNameError(validateFrameworkName(value));
     };
 
-    const handleCustomFrameworkNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setCustomFrameworkName(value);
-        setCustomNameError(validateCustomFrameworkName(value));
-    };
 
     //====Component Functions
     const handleCreateFramework = async () => {
@@ -153,8 +126,6 @@ const ManageFrameworks: React.FC = () => {
 
             if (result.success) {
                 api.success({message: 'Framework Creation Success', description: 'Framework created.', duration: 4,})
-                // Refresh clonable frameworks list after successful creation
-                fetchClonableFrameworks();
             } else {
                 const errorMessage = result.error || 'Api not responding...';
                 if (errorMessage.includes('already exists')) {
@@ -169,8 +140,6 @@ const ManageFrameworks: React.FC = () => {
                         const forceResult = await createFramework(newFrameworkName, newFrameworkDescription, true);
                         if (forceResult.success) {
                             api.success({message: 'Framework Creation Success', description: 'Framework created with unique name.', duration: 4,})
-                            // Refresh clonable frameworks list after successful forced creation
-                            fetchClonableFrameworks();
                         } else {
                             api.error({message: 'Framework Creation Failed', description: forceResult.error || 'Failed to create framework', duration: 4,});
                         }
@@ -713,10 +682,9 @@ const ManageFrameworks: React.FC = () => {
                     description: `${deleteSuccessCount} framework(s) deleted successfully.`,
                     duration: 4,
                 });
-                // Clear selected frameworks and refresh both lists
+                // Clear selected frameworks and refresh list
                 setFrameworkSelectedIds([]);
                 fetchFrameworks();
-                fetchClonableFrameworks(); // Refresh the cloning dropdown
             }
 
             if (deleteFailCount > 0) {
@@ -777,41 +745,6 @@ const ManageFrameworks: React.FC = () => {
                         <button className="delete-button" onClick={handleDeleteFramework}>Delete Framework</button>
                     </div>
 
-                    <h1 className="framework-title" style={{ marginTop: '4rem', marginBottom: '1rem' }}>Clone Frameworks from Other Organizations</h1>
-                    <div className="framework-controls">
-                        <Select 
-                            mode="multiple" 
-                            className="framework-dropdown" 
-                            placeholder="Select frameworks to clone from other organizations" 
-                            onChange={handleClonableFrameworkChange} 
-                            options={clonableFrameworkOptions} 
-                            value={selectedClonableFrameworkIds}
-                            showSearch
-                            filterOption={(input, option) =>
-                                (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
-                            }
-                        />
-                        <input 
-                            type="text" 
-                            className="framework-input"
-                            placeholder="Custom framework name (optional)" 
-                            value={customFrameworkName} 
-                            onChange={handleCustomFrameworkNameChange}
-                            style={{ borderColor: customNameError ? '#ff4d4f' : undefined }}
-                            title={customNameError || ''}
-                        />
-                        <button 
-                            className="add-button" 
-                            onClick={handleCloneFrameworks}
-                            disabled={!!customNameError}
-                            style={{ 
-                                opacity: customNameError ? 0.5 : 1,
-                                cursor: customNameError ? 'not-allowed' : 'pointer'
-                            }}
-                        >
-                            Clone Selected Frameworks
-                        </button>
-                    </div>
 
                     <h1 className="framework-title" style={{ marginTop: '5rem', marginBottom: '1rem' }}>Manage Chapters/Objectives</h1>
                     <div className="framework-controls">

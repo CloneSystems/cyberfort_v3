@@ -17,6 +17,7 @@ import NmapPage from "./pages/NmapPage.tsx";
 import SemgrepPage from "./pages/SemgrepPage.tsx";
 import OsvPage from "./pages/OsvPage.tsx";
 import ObjectivesChecklistPage from "./pages/ObjectivesChecklistPage.tsx";
+import SettingsPage from "./pages/SettingsPage.tsx";
 
 function App() {
     return (
@@ -106,6 +107,12 @@ function App() {
                     <Route path="/user_management">
                         <ProtectedRoute>
                             <UserManagementPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/settings">
+                        <ProtectedRoute>
+                            <SettingsPage />
                         </ProtectedRoute>
                     </Route>
 

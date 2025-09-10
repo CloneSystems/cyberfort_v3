@@ -24,7 +24,7 @@ interface FrameworksStore {
     createFramework: (name: string, description: string, forceCreate?: boolean) => Promise<{ success: boolean; error?: string }>;
     updateFramework: (framework: Framework) => Promise<boolean>;
     deleteFramework: (id: string) => Promise<boolean>;
-    cloneFrameworks: (frameworkIds: string[], customName?: string) => Promise<boolean>;
+    cloneFrameworks: (frameworkIds: string[], customName?: string, targetOrganizationId?: string) => Promise<boolean>;
     setSelectedFramework: (framework: Framework | null) => void;
 }
 
@@ -230,12 +230,15 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
         }
     },
 
-    cloneFrameworks: async (frameworkIds: string[], customName?: string) => {
+    cloneFrameworks: async (frameworkIds: string[], customName?: string, targetOrganizationId?: string) => {
         set({ loading: true, error: null });
         try {
             const requestBody: any = { framework_ids: frameworkIds };
             if (customName && customName.trim() !== '') {
                 requestBody.custom_name = customName.trim();
+            }
+            if (targetOrganizationId && targetOrganizationId.trim() !== '') {
+                requestBody.target_organization_id = targetOrganizationId.trim();
             }
 
             const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/clone`, {

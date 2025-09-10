@@ -10,21 +10,31 @@ export interface Framework {
     description: string;
 }
 
+// Framework template interface
+export interface FrameworkTemplate {
+    id: string;
+    name: string;
+    description: string;
+}
+
 interface FrameworksStore {
     frameworks: Framework[];
     selectedFramework: Framework | null;
     clonableFrameworks: Framework[];
+    frameworkTemplates: FrameworkTemplate[];
     loading: boolean;
     error: string | null;
 
     // Actions
     fetchFrameworks: () => Promise<void>;
     fetchClonableFrameworks: () => Promise<void>;
+    fetchFrameworkTemplates: () => Promise<void>;
     getFramework: (id: string) => Promise<void>;
     createFramework: (name: string, description: string, forceCreate?: boolean) => Promise<{ success: boolean; error?: string }>;
     updateFramework: (framework: Framework) => Promise<boolean>;
     deleteFramework: (id: string) => Promise<boolean>;
     cloneFrameworks: (frameworkIds: string[], customName?: string, targetOrganizationId?: string) => Promise<boolean>;
+    seedFrameworkTemplate: (templateId: string) => Promise<boolean>;
     setSelectedFramework: (framework: Framework | null) => void;
 }
 
@@ -32,6 +42,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
     frameworks: [],
     selectedFramework: null,
     clonableFrameworks: [],
+    frameworkTemplates: [],
     loading: false,
     error: null,
 
@@ -264,6 +275,64 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
             console.error('Error cloning frameworks:', error);
             set({
                 error: error instanceof Error ? error.message : 'Failed to clone frameworks',
+                loading: false
+            });
+            return false;
+        }
+    },
+
+    fetchFrameworkTemplates: async () => {
+        set({ loading: true, error: null });
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/templates`, {
+                headers: {
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch framework templates');
+            }
+
+            const data = await response.json();
+            set({
+                frameworkTemplates: data,
+                loading: false
+            });
+        } catch (error) {
+            console.error('Error fetching framework templates:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to fetch framework templates',
+                loading: false
+            });
+        }
+    },
+
+    seedFrameworkTemplate: async (templateId: string) => {
+        set({ loading: true, error: null });
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/frameworks/seed-template?template_id=${encodeURIComponent(templateId)}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...useAuthStore.getState().getAuthHeader()
+                }
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const newFramework = await response.json();
+            set(state => ({
+                frameworks: [...state.frameworks, newFramework],
+                loading: false
+            }));
+            return true;
+        } catch (error) {
+            console.error('Error seeding framework template:', error);
+            set({
+                error: error instanceof Error ? error.message : 'Failed to seed framework template',
                 loading: false
             });
             return false;

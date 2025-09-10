@@ -16,7 +16,7 @@ const ManageFrameworks: React.FC = () => {
     const {chapters, objectives, chaptersWithObjectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective, fetchObjectivesChecklist} = useObjectiveStore();
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
-    const {frameworks, fetchFrameworks, createFramework, deleteFramework, error: frameworkError}  = useFrameworksStore();
+    const {frameworks, fetchFrameworks, createFramework, deleteFramework, frameworkTemplates, fetchFrameworkTemplates, seedFrameworkTemplate, error: frameworkError}  = useFrameworksStore();
 
     //====Local State
     const [newQuestionText, setNewQuestionText] = useState<string>('');
@@ -44,6 +44,9 @@ const ManageFrameworks: React.FC = () => {
     
     // State for validation feedback
     const [frameworkNameError, setFrameworkNameError] = useState<string>('');
+    
+    // State for template seeding
+    const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
 
 
     //====On Component Mount
@@ -52,6 +55,7 @@ const ManageFrameworks: React.FC = () => {
         fetchChapters();
         fetchObjectives(); // Fetch objectives on component mount
         fetchAssessmentTypes(); // Fetch assessment types on component mount
+        fetchFrameworkTemplates(); // Fetch framework templates on component mount
     }, []);
 
     //====Constants
@@ -76,6 +80,12 @@ const ManageFrameworks: React.FC = () => {
         }))
         : [];
 
+    // Framework template options
+    const templateOptions = frameworkTemplates.map(template => ({
+        value: template.id,
+        label: template.name,
+    }));
+
 
 
     //====Validation Functions
@@ -96,6 +106,39 @@ const ManageFrameworks: React.FC = () => {
         const value = e.target.value;
         setNewFrameworkName(value);
         setFrameworkNameError(validateFrameworkName(value));
+    };
+
+    const handleTemplateChange = (value: string) => {
+        setSelectedTemplateId(value);
+    };
+
+    const handleSeedTemplate = async () => {
+        if (!selectedTemplateId) {
+            api.error({
+                message: 'No Template Selected',
+                description: 'Please select a framework template to seed!',
+                duration: 4,
+            });
+            return;
+        }
+
+        const success = await seedFrameworkTemplate(selectedTemplateId);
+        if (success) {
+            api.success({
+                message: 'Framework Template Seeded Successfully',
+                description: `${selectedTemplateId} framework has been seeded to your organization with all questions, chapters, and objectives.`,
+                duration: 4,
+            });
+            setSelectedTemplateId('');
+            // Refresh frameworks list
+            fetchFrameworks();
+        } else {
+            api.error({
+                message: 'Framework Template Seeding Failed',
+                description: 'Failed to seed the selected framework template. Please try again.',
+                duration: 4,
+            });
+        }
     };
 
 
@@ -711,6 +754,29 @@ const ManageFrameworks: React.FC = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
                 <div className="page-content">
+                    {/* Add Framework from template Section */}
+                    <h1 className="framework-title" style={{ marginBottom: '1rem' }}>Add Framework from Template</h1>
+                    <div className="framework-controls" style={{ marginBottom: '1rem' }}>
+                        <Select 
+                            className="framework-dropdown" 
+                            placeholder="Select a framework template to seed" 
+                            onChange={handleTemplateChange} 
+                            options={templateOptions} 
+                            value={selectedTemplateId || undefined}
+                            showSearch
+                            filterOption={(input, option) =>
+                                (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                            }
+                            style={{ minWidth: '300px', marginRight: '10px' }}
+                        />
+                        <button 
+                            className="add-button" 
+                            onClick={handleSeedTemplate}
+                        >
+                            Seed
+                        </button>
+                    </div>
+
                     <h1 className="framework-title">Manage Sources</h1>
 
                     {/* Framework management section */}

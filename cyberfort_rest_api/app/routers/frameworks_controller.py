@@ -8,8 +8,33 @@ from ..repositories import framework_repository, question_repository, answer_rep
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
+from ..seeds.frameworks_seed import FrameworksSeed
+from ..seeds.iso27001_seed import ISO27001Seed  
+from ..seeds.nis2_seed import NIS2Seed
+from ..models import models
 
 router = APIRouter(prefix="/frameworks",tags=["frameworks"],responses={404: {"description": "Not found"}},)
+
+def seed_cra_framework_for_organization(db: Session, organization, assessment_types):
+    """Seed CRA framework for a specific organization"""
+    organizations = {organization.name: organization}
+    seed_instance = FrameworksSeed(db, organizations, assessment_types)
+    result = seed_instance.seed()
+    return result["frameworks"]["CRA"]
+
+def seed_iso27001_framework_for_organization(db: Session, organization, assessment_types):
+    """Seed ISO27001 framework for a specific organization"""
+    organizations = {organization.name: organization}
+    seed_instance = ISO27001Seed(db, organizations, assessment_types)
+    result = seed_instance.seed()
+    return result["frameworks"]["ISO27001"]
+
+def seed_nis2_framework_for_organization(db: Session, organization, assessment_types):
+    """Seed NIS2 framework for a specific organization"""
+    organizations = {organization.name: organization}
+    seed_instance = NIS2Seed(db, organizations, assessment_types)
+    result = seed_instance.seed()
+    return result["frameworks"]["NIS2"]
 
 @router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
 def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
@@ -29,6 +54,57 @@ def read_all_frameworks_for_cloning(skip: int = 0, limit: int = 100, db: Session
     frameworks = framework_repository.get_all_frameworks_for_cloning(db, current_user=current_user, skip=skip, limit=limit)
     return frameworks
 
+@router.get("/templates", response_model=List[dict])
+def get_framework_templates(current_user: schemas.UserBase = Depends(get_current_active_user)):
+    """Get available framework templates for seeding"""
+    templates = [
+        {"id": "CRA", "name": "CRA", "description": "Cyber Resilience Act compliance framework"},
+        {"id": "ISO27001", "name": "ISO 27001", "description": "Information Security Management System framework"},
+        {"id": "NIS2", "name": "NIS2", "description": "Network and Information Systems Security framework"}
+    ]
+    return templates
+
+@router.post("/seed-template", response_model=schemas.FrameworkResponse)
+def seed_framework_template(template_id: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
+    """Seed a framework template for the current user's organization"""
+    try:
+        # Get user's organization
+        user_org = db.query(models.Organisations).filter(models.Organisations.id == current_user.organisation_id).first()
+        if not user_org:
+            raise HTTPException(status_code=404, detail="User organization not found")
+            
+        # Get assessment types
+        assessment_types = {}
+        for assessment_type in db.query(models.AssessmentType).all():
+            assessment_types[assessment_type.type_name] = assessment_type
+            
+        if not assessment_types:
+            raise HTTPException(status_code=500, detail="Assessment types not found")
+
+        # Seed the appropriate framework based on template_id
+        if template_id.upper() == "CRA":
+            framework = seed_cra_framework_for_organization(db, user_org, assessment_types)
+        elif template_id.upper() == "ISO27001":
+            framework = seed_iso27001_framework_for_organization(db, user_org, assessment_types)
+        elif template_id.upper() == "NIS2":
+            framework = seed_nis2_framework_for_organization(db, user_org, assessment_types)
+        else:
+            raise HTTPException(status_code=400, detail=f"Unknown template: {template_id}")
+            
+        return schemas.FrameworkResponse(
+            id=framework.id,
+            name=framework.name,
+            description=framework.description,
+            created_at=framework.created_at,
+            updated_at=framework.updated_at
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                           detail=f"An error occurred while seeding framework template: {str(e)}")
 
 @router.get("/{framework_id}", response_model=schemas.FrameworkResponse)
 def read_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):

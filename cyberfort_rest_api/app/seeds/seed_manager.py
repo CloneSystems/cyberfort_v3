@@ -9,6 +9,7 @@ from .lookup_tables_seed import LookupTablesSeed
 from .frameworks_seed import FrameworksSeed
 from .iso27001_seed import ISO27001Seed
 from .nis2_seed import NIS2Seed
+from .smtp_seed import SmtpSeed
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,10 @@ class SeedManager:
             )
             nis2_result = nis2_seed.seed()
 
+            # Seed SMTP configuration (independent)
+            smtp_seed = SmtpSeed(self.db)
+            smtp_result = smtp_seed.seed()
+
             logger.info("Database seeding completed successfully!")
 
             return {
@@ -77,7 +82,8 @@ class SeedManager:
                 "lookup_tables": lookup_result,
                 "frameworks": frameworks_result,
                 "iso27001": iso27001_result,
-                "nis2": nis2_result
+                "nis2": nis2_result,
+                "smtp": smtp_result
             }
 
         except Exception as e:

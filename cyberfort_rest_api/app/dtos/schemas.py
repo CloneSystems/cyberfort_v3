@@ -57,6 +57,10 @@ class UserRegistration(BaseModel):
     role_id: str
     organisation_id: str
 
+class UserVerificationRegistration(BaseModel):
+    email: EmailStr
+    password: str
+
 class UserUpdateInOrganisation(BaseModel):
     email: Optional[EmailStr] = None
     password: Optional[str] = None

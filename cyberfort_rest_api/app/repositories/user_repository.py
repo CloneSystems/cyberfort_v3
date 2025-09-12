@@ -406,3 +406,49 @@ def delete_organisation(db: Session, organisation_id: uuid.UUID):
         print(f"Error deleting organisation: {e}")
         return False
 
+def get_organisation_by_domain(db: Session, domain: str):
+    """Get organization by domain"""
+    return db.query(models.Organisations).filter(models.Organisations.domain == domain).first()
+
+def get_role_by_name(db: Session, role_name: str):
+    """Get role by role name"""
+    return db.query(models.Role).filter(models.Role.role_name == role_name).first()
+
+def create_organisation(db: Session, org_data: dict):
+    """Create a new organization from dict data"""
+    organisation = models.Organisations(**org_data)
+    db.add(organisation)
+    db.commit()
+    db.refresh(organisation)
+    return organisation
+
+def update_user_password_hash(db: Session, user_id: uuid.UUID, hashed_password: str):
+    """Update user's password hash directly"""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if user:
+        user.hashed_password = hashed_password
+        db.commit()
+        db.refresh(user)
+    return user
+
+def create_user_with_hashed_password(db: Session, email: str, hashed_password: str, role_id: str, organisation_id: str, is_active: bool = True):
+    """Create user with already hashed password"""
+    # Check if user email already exists
+    db_user = db.query(models.User).filter(models.User.email == email).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user with pre-hashed password
+    db_user = models.User(
+        name=email.split('@')[0], 
+        email=email, 
+        hashed_password=hashed_password,
+        role_id=role_id, 
+        organisation_id=organisation_id, 
+        is_active=is_active
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+

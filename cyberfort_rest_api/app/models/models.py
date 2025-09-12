@@ -271,3 +271,12 @@ class SMTPConfiguration(Base):
     is_active = Column(Boolean, default=True)  # To support multiple configs but only one active
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class UserVerification(Base):
+    __tablename__ = "user_verifications"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    verification_key = Column(UUID(as_uuid=True), unique=True, nullable=False, default=uuid.uuid4)
+    email = Column(String(255), nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, default=func.now())

@@ -3,11 +3,19 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from passlib.context import CryptContext
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import logging
 
 from ..database.database import get_db
 from ..services.auth_service import authenticate_user, create_access_token, Token, ACCESS_TOKEN_EXPIRE_MINUTES
-from ..repositories import user_repository
+from ..services.security_service import get_password_hash
+from ..repositories import user_repository, user_verification_repository, smtp_repository
 from ..dtos import schemas
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -113,4 +121,156 @@ def register_user(user_data: schemas.UserRegistration, db: Session = Depends(get
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred during registration: {str(e)}"
+        )
+
+@router.post("/register-with-verification", status_code=status.HTTP_201_CREATED)
+def register_user_with_verification(user_data: schemas.UserVerificationRegistration, db: Session = Depends(get_db)):
+    """Register a new user with email verification"""
+    try:
+        # Check if email already exists in users table
+        db_user = user_repository.get_user_by_email(db, email=str(user_data.email))
+        if db_user:
+            raise HTTPException(status_code=400, detail="Email already registered")
+        
+        # Check if there's already a pending verification for this email
+        existing_verification = user_verification_repository.get_verification_by_email(db, str(user_data.email))
+        if existing_verification:
+            raise HTTPException(status_code=400, detail="Verification email already sent. Please check your email or wait for it to expire.")
+        
+        # Hash the password using the same security service used throughout the app
+        hashed_password = get_password_hash(user_data.password)
+        
+        # Create verification record
+        verification = user_verification_repository.create_user_verification(
+            db=db,
+            email=str(user_data.email),
+            hashed_password=hashed_password,
+            expiry_hours=24
+        )
+        
+        # Send verification email
+        send_verification_email(db, str(user_data.email), str(verification.verification_key))
+        
+        return {"message": "Registration initiated. Please check your email for verification link."}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in registration with verification: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred during registration: {str(e)}"
+        )
+
+def send_verification_email(db: Session, email: str, verification_key: str):
+    """Send verification email to user"""
+    try:
+        # Get SMTP configuration
+        smtp_config = smtp_repository.get_active_smtp_config(db)
+        if not smtp_config:
+            raise HTTPException(status_code=500, detail="SMTP not configured. Please contact administrator.")
+        
+        # Create verification URL (adjust this to match your frontend URL)
+        verification_url = f"http://localhost:8000/auth/verify-email?key={verification_key}"
+        
+        # Create email message
+        message = MIMEMultipart()
+        message["From"] = smtp_config.username
+        message["To"] = email
+        message["Subject"] = "CyberFort Account Verification"
+        
+        # Email body with HTML
+        body = f"""
+        <html>
+        <body>
+        <h2>Welcome to CyberFort!</h2>
+        <p>Thank you for registering with CyberFort. Please click the link below to verify your email address and complete your registration:</p>
+        <p><a href="{verification_url}" style="background-color: #1890ff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Verify Email Address</a></p>
+        <p>Or copy and paste this link into your browser:</p>
+        <p>{verification_url}</p>
+        <p><strong>This verification link will expire in 24 hours.</strong></p>
+        <hr>
+        <p><small>If you did not request this registration, please ignore this email.</small></p>
+        </body>
+        </html>
+        """
+        
+        message.attach(MIMEText(body, "html"))
+        
+        # Send email
+        server = smtplib.SMTP(smtp_config.smtp_server, smtp_config.smtp_port)
+        if smtp_config.use_tls:
+            server.starttls()
+        server.login(smtp_config.username, smtp_config.password)
+        
+        text = message.as_string()
+        server.sendmail(smtp_config.username, email, text)
+        server.quit()
+        
+    except Exception as e:
+        logger.error(f"Error sending verification email: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to send verification email. Please contact administrator.")
+
+@router.get("/verify-email")
+def verify_email(key: str, db: Session = Depends(get_db)):
+    """Verify email address and complete user registration"""
+    try:
+        # Get verification record
+        verification = user_verification_repository.get_verification_by_key(db, key)
+        if not verification:
+            raise HTTPException(status_code=400, detail="Invalid or expired verification link")
+        
+        # Extract domain from email to determine organization
+        email = verification.email
+        email_domain = email.split('@')[1].lower()
+        org_name = email_domain.split('.')[0]  # e.g., mycompany from mycompany.com
+        
+        # Check if organization with this domain already exists
+        existing_org = user_repository.get_organisation_by_domain(db, email_domain)
+        
+        if existing_org:
+            # Organization exists, user gets org_user role
+            organisation_id = existing_org.id
+            role = user_repository.get_role_by_name(db, "org_user")
+        else:
+            # First user from this domain, create organization and make them org_admin
+            org_data = {
+                "name": org_name,
+                "domain": email_domain
+            }
+            organisation = user_repository.create_organisation(db, org_data)
+            organisation_id = organisation.id
+            role = user_repository.get_role_by_name(db, "org_admin")
+        
+        if not role:
+            raise HTTPException(status_code=500, detail="Role configuration error")
+        
+        # Create user with pre-hashed password
+        created_user = user_repository.create_user_with_hashed_password(
+            db=db,
+            email=email,
+            hashed_password=verification.hashed_password,
+            role_id=str(role.id),
+            organisation_id=str(organisation_id),
+            is_active=True
+        )
+        
+        # Delete the verification record
+        user_verification_repository.delete_verification(db, verification.id)
+        
+        # Return success response (could be an HTML page or redirect)
+        return {
+            "message": "Email verified successfully! Your account has been created. You can now login.",
+            "email": email,
+            "organization": org_name,
+            "role": role.role_name
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in email verification: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred during verification: {str(e)}"
         )

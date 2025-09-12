@@ -20,11 +20,11 @@ class OrganizationsSeed(BaseSeed):
         ).first()
 
         if not db_org:
-            org_request = schemas.OrganisationRequest(
-                name="Clone Systems", 
-                domain="Cyber Security"
-            )
-            db_org = user_repository.create_organisation(self.db, org_request)
+            org_data = {
+                "name": "Clone Systems", 
+                "domain": "clone-systems.com"
+            }
+            db_org = user_repository.create_organisation(self.db, org_data)
             logger.info(f"Created organization: Clone Systems with ID: {db_org.id}")
         else:
             logger.info(f"Organization Clone Systems already exists with ID: {db_org.id}")

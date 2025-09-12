@@ -259,3 +259,15 @@ class ComplianceStatuses(Base):
     __tablename__ = "compliance_statuses"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     status_name = Column(String(255), nullable=False) #not assessed, not compliant, partially compliant, in review, compliant, not applicable
+
+class SMTPConfiguration(Base):
+    __tablename__ = "smtp_configurations"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    smtp_server = Column(String(255), nullable=False)
+    smtp_port = Column(Integer, nullable=False)
+    username = Column(String(255), nullable=False)
+    password = Column(String(500), nullable=False)  # This should be encrypted in production
+    use_tls = Column(Boolean, default=True)
+    is_active = Column(Boolean, default=True)  # To support multiple configs but only one active
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())

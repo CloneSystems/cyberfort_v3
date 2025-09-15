@@ -21,6 +21,9 @@ class SimpleUserResponse(UserBase):
 class UserEmail(BaseModel):
     email: EmailStr
 
+class UserStatusUpdate(BaseModel):
+    status: str
+
 class UserResponse(BaseModel):
     id: str
     email: EmailStr

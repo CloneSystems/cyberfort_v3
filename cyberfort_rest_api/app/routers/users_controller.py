@@ -47,7 +47,7 @@ def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session =
                 email=user.email,
                 role_id=str(user.role_id),
                 organisation_id=str(user.organisation_id),
-                is_active=user.is_active,
+                status=user.status,
                 role_name=user.role_name,
                 organisation_name=user.organisation_name,
                 organisation_logo=user.organisation_logo
@@ -60,7 +60,7 @@ def fetch_organisation_users(request:schemas.OnlyIdInStringFormat ,db: Session =
 def get_current_user(request: schemas.UserEmail , db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)): #check if token is valid! - route protection
     try:
         user = user_repository.get_user_by_email(db, email=str(request.email))
-        response = schemas.FullUserResponse(id=str(user.id), email=user.email, role_id=str(user.role_id), organisation_id=str(user.organisation_id), is_active=user.is_active, role_name=user.role_name, organisation_name=user.organisation_name, organisation_logo=user.organisation_logo)
+        response = schemas.FullUserResponse(id=str(user.id), email=user.email, role_id=str(user.role_id), organisation_id=str(user.organisation_id), status=user.status, role_name=user.role_name, organisation_name=user.organisation_name, organisation_logo=user.organisation_logo)
         return response
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,)
@@ -74,7 +74,7 @@ def create_user_in_organisation(request: schemas.UserCreateInOrganisation, db: S
             email=user.email,
             role_id=str(user.role_id),
             organisation_id=str(user.organisation_id),
-            is_active=user.is_active,
+            status=user.status,
             role_name=user.role_name,
             organisation_name=user.organisation_name,
             organisation_logo=user.organisation_logo
@@ -115,7 +115,7 @@ def update_user_in_organisation(request: schemas.UserUpdateInOrganisation, db: S
             email=user.email,
             role_id=str(user.role_id),
             organisation_id=str(user.organisation_id),
-            is_active=user.is_active,
+            status=user.status,
             role_name=user.role_name,
             organisation_name=user.organisation_name,
             organisation_logo=user.organisation_logo

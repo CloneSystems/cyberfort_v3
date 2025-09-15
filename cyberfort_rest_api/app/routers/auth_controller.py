@@ -97,8 +97,7 @@ def register_user(user_data: schemas.UserRegistration, db: Session = Depends(get
             email=user_data.email,
             password=user_data.password,
             role_id=user_data.role_id,
-            organisation_id=user_data.organisation_id,
-            is_active=True
+            organisation_id=user_data.organisation_id
         )
         
         created_user = user_repository.create_user_in_organisation(db=db, user=user_create_data)
@@ -109,7 +108,7 @@ def register_user(user_data: schemas.UserRegistration, db: Session = Depends(get
             "email": str(created_user.email),
             "role_id": str(created_user.role_id),
             "organisation_id": str(created_user.organisation_id),
-            "is_active": created_user.is_active,
+            "status": created_user.status,
             "created_at": created_user.created_at,
             "updated_at": created_user.updated_at
         }
@@ -251,8 +250,7 @@ def verify_email(key: str, db: Session = Depends(get_db)):
             email=email,
             hashed_password=verification.hashed_password,
             role_id=str(role.id),
-            organisation_id=str(organisation_id),
-            is_active=True
+            organisation_id=str(organisation_id)
         )
         
         # Delete the verification record

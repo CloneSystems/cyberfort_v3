@@ -40,6 +40,9 @@ def authenticate_user(db: Session, email: str, password: str):
         return False
     if not verify_password(password, user.hashed_password):
         return False
+    # Check if user status is active
+    if user.status != "active":
+        return False
     return user
 
 
@@ -76,7 +79,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
 
 def get_current_active_user(current_user=Depends(get_current_user)):
-    if not current_user.is_active:
+    if current_user.status != "active":
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
@@ -84,7 +87,7 @@ def get_current_active_user(current_user=Depends(get_current_user)):
 # Role-based access control
 def check_user_role(allowed_roles: list):
     def check_role(current_user=Depends(get_current_user)):
-        if current_user.role_name not in allowed_roles or not current_user.is_active:
+        if current_user.role_name not in allowed_roles or current_user.status != "active":
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="Insufficient permissions")
         return current_user
     return check_role

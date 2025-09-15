@@ -18,6 +18,7 @@ import SemgrepPage from "./pages/SemgrepPage.tsx";
 import OsvPage from "./pages/OsvPage.tsx";
 import ObjectivesChecklistPage from "./pages/ObjectivesChecklistPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
+import AdminAreaPage from "./pages/AdminAreaPage.tsx";
 
 function App() {
     return (
@@ -113,6 +114,12 @@ function App() {
                     <Route path="/settings">
                         <ProtectedRoute>
                             <SettingsPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/admin">
+                        <ProtectedRoute>
+                            <AdminAreaPage />
                         </ProtectedRoute>
                     </Route>
 

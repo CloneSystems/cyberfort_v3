@@ -13,7 +13,7 @@ def get_user(db: Session, user_id: uuid.UUID):
 
 
 def get_user_by_email(db: Session, email: str):
-    result = db.query(models.User.id,models.User.email,models.User.hashed_password,models.User.role_id,models.User.organisation_id,models.User.is_active,models.Role.role_name,models.Organisations.name.label("organisation_name"),models.Organisations.logo.label("organisation_logo")
+    result = db.query(models.User.id,models.User.email,models.User.hashed_password,models.User.role_id,models.User.organisation_id,models.User.status,models.Role.role_name,models.Organisations.name.label("organisation_name"),models.Organisations.logo.label("organisation_logo")
     ).join(
         models.Role, models.User.role_id == models.Role.id
     ).join(
@@ -29,7 +29,7 @@ def get_user_by_email(db: Session, email: str):
     user.hashed_password = result.hashed_password
     user.role_id = result.role_id
     user.organisation_id = result.organisation_id
-    user.is_active = result.is_active
+    user.status = result.status
     user.role_name = result.role_name
     user.organisation_name = result.organisation_name
     user.organisation_logo = result.organisation_logo
@@ -37,15 +37,15 @@ def get_user_by_email(db: Session, email: str):
     return user
 
 def get_current_user_by_email(db: Session, email: str):
-    return db.query(models.User).filter(models.User.email == email, models.User.is_active == True).first()
+    return db.query(models.User).filter(models.User.email == email, models.User.status == "active").first()
 
 def get_users(db: Session, skip: int = 0, limit: int = 100):
     return db.query(
         models.User.id,
         models.User.email,
         models.User.role_id,
-        models.User.is_active,
-        models.Role.role_name,
+        models.User.status,
+                models.Role.role_name,
         models.Organisations.id.label("organisation_id"),
         models.Organisations.name.label("organisation_name"),
         models.Organisations.logo.label("organisation_logo")
@@ -64,8 +64,12 @@ def create_user(db: Session, user: schemas.UserCreate):
 
     # Hash the password securely
     hashed_password = get_password_hash(user.password)
+    
+    # Determine status based on role - super_admin and org_admin get active, org_user gets pending_approval
+    role = db.query(models.Role).filter(models.Role.id == user.role_id).first()
+    user_status = "active" if role and role.role_name in ["super_admin", "org_admin"] else "pending_approval"
 
-    db_user = models.User(name=user.name,email=str(user.email),hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id,is_active=user.is_active)
+    db_user = models.User(name=user.name,email=str(user.email),hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id,status=user_status)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -84,7 +88,11 @@ def create_user_in_organisation(db, user):
     db_user = db.query(models.User).filter(models.User.email == user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
-    db_user = models.User(name=user.email.split('@')[0], email=str(user.email), hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id, is_active=user.is_active)
+    # Determine status based on role
+    role = db.query(models.Role).filter(models.Role.id == uuid.UUID(user.role_id)).first()
+    user_status = "active" if role and role.role_name in ["super_admin", "org_admin"] else "pending_approval"
+
+    db_user = models.User(name=user.email.split('@')[0], email=str(user.email), hashed_password=hashed_password,role_id=user.role_id, organisation_id=user.organisation_id, status=user_status)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -155,8 +163,8 @@ def update_user(db: Session, user_id: uuid.UUID, user: schemas.UserCreate):
             db_user.hashed_password = get_password_hash(user.password)
         if user.role is not None:
             db_user.role = user.role
-        if user.is_active is not None:
-            db_user.is_active = user.is_active
+        if hasattr(user, 'status') and user.status is not None:
+            db_user.status = user.status
 
         db.commit()
         db.refresh(db_user)
@@ -283,8 +291,8 @@ def get_organisation_users(db, organisation_id):
         models.User.id,
         models.User.email,
         models.User.role_id,
-        models.User.is_active,
-        models.Role.role_name,
+        models.User.status,
+                models.Role.role_name,
         models.Organisations.id.label("organisation_id"),
         models.Organisations.name.label("organisation_name"),
         models.Organisations.logo.label("organisation_logo")
@@ -431,12 +439,16 @@ def update_user_password_hash(db: Session, user_id: uuid.UUID, hashed_password: 
         db.refresh(user)
     return user
 
-def create_user_with_hashed_password(db: Session, email: str, hashed_password: str, role_id: str, organisation_id: str, is_active: bool = True):
+def create_user_with_hashed_password(db: Session, email: str, hashed_password: str, role_id: str, organisation_id: str, status: str = None):
     """Create user with already hashed password"""
     # Check if user email already exists
     db_user = db.query(models.User).filter(models.User.email == email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Determine status based on role - org_admin gets active, org_user gets pending_approval
+    role = db.query(models.Role).filter(models.Role.id == role_id).first()
+    user_status = "active" if role and role.role_name == "org_admin" else "pending_approval"
     
     # Create user with pre-hashed password
     db_user = models.User(
@@ -444,11 +456,68 @@ def create_user_with_hashed_password(db: Session, email: str, hashed_password: s
         email=email, 
         hashed_password=hashed_password,
         role_id=role_id, 
-        organisation_id=organisation_id, 
-        is_active=is_active
+        organisation_id=organisation_id,
+        status=user_status if status is None else status
     )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
     return db_user
+
+
+def update_user_status(db: Session, user_id: uuid.UUID, new_status: str):
+    """Update user status (pending_approval, active, inactive)"""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user.status = new_status
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def get_pending_users_for_approval(db: Session, current_user):
+    """Get pending users for approval based on current user's role and organization"""
+    # Get current user's role
+    user_role = db.query(models.Role).filter(models.Role.id == current_user.role_id).first()
+    
+    if user_role.role_name == "super_admin":
+        # Super admin can see all pending users
+        return db.query(
+            models.User.id,
+            models.User.email,
+            models.User.role_id,
+            models.User.status,
+            models.User.created_at,
+            models.Role.role_name,
+            models.Organisations.name.label("organisation_name")
+        ).join(
+            models.Role, models.User.role_id == models.Role.id
+        ).join(
+            models.Organisations, models.User.organisation_id == models.Organisations.id
+        ).filter(models.User.status == "pending_approval").all()
+    
+    elif user_role.role_name == "org_admin":
+        # Org admin can only see pending users from same organization
+        return db.query(
+            models.User.id,
+            models.User.email,
+            models.User.role_id,
+            models.User.status,
+            models.User.created_at,
+            models.Role.role_name,
+            models.Organisations.name.label("organisation_name")
+        ).join(
+            models.Role, models.User.role_id == models.Role.id
+        ).join(
+            models.Organisations, models.User.organisation_id == models.Organisations.id
+        ).filter(
+            models.User.status == "pending_approval",
+            models.User.organisation_id == current_user.organisation_id
+        ).all()
+    
+    else:
+        # org_user cannot see any pending users
+        return []
 

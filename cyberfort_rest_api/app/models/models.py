@@ -14,7 +14,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     role_id = Column(UUID(as_uuid=True), ForeignKey("roles.id"))
     organisation_id = Column(UUID(as_uuid=True), ForeignKey("organisations.id"))
-    is_active = Column(Boolean, default=True)
+    status = Column(String(50), nullable=False, default="pending_approval")  # pending_approval, active, inactive
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

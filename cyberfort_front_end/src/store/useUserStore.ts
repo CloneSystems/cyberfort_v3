@@ -19,7 +19,7 @@ export interface User {
     email: string;
     role_id: string;
     organisation_id: string;
-    is_active: boolean;
+    status: string;
     role_name: string;
     organisation_name: string;
     organisation_logo: string | undefined;
@@ -169,7 +169,7 @@ const useUserStore = create<UseUserStore>(set => ({
 
     createUser: async (email:string, password:string,role_id:string, organisation_id:string) => {
         set({loading:true, error: null});
-        const payload = JSON.stringify({email:email, password:password, role_id:role_id, organisation_id:organisation_id, is_active:true});
+        const payload = JSON.stringify({email:email, password:password, role_id:role_id, organisation_id:organisation_id});
         console.log('Request payload:', payload);
         try{
             const response = await fetch(`${cyberfort_back_end_rest_api}/users/create_user_in_organisation`,{

@@ -10,7 +10,7 @@ class UserBase(BaseModel):
     email: EmailStr
     role_id: str
     organisation_id: str
-    is_active: bool = True
+    status: str = "pending_approval"
 
 class UserCreate(UserBase):
     password: str
@@ -26,7 +26,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     role_id: str
     organisation_id: str
-    is_active: bool
+    status: str
     created_at: datetime
     updated_at: datetime
 
@@ -38,7 +38,7 @@ class FullUserResponse(BaseModel):
     email: EmailStr
     role_id: uuid.UUID
     organisation_id: uuid.UUID
-    is_active: bool
+    status: str
     role_name: str
     organisation_name: str
     organisation_logo: Optional[str] = None
@@ -49,7 +49,6 @@ class UserCreateInOrganisation(BaseModel):
     password: str
     role_id: str
     organisation_id: str
-    is_active: bool
 
 class UserRegistration(BaseModel):
     email: EmailStr

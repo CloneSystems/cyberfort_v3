@@ -70,7 +70,7 @@ class UsersSeed(BaseSeed):
                     password=self.super_admin_password,
                     role_id=str(self.role_instances["super_admin"].id),
                     organisation_id=str(self.organization_instances["clone_systems"].id),
-                    is_active=True
+                    status="active"
                 )
                 db_user = user_repository.create_user(self.db, user=super_admin)
                 logger.info(f"Super Admin user created with email: {self.super_admin_email}")

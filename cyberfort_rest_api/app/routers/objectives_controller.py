@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from typing import List
 import uuid
 
-from ..repositories import objectives_repository
+from ..repositories import objectives_repository, history_repository
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
@@ -61,7 +61,25 @@ def get_all_chapters(skip: int = 0, limit: int = 100, db: Session = Depends(get_
 @router.post("/create_objective", response_model=schemas.ObjectiveResponse)
 def create_objective(objective: schemas.ObjectiveCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return objectives_repository.create_objective(db=db, objective=objective.model_dump())
+        # Create the objective
+        new_objective = objectives_repository.create_objective(db=db, objective=objective.model_dump())
+
+        # Track the creation in history
+        history_repository.track_insert(
+            db=db,
+            table_name="objectives",
+            record_id=str(new_objective.id),
+            user_id=current_user.id,
+            user_email=current_user.email,
+            new_data={
+                "name": new_objective.name,
+                "description": new_objective.description,
+                "chapter_id": str(new_objective.chapter_id) if new_objective.chapter_id else None,
+                "compliance_status_id": str(new_objective.compliance_status_id) if new_objective.compliance_status_id else None
+            }
+        )
+
+        return new_objective
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -71,8 +89,41 @@ def create_objective(objective: schemas.ObjectiveCreate, db: Session = Depends(g
 @router.post("/update_objective", response_model=schemas.ObjectiveResponse)
 def update_objective(objective: schemas.ObjectiveUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
+        # Get the old objective data first
+        old_objective = objectives_repository.get_objective(db=db, objective_id=uuid.UUID(objective.id))
+        if not old_objective:
+            raise HTTPException(status_code=404, detail="Objective not found")
+
         objective_data = objective.model_dump()
-        return objectives_repository.update_objective(db=db, objective_id=uuid.UUID(objective.id), objective=objective_data)
+
+        # Track changes
+        changes = {}
+        for key, new_value in objective_data.items():
+            if key != 'id' and new_value is not None:
+                old_value = getattr(old_objective, key, None)
+                if old_value != new_value:
+                    changes[key] = {
+                        "old": str(old_value) if old_value else None,
+                        "new": str(new_value) if new_value else None
+                    }
+
+        # Update the objective
+        updated_objective = objectives_repository.update_objective(db=db, objective_id=uuid.UUID(objective.id), objective=objective_data)
+
+        # Track the update in history if there were changes
+        if changes:
+            history_repository.track_update(
+                db=db,
+                table_name="objectives",
+                record_id=objective.id,
+                user_id=current_user.id,
+                user_email=current_user.email,
+                changes=changes
+            )
+
+        return updated_objective
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -82,6 +133,27 @@ def update_objective(objective: schemas.ObjectiveUpdate, db: Session = Depends(g
 @router.post("/delete_objective")
 def delete_objective(request: schemas.OnlyIdInStringFormat, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
+        # Get the objective data before deletion
+        old_objective = objectives_repository.get_objective(db=db, objective_id=uuid.UUID(request.id))
+        if not old_objective:
+            raise HTTPException(status_code=404, detail="Objective not found")
+
+        # Track the deletion in history
+        history_repository.track_delete(
+            db=db,
+            table_name="objectives",
+            record_id=request.id,
+            user_id=current_user.id,
+            user_email=current_user.email,
+            old_data={
+                "name": old_objective.name,
+                "description": old_objective.description,
+                "chapter_id": str(old_objective.chapter_id) if old_objective.chapter_id else None,
+                "compliance_status_id": str(old_objective.compliance_status_id) if old_objective.compliance_status_id else None
+            }
+        )
+
+        # Delete the objective
         objective = objectives_repository.delete_objective(db=db, objective_id=uuid.UUID(request.id))
         if objective is None:
             raise HTTPException(status_code=404, detail="Objective not found")

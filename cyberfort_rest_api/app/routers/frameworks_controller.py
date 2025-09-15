@@ -4,12 +4,12 @@ from sqlalchemy.orm import Session
 from typing import List
 import uuid
 
-from ..repositories import framework_repository, question_repository, answer_repository
+from ..repositories import framework_repository, question_repository, answer_repository, history_repository
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
 from ..seeds.frameworks_seed import FrameworksSeed
-from ..seeds.iso27001_seed import ISO27001Seed  
+from ..seeds.iso27001_seed import ISO27001Seed
 from ..seeds.nis2_seed import NIS2Seed
 from ..models import models
 
@@ -39,7 +39,23 @@ def seed_nis2_framework_for_organization(db: Session, organization, assessment_t
 @router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
 def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return framework_repository.create_framework(db=db, framework=framework, current_user=current_user, force_create=framework.force_create)
+        # Create the framework
+        new_framework = framework_repository.create_framework(db=db, framework=framework, current_user=current_user, force_create=framework.force_create)
+
+        # Track the creation in history
+        history_repository.track_insert(
+            db=db,
+            table_name="frameworks",
+            record_id=str(new_framework.id),
+            user_id=current_user.id,
+            user_email=current_user.email,
+            new_data={
+                "name": new_framework.name,
+                "description": new_framework.description
+            }
+        )
+
+        return new_framework
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -160,22 +176,35 @@ def clone_frameworks(payload: schemas.CloneFrameworksRequest, db: Session = Depe
     return cloned_frameworks
 
 @router.delete("/{framework_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):
+def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         # Check if framework exists
         db_framework = framework_repository.get_framework(db, framework_id=framework_id)
         if db_framework is None:
             raise HTTPException(status_code=404, detail="Framework not found")
 
+        # Track the deletion in history
+        history_repository.track_delete(
+            db=db,
+            table_name="frameworks",
+            record_id=str(framework_id),
+            user_id=current_user.id,
+            user_email=current_user.email,
+            old_data={
+                "name": db_framework.name,
+                "description": db_framework.description
+            }
+        )
+
         # Use the new cascading delete function
         success = framework_repository.delete_framework_with_relations(db, framework_id)
         if not success:
             raise HTTPException(status_code=404, detail="Framework not found")
-        
+
         return None
     except HTTPException:
         raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                            detail=f"An error occurred while deleting the framework: {str(e)}")

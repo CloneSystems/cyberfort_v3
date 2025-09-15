@@ -4,7 +4,7 @@ import {
     EditOutlined,
     HomeOutlined, LayoutOutlined,
     LockOutlined, PaperClipOutlined, ProductOutlined,
-    SettingOutlined, UsergroupAddOutlined, WifiOutlined, SecurityScanOutlined
+    SettingOutlined, UsergroupAddOutlined, WifiOutlined, SecurityScanOutlined, HistoryOutlined
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
@@ -37,11 +37,12 @@ export const MenuItems = () => {
             );
         }
         
-        // Only super_admin and org_admin can see "Admin Area" and "Manage Sources" (hide from org_user)
+        // Only super_admin and org_admin can see "Admin Area", "History Area" and "Manage Sources" (hide from org_user)
         if (current_user.role_name === 'super_admin' || current_user.role_name === 'org_admin') {
             items.push(
                 { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <PaperClipOutlined /> },
-                { key: '3.3', label: <Link href="/admin">Admin Area</Link>, icon: <SecurityScanOutlined /> }
+                { key: '3.3', label: <Link href="/admin">Admin Area</Link>, icon: <SecurityScanOutlined /> },
+                { key: '3.4', label: <Link href="/history">History Area</Link>, icon: <HistoryOutlined /> }
             );
         }
     }

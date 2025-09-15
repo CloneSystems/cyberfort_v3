@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 
 from ..dtos.schemas import OnlyIdInStringFormat
-from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository, assessment_type_repository
+from ..repositories import assessment_repository, framework_repository, user_repository, answer_repository, assessment_type_repository, history_repository
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
@@ -21,7 +21,7 @@ from ..services.auth_service import get_current_active_user
 router = APIRouter(prefix="/assessments",tags=["assessments"],responses={404: {"description": "Not found"}}, dependencies=[Depends(get_current_active_user)])
 
 @router.post("/", response_model=schemas.AssessmentResponse, status_code=status.HTTP_201_CREATED)
-def create_assessment(request: schemas.AssessmentCreateRequest, db: Session = Depends(get_db)): # current_user: schemas.UserBase = Depends(get_current_active_user) -> protect route
+def create_assessment(request: schemas.AssessmentCreateRequest, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         # Verify framework exists
         db_framework = framework_repository.get_framework(db, framework_id=uuid.UUID(request.framework_id))
@@ -42,6 +42,22 @@ def create_assessment(request: schemas.AssessmentCreateRequest, db: Session = De
         request.framework_id = uuid.UUID(request.framework_id)
         request.assessment_type_id = uuid.UUID(request.assessment_type_id)
         created_assessment = assessment_repository.create_assessment(db=db, assessment=request)
+
+        # Track the creation in history
+        history_repository.track_insert(
+            db=db,
+            table_name="assessments",
+            record_id=str(created_assessment.id),
+            user_id=current_user.id,
+            user_email=current_user.email,
+            new_data={
+                "framework_id": str(created_assessment.framework_id),
+                "user_id": str(created_assessment.user_id),
+                "assessment_type_id": str(created_assessment.assessment_type_id),
+                "framework_name": db_framework.name if db_framework else None
+            }
+        )
+
         #create all null answers for the questions of this assessment with specific assessment type
         answer_repository.create_answers_for_assessment(db=db, framework_id=request.framework_id, assessment_id=created_assessment.id, assessment_type_id=request.assessment_type_id)
         return created_assessment

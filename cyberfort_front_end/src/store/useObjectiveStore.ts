@@ -425,6 +425,10 @@ const useObjectiveStore = create<ObjectiveStore>(set =>({
             });
 
             if (!response.ok) {
+                set({
+                    error: 'Failed to update compliance status',
+                    loading: false
+                });
                 return false;
             }
 

@@ -6,7 +6,7 @@ import uuid
 import os
 import mammoth
 
-from ..repositories import policy_repository
+from ..repositories import policy_repository, history_repository
 from ..dtos import schemas
 from ..database.database import get_db
 from ..services.auth_service import get_current_active_user
@@ -60,7 +60,25 @@ def get_all_policy_objectives(skip: int = 0, limit: int = 100, db: Session = Dep
 @router.post("", response_model=schemas.PolicyResponse)
 def create_policy(policy: schemas.PolicyCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
-        return policy_repository.create_policy(db=db, policy=policy.model_dump(), current_user=current_user)
+        # Create the policy
+        new_policy = policy_repository.create_policy(db=db, policy=policy.model_dump(), current_user=current_user)
+
+        # Track the creation in history
+        history_repository.track_insert(
+            db=db,
+            table_name="policies",
+            record_id=str(new_policy.id),
+            user_id=current_user.id,
+            user_email=current_user.email,
+            new_data={
+                "name": new_policy.name,
+                "description": new_policy.description,
+                "status_id": str(new_policy.status_id) if new_policy.status_id else None,
+                "content": new_policy.content[:100] + "..." if new_policy.content and len(new_policy.content) > 100 else new_policy.content
+            }
+        )
+
+        return new_policy
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -70,8 +88,47 @@ def create_policy(policy: schemas.PolicyCreate, db: Session = Depends(get_db), c
 @router.put("/{policy_id}", response_model=schemas.PolicyResponse)
 def update_policy(policy_id: str, policy: schemas.PolicyUpdate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
+        # Get the old policy data first
+        old_policy = policy_repository.get_policy(db=db, policy_id=uuid.UUID(policy_id), current_user=current_user)
+        if not old_policy:
+            raise HTTPException(status_code=404, detail="Policy not found")
+
         policy_data = policy.model_dump()
-        return policy_repository.update_policy(db=db, policy_id=uuid.UUID(policy_id), policy=policy_data, current_user=current_user)
+
+        # Track changes
+        changes = {}
+        for key, new_value in policy_data.items():
+            if new_value is not None:
+                old_value = getattr(old_policy, key, None)
+                if old_value != new_value:
+                    # For content field, truncate for history
+                    if key == "content":
+                        old_val_display = old_value[:100] + "..." if old_value and len(old_value) > 100 else old_value
+                        new_val_display = new_value[:100] + "..." if new_value and len(new_value) > 100 else new_value
+                        changes[key] = {"old": old_val_display, "new": new_val_display}
+                    else:
+                        changes[key] = {
+                            "old": str(old_value) if old_value else None,
+                            "new": str(new_value) if new_value else None
+                        }
+
+        # Update the policy
+        updated_policy = policy_repository.update_policy(db=db, policy_id=uuid.UUID(policy_id), policy=policy_data, current_user=current_user)
+
+        # Track the update in history if there were changes
+        if changes:
+            history_repository.track_update(
+                db=db,
+                table_name="policies",
+                record_id=policy_id,
+                user_id=current_user.id,
+                user_email=current_user.email,
+                changes=changes
+            )
+
+        return updated_policy
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -81,6 +138,27 @@ def update_policy(policy_id: str, policy: schemas.PolicyUpdate, db: Session = De
 @router.delete("/{policy_id}")
 def delete_policy(policy_id: str, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
+        # Get the policy data before deletion
+        old_policy = policy_repository.get_policy(db=db, policy_id=uuid.UUID(policy_id), current_user=current_user)
+        if not old_policy:
+            raise HTTPException(status_code=404, detail="Policy not found")
+
+        # Track the deletion in history
+        history_repository.track_delete(
+            db=db,
+            table_name="policies",
+            record_id=policy_id,
+            user_id=current_user.id,
+            user_email=current_user.email,
+            old_data={
+                "name": old_policy.name,
+                "description": old_policy.description,
+                "status_id": str(old_policy.status_id) if old_policy.status_id else None,
+                "content": old_policy.content[:100] + "..." if old_policy.content and len(old_policy.content) > 100 else old_policy.content
+            }
+        )
+
+        # Delete the policy
         policy = policy_repository.delete_policy(db=db, policy_id=uuid.UUID(policy_id), current_user=current_user)
         if policy is None:
             raise HTTPException(status_code=404, detail="Policy not found")

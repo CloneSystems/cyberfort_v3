@@ -280,3 +280,21 @@ class UserVerification(Base):
     hashed_password = Column(String(255), nullable=False)
     expires_at = Column(DateTime, nullable=False)
     created_at = Column(DateTime, default=func.now())
+
+
+class History(Base):
+    __tablename__ = "history"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    table_name_changed = Column(String(100), nullable=False)  # products, policies, risks, objectives
+    record_id = Column(String(255), nullable=False)  # ID of the record that was changed
+    initial_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)  # User who created the record
+    initial_user_email = Column(String(255), nullable=True)  # Store email for reference
+    last_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)  # User who made the change
+    last_user_email = Column(String(255), nullable=False)  # Store email for reference
+    last_timestamp = Column(DateTime, default=func.now(), nullable=False)
+    column_name = Column(String(100), nullable=True)  # Column that was changed (null for insert/delete)
+    old_data = Column(Text, nullable=True)  # JSON string of old data
+    new_data = Column(Text, nullable=True)  # JSON string of new data
+    action = Column(String(20), nullable=False)  # insert, update, delete
+    created_at = Column(DateTime, default=func.now())

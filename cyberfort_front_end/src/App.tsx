@@ -19,6 +19,7 @@ import OsvPage from "./pages/OsvPage.tsx";
 import ObjectivesChecklistPage from "./pages/ObjectivesChecklistPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import AdminAreaPage from "./pages/AdminAreaPage.tsx";
+import HistoryAreaPage from "./pages/HistoryAreaPage.tsx";
 
 function App() {
     return (
@@ -120,6 +121,12 @@ function App() {
                     <Route path="/admin">
                         <ProtectedRoute>
                             <AdminAreaPage />
+                        </ProtectedRoute>
+                    </Route>
+
+                    <Route path="/history">
+                        <ProtectedRoute>
+                            <HistoryAreaPage />
                         </ProtectedRoute>
                     </Route>
 

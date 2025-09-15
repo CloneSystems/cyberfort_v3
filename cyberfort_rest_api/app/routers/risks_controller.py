@@ -70,8 +70,8 @@ def create_risk(risk: schemas.RiskCreate, db: Session = Depends(get_db), current
             user_id=current_user.id,
             user_email=current_user.email,
             new_data={
-                "name": new_risk.name,
-                "description": new_risk.description,
+                "risk_category_name": new_risk.risk_category_name,
+                "risk_category_description": new_risk.risk_category_description,
                 "product_type_id": str(new_risk.product_type_id) if new_risk.product_type_id else None,
                 "likelihood": str(new_risk.likelihood) if new_risk.likelihood else None,
                 "residual_risk": str(new_risk.residual_risk) if new_risk.residual_risk else None,
@@ -147,8 +147,8 @@ def delete_risk(risk_id: str, db: Session = Depends(get_db), current_user: schem
             user_id=current_user.id,
             user_email=current_user.email,
             old_data={
-                "name": old_risk.name,
-                "description": old_risk.description,
+                "risk_category_name": old_risk.risk_category_name,
+                "risk_category_description": old_risk.risk_category_description,
                 "product_type_id": str(old_risk.product_type_id) if old_risk.product_type_id else None,
                 "likelihood": str(old_risk.likelihood) if old_risk.likelihood else None,
                 "residual_risk": str(old_risk.residual_risk) if old_risk.residual_risk else None,

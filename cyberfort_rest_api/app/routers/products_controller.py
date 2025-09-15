@@ -80,9 +80,9 @@ def create_product(product: schemas.ProductCreate, db: Session = Depends(get_db)
             user_id=current_user.id,
             user_email=current_user.email,
             new_data={
-                "name": new_product.name,
+                "product_name": new_product.product_name,
                 "description": new_product.description,
-                "status_id": str(new_product.status_id) if new_product.status_id else None,
+                "product_status_id": str(new_product.product_status_id) if new_product.product_status_id else None,
                 "economic_operator_id": str(new_product.economic_operator_id) if new_product.economic_operator_id else None,
                 "product_type_id": str(new_product.product_type_id) if new_product.product_type_id else None,
                 "criticality_id": str(new_product.criticality_id) if new_product.criticality_id else None
@@ -156,9 +156,9 @@ def delete_product(product_id: str, db: Session = Depends(get_db), current_user:
             user_id=current_user.id,
             user_email=current_user.email,
             old_data={
-                "name": old_product.name,
+                "product_name": old_product.product_name,
                 "description": old_product.description,
-                "status_id": str(old_product.status_id) if old_product.status_id else None,
+                "product_status_id": str(old_product.product_status_id) if old_product.product_status_id else None,
                 "economic_operator_id": str(old_product.economic_operator_id) if old_product.economic_operator_id else None,
                 "product_type_id": str(old_product.product_type_id) if old_product.product_type_id else None,
                 "criticality_id": str(old_product.criticality_id) if old_product.criticality_id else None

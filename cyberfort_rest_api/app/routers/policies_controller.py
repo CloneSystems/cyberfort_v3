@@ -71,10 +71,10 @@ def create_policy(policy: schemas.PolicyCreate, db: Session = Depends(get_db), c
             user_id=current_user.id,
             user_email=current_user.email,
             new_data={
-                "name": new_policy.name,
-                "description": new_policy.description,
+                "title": new_policy.title,
+                "owner": new_policy.owner,
                 "status_id": str(new_policy.status_id) if new_policy.status_id else None,
-                "content": new_policy.content[:100] + "..." if new_policy.content and len(new_policy.content) > 100 else new_policy.content
+                "body": new_policy.body[:100] + "..." if new_policy.body and len(new_policy.body) > 100 else new_policy.body
             }
         )
 
@@ -151,10 +151,10 @@ def delete_policy(policy_id: str, db: Session = Depends(get_db), current_user: s
             user_id=current_user.id,
             user_email=current_user.email,
             old_data={
-                "name": old_policy.name,
-                "description": old_policy.description,
+                "title": old_policy.title,
+                "owner": old_policy.owner,
                 "status_id": str(old_policy.status_id) if old_policy.status_id else None,
-                "content": old_policy.content[:100] + "..." if old_policy.content and len(old_policy.content) > 100 else old_policy.content
+                "body": old_policy.body[:100] + "..." if old_policy.body and len(old_policy.body) > 100 else old_policy.body
             }
         )
 

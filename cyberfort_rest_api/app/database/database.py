@@ -14,10 +14,17 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 # Database connection
-# DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://miaritisnestor:nestor@localhost:5432/local_applications")
-#run inside same docker network as database container. cyberfort_db is the database container name which is also inside the same docker network.
-# DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+# Automatically detect environment: production (Docker) vs development (local)
+def get_database_url():
+    # Check if we're running in a container (common environment variable)
+    if os.getenv("CONTAINER_ENV") == "docker" or os.getenv("DB_HOST"):
+        # Production: Running in Docker container
+        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+    else:
+        # Development: Running locally
+        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+
+DATABASE_URL = get_database_url()
 
 logger.info(f"Connecting to database with URL: {DATABASE_URL}")
 

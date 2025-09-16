@@ -18,6 +18,19 @@ from app.models import models
 # access to the values within the .ini file in use.
 config = context.config
 
+# Set the database URL based on environment variables or fallback to local
+def get_database_url():
+    # Check if we're running in a container (same logic as database.py)
+    if os.getenv("CONTAINER_ENV") == "docker" or os.getenv("DB_HOST"):
+        # Production: Running in Docker container
+        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+    else:
+        # Development: Running locally
+        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+
+# Override the sqlalchemy.url from the ini file
+config.set_main_option("sqlalchemy.url", get_database_url())
+
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:

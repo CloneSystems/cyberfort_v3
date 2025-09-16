@@ -13,11 +13,17 @@ RUN npm ci
 # Copy the rest of the application code
 COPY . .
 
-# Build the application and ignore errors
-RUN npm run build || true
+# Set NODE_ENV to production to ensure production build
+ENV NODE_ENV=production
 
-# Expose the port the app will run on
+# Build the application for production
+RUN npm run build
+
+# Install serve to serve the built application
+RUN npm install -g serve
+
+# Expose port 5173
 EXPOSE 5173
 
-# Command to run the application - bind to all interfaces
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+# Serve the built application
+CMD ["serve", "-s", "dist", "-l", "5173", "-p", "5173"]

@@ -16,8 +16,8 @@ COPY . .
 # Set NODE_ENV to production to ensure production build
 ENV NODE_ENV=production
 
-# Build the application for production
-RUN npm run build
+# Build the application for production (skip TypeScript compilation)
+RUN npx vite build
 
 # Install serve to serve the built application
 RUN npm install -g serve

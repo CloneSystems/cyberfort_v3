@@ -2,7 +2,7 @@
 FROM python:3.12-slim
 
 # Install Java (for ZAP) and other basics
-RUN apt-get update && apt-get install -y openjdk-17-jre-headless wget
+RUN apt-get update && apt-get install -y openjdk-21-jre-headless wget
 
 # Set up a working directory for FastAPI
 WORKDIR /app

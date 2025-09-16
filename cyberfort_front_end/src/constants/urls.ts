@@ -20,7 +20,7 @@ const config = {
   production: {
     baseUrl: 'http://213.207.153.217',
     ports: {
-      backend: 8000,
+      backend: 80,
       zap: 8010,
       nmap: 8011,
       osv: 8012,

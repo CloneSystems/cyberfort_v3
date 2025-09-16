@@ -18,7 +18,7 @@ const config = {
     }
   },
   production: {
-    baseUrl: 'http://localhost',
+    baseUrl: 'http://213.207.153.217',
     ports: {
       backend: 5174,
       zap: 8010,

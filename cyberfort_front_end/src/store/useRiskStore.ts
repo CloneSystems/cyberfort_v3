@@ -102,7 +102,7 @@ const useRiskStore = create<RiskStore>(set => ({
     fetchRisks: async () => {
         set({error: null});
         try {
-            const response = await fetch('http://localhost:8000/risks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -127,7 +127,7 @@ const useRiskStore = create<RiskStore>(set => ({
     fetchProductTypes: async () => {
         set({error: null});
         try {
-            const response = await fetch('http://localhost:8000/products/types', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/products/types`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -152,7 +152,7 @@ const useRiskStore = create<RiskStore>(set => ({
     fetchRiskCategories: async () => {
         set({error: null});
         try {
-            const response = await fetch(`http://localhost:8000/risks/categories`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks/categories`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -177,7 +177,7 @@ const useRiskStore = create<RiskStore>(set => ({
     fetchRiskSeverities: async () => {
         set({error: null});
         try {
-            const response = await fetch('http://localhost:8000/risks/severities', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks/severities`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -202,7 +202,7 @@ const useRiskStore = create<RiskStore>(set => ({
     fetchRiskStatuses: async () => {
         set({error: null});
         try {
-            const response = await fetch('http://localhost:8000/risks/statuses', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks/statuses`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -249,7 +249,7 @@ const useRiskStore = create<RiskStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch('http://localhost:8000/risks', {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -301,7 +301,7 @@ const useRiskStore = create<RiskStore>(set => ({
         });
         console.log('Request payload:', payload);
         try {
-            const response = await fetch(`http://localhost:8000/risks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -331,7 +331,7 @@ const useRiskStore = create<RiskStore>(set => ({
     deleteRisk: async (id: string) => {
         set({error: null});
         try {
-            const response = await fetch(`http://localhost:8000/risks/${id}`, {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/risks/${id}`, {
                 method: 'DELETE',
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()

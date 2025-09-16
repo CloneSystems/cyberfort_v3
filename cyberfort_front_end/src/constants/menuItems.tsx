@@ -29,30 +29,51 @@ export const MenuItems = () => {
     ];
 
     if (isAuthenticated && current_user) {
-        // Only super_admin can see "Manage Organizations" and "Settings"
+        // Create Admin Area parent menu with child items based on user role
+        const adminAreaChildren: MenuItem[] = [];
+
+        // Only super_admin can see "Organizations" and "Settings"
         if (current_user.role_name === 'super_admin') {
-            items.push(
-                { key: '3.1', label: <Link href="/user_management">Manage Organizations</Link>, icon: <UsergroupAddOutlined /> },
-                { key: '4.1', label: <Link href="/settings">Settings</Link>, icon: <SettingOutlined /> }
+            adminAreaChildren.push(
+                { key: 'admin.1', label: <Link href="/user_management">Organizations</Link>, icon: <UsergroupAddOutlined /> },
+                { key: 'admin.2', label: <Link href="/settings">Settings</Link>, icon: <SettingOutlined /> }
             );
         }
-        
-        // Only super_admin and org_admin can see "Admin Area", "History Area" and "Manage Sources" (hide from org_user)
+
+        // Only super_admin and org_admin can see "Sources", "Approvals" and "History" (hide from org_user)
         if (current_user.role_name === 'super_admin' || current_user.role_name === 'org_admin') {
-            items.push(
-                { key: '3.2', label: <Link href="/framework_management">Manage Sources</Link>, icon: <PaperClipOutlined /> },
-                { key: '3.3', label: <Link href="/admin">Admin Area</Link>, icon: <SecurityScanOutlined /> },
-                { key: '3.4', label: <Link href="/history">History Area</Link>, icon: <HistoryOutlined /> }
+            adminAreaChildren.push(
+                { key: 'admin.3', label: <Link href="/framework_management">Sources</Link>, icon: <PaperClipOutlined /> },
+                { key: 'admin.4', label: <Link href="/admin">Approvals</Link>, icon: <SecurityScanOutlined /> },
+                { key: 'admin.5', label: <Link href="/history">History</Link>, icon: <HistoryOutlined /> }
             );
+        }
+
+        // Add the Admin Area parent menu if user has access to any admin features
+        if (adminAreaChildren.length > 0) {
+            items.push({
+                key: 'admin',
+                label: 'Admin Area',
+                icon: <SecurityScanOutlined />,
+                children: adminAreaChildren,
+            });
         }
     }
 
-    items.push(
-        { key: '2.1.1', label: <Link href="/zap">Web App Scanner</Link>, icon: <LayoutOutlined />},
-        { key: '2.1.2', label: <Link href="/nmap">Network Scanner</Link>, icon: <WifiOutlined />},
-        { key: '2.2.1', label: <Link href="/semgrep">Code Analysis</Link>, icon: <CodeSandboxOutlined />},
-        { key: '2.2.2', label: <Link href="/osv">Dependency Analysis</Link>, icon: <CompressOutlined />},
-    )
+    // Add Scanners parent menu with scanner tools as children
+    const scannerChildren: MenuItem[] = [
+        { key: 'scanner.1', label: <Link href="/zap">Web App Scanner</Link>, icon: <LayoutOutlined />},
+        { key: 'scanner.2', label: <Link href="/nmap">Network Scanner</Link>, icon: <WifiOutlined />},
+        { key: 'scanner.3', label: <Link href="/semgrep">Code Analysis</Link>, icon: <CodeSandboxOutlined />},
+        { key: 'scanner.4', label: <Link href="/osv">Dependency Analysis</Link>, icon: <CompressOutlined />},
+    ];
+
+    items.push({
+        key: 'scanners',
+        label: 'Scanners',
+        icon: <SecurityScanOutlined />,
+        children: scannerChildren,
+    });
 
     return items;
 };

@@ -16,13 +16,22 @@ load_dotenv()
 # Database connection
 # Automatically detect environment: production (Docker) vs development (local)
 def get_database_url():
+    container_env = os.getenv("CONTAINER_ENV")
+    db_host = os.getenv("DB_HOST")
+
     # Check if we're running in a container (common environment variable)
-    if os.getenv("CONTAINER_ENV") == "docker" or os.getenv("DB_HOST"):
-        # Production: Running in Docker container
-        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+    if container_env == "docker" or db_host:
+        # Production: Running in Docker container - ignore .env DATABASE_URL
+        database_url = os.getenv("DATABASE_URL")
+        # Only use DATABASE_URL if it points to cyberfort_db (Docker environment)
+        if database_url and "cyberfort_db" in database_url:
+            return database_url
+        else:
+            return "postgresql://postgres:postgres@cyberfort_db:5432/postgres"
     else:
-        # Development: Running locally
-        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+        # Development: Running locally - use .env DATABASE_URL or default
+        database_url = os.getenv("DATABASE_URL")
+        return database_url or "postgresql://postgres:postgres@localhost:5433/postgres"
 
 DATABASE_URL = get_database_url()
 

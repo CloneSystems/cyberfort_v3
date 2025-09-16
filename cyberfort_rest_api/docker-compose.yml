@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  cyberfort_backend:
+    build: .
+    container_name: cyberfort_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@cyberfort_db:5432/postgres
+    networks:
+      - cyberfort-network
+    depends_on:
+      - cyberfort_db
+    restart: unless-stopped
+
+networks:
+  cyberfort-network:
+    external: true  # Use existing network

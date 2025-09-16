@@ -21,12 +21,21 @@ config = context.config
 # Set the database URL based on environment variables or fallback to local
 def get_database_url():
     # Check if we're running in a container (same logic as database.py)
-    if os.getenv("CONTAINER_ENV") == "docker" or os.getenv("DB_HOST"):
-        # Production: Running in Docker container
-        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@cyberfort_db:5432/postgres")
+    container_env = os.getenv("CONTAINER_ENV")
+    db_host = os.getenv("DB_HOST")
+
+    if container_env == "docker" or db_host:
+        # Production: Running in Docker container - ignore .env DATABASE_URL
+        database_url = os.getenv("DATABASE_URL")
+        # Only use DATABASE_URL if it points to cyberfort_db (Docker environment)
+        if database_url and "cyberfort_db" in database_url:
+            return database_url
+        else:
+            return "postgresql://postgres:postgres@cyberfort_db:5432/postgres"
     else:
-        # Development: Running locally
-        return os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+        # Development: Running locally - use .env DATABASE_URL or default
+        database_url = os.getenv("DATABASE_URL")
+        return database_url or "postgresql://postgres:postgres@localhost:5433/postgres"
 
 # Override the sqlalchemy.url from the ini file
 config.set_main_option("sqlalchemy.url", get_database_url())

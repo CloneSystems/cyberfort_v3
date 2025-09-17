@@ -147,7 +147,7 @@ const usePolicyStore = create<PolicyStore>(set => ({
     fetchPolicies: async () => {
         set({loading: true, error: null});
         try {
-            // Fetch policies
+            // Fetch policies - API now returns policies with frameworks, objectives, and chapters included
             const policiesResponse = await fetch(`${cyberfort_back_end_rest_api}/policies`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
@@ -158,54 +158,15 @@ const usePolicyStore = create<PolicyStore>(set => ({
             }
             const policiesData = await policiesResponse.json();
 
-            // Fetch frameworks and policy-framework relationships
+            console.log('Policies from API:', policiesData);
+
+            // Also fetch frameworks and objectives for dropdowns and other functionality
             await usePolicyStore.getState().fetchFrameworks();
-            await usePolicyStore.getState().fetchPolicyFrameworks();
-
-            // Fetch objectives and policy-objective relationships
             await usePolicyStore.getState().fetchObjectives();
-            await usePolicyStore.getState().fetchPolicyObjectives();
 
-            // Get the current state
-            const state = usePolicyStore.getState();
-
-            // Merge policy data with frameworks and objectives
-            const policiesWithRelations = policiesData.map((policy: Policy) => {
-                // Find related frameworks
-                const relatedFrameworkIds = state.policyFrameworks
-                    .filter(pf => pf.policy_id === policy.id)
-                    .map(pf => pf.framework_id);
-
-                const relatedFrameworks = state.frameworks
-                    .filter(framework => relatedFrameworkIds.includes(framework.id))
-                    .map(framework => framework.name);
-
-                // Find related objectives
-                const relatedObjectiveIds = state.policyObjectives
-                    .filter(po => po.policy_id === policy.id)
-                    .map(po => po.objective_id);
-
-                const relatedObjectives = state.objectives
-                    .filter(objective => relatedObjectiveIds.includes(objective.id))
-                    .map(objective => objective.title);
-
-                // Find related chapters from objectives
-                const relatedChapters = [...new Set(state.objectives
-                    .filter(objective => relatedObjectiveIds.includes(objective.id))
-                    .map(objective => objective.chapter_name)
-                    .filter(Boolean))];
-
-                // Return policy with added frameworks, objectives, and chapters
-                return {
-                    ...policy,
-                    frameworks: relatedFrameworks,
-                    objectives: relatedObjectives,
-                    chapters: relatedChapters
-                };
-            });
-
-            console.log('Policies with relations:', policiesWithRelations);
-            set({policies: policiesWithRelations, loading: false});
+            // The API now includes frameworks, objectives, and chapters directly in the response
+            // Use the data as-is - no need for complex merging
+            set({policies: policiesData, loading: false});
             return true;
         } catch (error) {
             console.error('Error fetching policies:', error);

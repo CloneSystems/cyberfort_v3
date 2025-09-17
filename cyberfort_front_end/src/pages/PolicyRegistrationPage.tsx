@@ -129,8 +129,8 @@ const PolicyRegistrationPage = () => {
                 duration: 4,
             });
             handleClear();
-            // Refresh policies to show the newly created/updated policy
-            fetchPolicies();
+            // Refresh policies to show the newly created/updated policy with full relations
+            await fetchPolicies();
         } else {
             api.error({
                 message: isUpdate ? 'Policy Update Failed' : 'Policy Creation Failed',
@@ -174,7 +174,7 @@ const PolicyRegistrationPage = () => {
             });
             handleClear();
             // Refresh policies to update the table
-            fetchPolicies();
+            await fetchPolicies();
         } else {
             api.error({
                 message: 'Policy Deletion Failed',
@@ -447,29 +447,42 @@ const PolicyRegistrationPage = () => {
                                         setCompanyName(record.company_name || '');
 
                                         // Set frameworks and objectives if available in the record
+                                        console.log('Row clicked, record:', record);
+                                        console.log('Available frameworks:', frameworks);
+
                                         if (record.frameworks && record.frameworks.length > 0) {
                                             // Find framework ID based on first framework name (single selection)
                                             const selectedFramework = frameworks
                                                 .find(framework => record.frameworks?.includes(framework.name));
                                             const selectedFrameworkId = selectedFramework?.id;
+
+                                            console.log('Selected framework:', selectedFramework);
+                                            console.log('Selected framework ID:', selectedFrameworkId);
+
                                             setFrameworkIds(selectedFrameworkId);
-                                            // Fetch objectives for selected framework
+                                            // Fetch objectives for selected framework and then set the objective
                                             if (selectedFrameworkId) {
-                                                fetchObjectivesByFrameworks([selectedFrameworkId]);
+                                                fetchObjectivesByFrameworks([selectedFrameworkId]).then(() => {
+                                                    // After fetching objectives, find and set the selected objective
+                                                    if (record.objectives && record.objectives.length > 0) {
+                                                        // Wait a bit for the objectives state to update
+                                                        setTimeout(() => {
+                                                            const currentObjectives = usePolicyStore.getState().objectives;
+                                                            console.log('Available objectives:', currentObjectives);
+                                                            const selectedObjective = currentObjectives
+                                                                .find(objective => record.objectives?.includes(objective.title));
+                                                            const selectedObjectiveId = selectedObjective?.id;
+                                                            console.log('Selected objective:', selectedObjective);
+                                                            console.log('Selected objective ID:', selectedObjectiveId);
+                                                            setObjectiveIds(selectedObjectiveId);
+                                                        }, 100);
+                                                    }
+                                                });
                                             }
                                         } else {
                                             setFrameworkIds(undefined);
-                                            fetchObjectivesByFrameworks([]);
-                                        }
-
-                                        if (record.objectives && record.objectives.length > 0) {
-                                            // Find objective ID based on first objective title (single selection)
-                                            const selectedObjective = objectives
-                                                .find(objective => record.objectives?.includes(objective.title));
-                                            const selectedObjectiveId = selectedObjective?.id;
-                                            setObjectiveIds(selectedObjectiveId);
-                                        } else {
                                             setObjectiveIds(undefined);
+                                            fetchObjectivesByFrameworks([]);
                                         }
                                     },
                                     style: { cursor: 'pointer'}

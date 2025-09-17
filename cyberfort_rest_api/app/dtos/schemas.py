@@ -616,6 +616,7 @@ class PolicyResponse(BaseModel):
     organisation_name: Optional[str] = None
     frameworks: Optional[List[str]] = None
     objectives: Optional[List[str]] = None
+    chapters: Optional[List[str]] = None
 
     class Config:
         orm_mode = True

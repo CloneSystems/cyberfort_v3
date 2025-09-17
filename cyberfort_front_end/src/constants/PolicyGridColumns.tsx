@@ -8,9 +8,10 @@ export const PolicyGridColumns = (): TableColumnsType<Policy> => {
     const distinctTitles = [...new Set(policies.map(policy => policy.title))];
     const distinctStatuses = [...new Set(policies.map(policy => policy.status).filter(Boolean))];
     const distinctOrganisations = [...new Set(policies.map(policy => policy.organisation_name).filter(Boolean))];
-    const distinctFrameworks = [...new Set(policies.flatMap(policy => policy.frameworks || []))];
-    const distinctObjectives = [...new Set(policies.flatMap(policy => policy.objectives || []))];
-    const distinctChapters = [...new Set(policies.flatMap(policy => policy.chapters || []))];
+    // Note: distinctFrameworks, distinctObjectives, and distinctChapters are available for future filtering implementation
+    // const distinctFrameworks = [...new Set(policies.flatMap(policy => policy.frameworks || []))];
+    // const distinctObjectives = [...new Set(policies.flatMap(policy => policy.objectives || []))];
+    // const distinctChapters = [...new Set(policies.flatMap(policy => policy.chapters || []))];
 
     // Create filters array from distinct values
     const titleFilter = distinctTitles.map(title => ({

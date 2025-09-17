@@ -13,11 +13,35 @@ from ..services.auth_service import get_current_active_user
 
 router = APIRouter(prefix="/policies", tags=["policies"], responses={404: {"description": "Not found"}})
 
-@router.get("", response_model=List[schemas.PolicyResponse])
+@router.get("")
 def get_all_policies(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
     try:
         policies = policy_repository.get_policies(db, current_user, skip=skip, limit=limit)
-        return policies
+
+        # Convert to dictionaries to include dynamically added attributes
+        result = []
+        for policy in policies:
+            policy_dict = {
+                'id': policy.id,
+                'title': policy.title,
+                'owner': policy.owner,
+                'status_id': policy.status_id,
+                'body': policy.body,
+                'company_name': policy.company_name,
+                'organisation_id': policy.organisation_id,
+                'created_at': policy.created_at,
+                'status': getattr(policy, 'status', None),
+                'organisation_name': getattr(policy, 'organisation_name', None),
+                'frameworks': getattr(policy, 'frameworks', []),
+                'objectives': getattr(policy, 'objectives', []),
+                'chapters': getattr(policy, 'chapters', [])
+            }
+            # Debug log to see what we're sending to frontend
+            print(f"DEBUG: Controller sending policy {policy.id} with objectives: {policy_dict['objectives']} and chapters: {policy_dict['chapters']}")
+            result.append(policy_dict)
+
+        print(f"DEBUG: Controller returning {len(result)} policies")
+        return result
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

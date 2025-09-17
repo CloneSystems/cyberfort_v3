@@ -48,17 +48,35 @@ def get_policies(db: Session, current_user: schemas.UserBase = None, skip: int =
 
         policy.frameworks = [framework.name for framework in frameworks]
 
-        # Get related objectives
+        # Get related objectives with chapter information
+        print(f"DEBUG: Looking for policy objectives for policy ID: {policy.id}")
         policy_objectives = db.query(models.PolicyObjectives).filter(
             models.PolicyObjectives.policy_id == policy.id
         ).all()
+        print(f"DEBUG: Found {len(policy_objectives)} policy objectives")
 
         objective_ids = [po.objective_id for po in policy_objectives]
-        objectives = db.query(models.Objectives).filter(
-            models.Objectives.id.in_(objective_ids)
-        ).all()
+        print(f"DEBUG: Extracted objective IDs: {objective_ids}")
 
-        policy.objectives = [objective.title for objective in objectives]
+        if objective_ids:
+            # Get objectives with their chapter information using JOIN
+            objectives_with_chapters = db.query(
+                models.Objectives,
+                models.Chapters.title.label('chapter_title')
+            ).join(
+                models.Chapters, models.Objectives.chapter_id == models.Chapters.id
+            ).filter(
+                models.Objectives.id.in_(objective_ids)
+            ).all()
+
+            print(f"DEBUG: Found objectives_with_chapters: {len(objectives_with_chapters)}")
+            policy.objectives = [obj_tuple[0].title for obj_tuple in objectives_with_chapters]
+            policy.chapters = list(set([obj_tuple[1] for obj_tuple in objectives_with_chapters if obj_tuple[1]]))
+            print(f"DEBUG: Policy {policy.id} objectives: {policy.objectives}")
+            print(f"DEBUG: Policy {policy.id} chapters: {policy.chapters}")
+        else:
+            policy.objectives = []
+            policy.chapters = []
 
     return policies
 
@@ -67,6 +85,8 @@ def create_policy(db: Session, policy: dict, current_user: schemas.UserBase = No
     policy_body = policy.get("body", "")
     if policy_body and policy.get("company_name"):
         policy_body = policy_body.replace("p_company_name", policy["company_name"])
+
+    print(f"DEBUG: Creating policy with data: {policy}")
 
     db_policy = models.Policies(
         title=policy["title"],

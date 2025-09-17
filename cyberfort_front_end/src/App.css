@@ -75,7 +75,7 @@
 }
 
 .login-logo {
-    background: url('/src/assets/grc_logo.png') no-repeat center / contain;
+    background: url('/grc_logo.png') no-repeat center / contain;
     width: 100%;
     padding-top: 22.4%;
     max-width: 1552px;

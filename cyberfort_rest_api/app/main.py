@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database.database import Base, engine, get_db
 from app.routers import users_controller, frameworks_controller, questions_controller, assessments_controller, answers_controller, auth_controller, objectives_controller, products_controller, risks_controller, policies_controller, home_controller, assessment_types_controller, settings_controller, admin_controller, history_controller
 from app.seeds import SeedManager
+from app.config.environment import get_api_base_url, get_environment_name
 import logging
 from sqlalchemy import inspect
 
@@ -72,5 +73,7 @@ def read_root():
     return {
         "message": "Welcome to the Compliance Assessment API",
         "docs": "/docs",
-        "version": "1.0.0"
+        "version": "1.0.0",
+        "environment": get_environment_name(),
+        "api_base_url": get_api_base_url()
     }

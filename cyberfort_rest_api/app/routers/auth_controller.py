@@ -8,6 +8,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import logging
+import os
 
 from ..database.database import get_db
 from ..services.auth_service import authenticate_user, create_access_token, Token, ACCESS_TOKEN_EXPIRE_MINUTES
@@ -169,8 +170,9 @@ def send_verification_email(db: Session, email: str, verification_key: str):
         if not smtp_config:
             raise HTTPException(status_code=500, detail="SMTP not configured. Please contact administrator.")
         
-        # Create verification URL (adjust this to match your frontend URL)
-        verification_url = f"http://localhost:8000/auth/verify-email?key={verification_key}"
+        # Create verification URL using environment variable
+        api_base_url = os.getenv("API_BASE_URL", "http://localhost:8000")
+        verification_url = f"{api_base_url}/auth/verify-email?key={verification_key}"
         
         # Create email message
         message = MIMEMultipart()

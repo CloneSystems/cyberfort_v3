@@ -47,7 +47,7 @@ async def process_with_llm(raw_scan_results: dict):
                 "stream": False
             },
             headers={"Content-Type": "application/json"},
-            timeout=120  # 2 minute timeout for LLM processing
+            timeout=300  # 5 minute timeout for LLM processing
         )
 
         if llm_response.status_code == 200:
@@ -59,14 +59,17 @@ async def process_with_llm(raw_scan_results: dict):
             }
         else:
             # If LLM fails, return raw results with error info
+            error_text = llm_response.text if llm_response else "No response"
+            print(f"LLM API Error: Status {llm_response.status_code}, Response: {error_text}")
             return {
                 "success": raw_scan_results.get("success", True),
                 "output": "Failed to process scan results with LLM. Showing raw data instead.",
                 "raw_output": raw_scan_results.get("output"),
-                "llm_error": f"LLM API returned {llm_response.status_code}"
+                "llm_error": f"LLM API returned {llm_response.status_code}: {error_text}"
             }
     except Exception as e:
         # If LLM fails, return raw results with error info
+        print(f"LLM Processing Exception: {str(e)}")
         return {
             "success": raw_scan_results.get("success", True),
             "output": "Failed to process scan results with LLM. Showing raw data instead.",
@@ -78,6 +81,33 @@ async def process_with_llm(raw_scan_results: dict):
 @app.get("/")
 async def root():
     return {"message": "nmap rest api is up and running!"}
+
+@app.get("/test-llm")
+async def test_llm():
+    """Test LLM connection and response"""
+    try:
+        test_data = {"test": "simple test"}
+        llm_response = requests.post(
+            "http://llm:11434/api/generate",
+            json={
+                "model": "mistral:7b",
+                "prompt": "Say hello in 5 words or less.",
+                "stream": False
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=30
+        )
+
+        return {
+            "llm_accessible": True,
+            "status_code": llm_response.status_code,
+            "response": llm_response.json() if llm_response.status_code == 200 else llm_response.text
+        }
+    except Exception as e:
+        return {
+            "llm_accessible": False,
+            "error": str(e)
+        }
 
 @app.get("/scan/basic")
 def basic_scan(target: str):

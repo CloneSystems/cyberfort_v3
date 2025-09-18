@@ -35,7 +35,7 @@ async def process_with_llm(raw_scan_results: dict):
                 "stream": False
             },
             headers={"Content-Type": "application/json"},
-            timeout=120  # 2 minute timeout for LLM processing
+            timeout=300  # 5 minute timeout for LLM processing
         )
 
         if llm_response.status_code == 200:

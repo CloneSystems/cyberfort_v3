@@ -276,3 +276,34 @@ def verify_email(key: str, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred during verification: {str(e)}"
         )
+
+@router.post("/resend-verification", status_code=status.HTTP_200_OK)
+def resend_verification_email(request: schemas.ResendVerificationRequest, db: Session = Depends(get_db)):
+    """Resend verification email for existing pending verification"""
+    try:
+        # Check if user already exists in users table
+        db_user = user_repository.get_user_by_email(db, email=str(request.email))
+        if db_user:
+            raise HTTPException(status_code=400, detail="Email already registered and verified. Please try logging in.")
+
+        # Check if there's a pending verification for this email
+        existing_verification = user_verification_repository.get_verification_by_email(db, str(request.email))
+        if not existing_verification:
+            raise HTTPException(status_code=400, detail="No pending verification found for this email. Please register first.")
+
+        # Update the expiration time to give user more time
+        user_verification_repository.update_verification_expiration(db, existing_verification.id, expiry_hours=24)
+
+        # Resend verification email with the same verification key
+        send_verification_email(db, str(request.email), str(existing_verification.verification_key))
+
+        return {"message": "Verification email has been resent successfully. Please check your email."}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in resend verification: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while resending verification email: {str(e)}"
+        )

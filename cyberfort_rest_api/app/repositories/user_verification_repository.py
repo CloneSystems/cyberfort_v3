@@ -50,3 +50,13 @@ def get_verification_by_email(db: Session, email: str) -> Optional[models.UserVe
         models.UserVerification.email == email,
         models.UserVerification.expires_at > datetime.utcnow()
     ).first()
+
+def update_verification_expiration(db: Session, verification_id: uuid.UUID, expiry_hours: int = 24) -> bool:
+    """Update verification record expiration time"""
+    updated = db.query(models.UserVerification).filter(
+        models.UserVerification.id == verification_id
+    ).update({
+        'expires_at': datetime.utcnow() + timedelta(hours=expiry_hours)
+    })
+    db.commit()
+    return updated > 0

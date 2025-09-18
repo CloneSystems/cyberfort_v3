@@ -11,6 +11,7 @@ export default function RegisterPage() {
     const [confirmPassword, setConfirmPassword] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [resendLoading, setResendLoading] = useState(false)
 
     const [, setLocation] = useLocation()
     const [api, contextHolder] = notification.useNotification()
@@ -77,6 +78,65 @@ export default function RegisterPage() {
         }
     }
 
+    const handleResendVerification = async () => {
+        // Basic email validation
+        if (!email || email.trim() === '') {
+            api.error({
+                message: 'Email Required',
+                description: 'Please enter your email address to resend verification.',
+                duration: 4,
+            });
+            return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            api.error({
+                message: 'Invalid Email',
+                description: 'Please enter a valid email address.',
+                duration: 4,
+            });
+            return;
+        }
+
+        setResendLoading(true);
+        setError('');
+
+        try {
+            const response = await fetch(`${cyberfort_back_end_rest_api}/auth/resend-verification`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email })
+            });
+
+            if (response.ok) {
+                api.success({
+                    message: 'Verification Email Resent',
+                    description: 'A new verification email has been sent. Please check your inbox and spam folder.',
+                    duration: 6,
+                });
+            } else {
+                const errorData = await response.json();
+                api.error({
+                    message: 'Resend Failed',
+                    description: errorData.detail || 'Failed to resend verification email.',
+                    duration: 6,
+                });
+            }
+        } catch (error) {
+            console.error('Resend verification error:', error);
+            api.error({
+                message: 'Resend Failed',
+                description: 'Failed to resend verification email. Please try again.',
+                duration: 4,
+            });
+        } finally {
+            setResendLoading(false);
+        }
+    };
+
     return (
         <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight:'100vh', padding: '0px', margin: '0px' }}>
             {contextHolder}
@@ -125,12 +185,27 @@ export default function RegisterPage() {
                 
                 <p style={{ marginTop: '1rem', color: '#666' }}>
                     Already have an account?{' '}
-                    <a 
-                        href="#" 
+                    <a
+                        href="#"
                         onClick={() => setLocation('/login')}
                         style={{ color: '#1890ff', textDecoration: 'none' }}
                     >
                         Login here
+                    </a>
+                </p>
+
+                <p style={{ marginTop: '0.5rem', color: '#666', fontSize: '0.9rem', textAlign: 'center' }}>
+                    Didn't receive verification email?{' '}
+                    <a
+                        href="#"
+                        onClick={handleResendVerification}
+                        style={{
+                            color: resendLoading ? '#cccccc' : '#1890ff',
+                            textDecoration: 'none',
+                            cursor: resendLoading ? 'not-allowed' : 'pointer'
+                        }}
+                    >
+                        {resendLoading ? 'Sending...' : 'Resend verification email'}
                     </a>
                 </p>
                 

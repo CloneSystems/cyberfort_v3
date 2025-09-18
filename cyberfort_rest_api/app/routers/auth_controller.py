@@ -8,6 +8,8 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import logging
+import random
+import string
 
 from ..database.database import get_db
 from ..services.auth_service import authenticate_user, create_access_token, Token, ACCESS_TOKEN_EXPIRE_MINUTES
@@ -331,4 +333,118 @@ def resend_verification_email(request: schemas.ResendVerificationRequest, db: Se
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred while resending verification email: {str(e)}"
+        )
+
+def generate_temporary_password(length: int = 10) -> str:
+    """Generate a secure temporary password"""
+    # Mix of uppercase, lowercase, digits, and symbols
+    characters = string.ascii_uppercase + string.ascii_lowercase + string.digits + "!@#$%&"
+
+    # Ensure at least one character from each category
+    password = [
+        random.choice(string.ascii_uppercase),
+        random.choice(string.ascii_lowercase),
+        random.choice(string.digits),
+        random.choice("!@#$%&")
+    ]
+
+    # Fill the rest randomly
+    for _ in range(length - 4):
+        password.append(random.choice(characters))
+
+    # Shuffle the password
+    random.shuffle(password)
+    return ''.join(password)
+
+def send_temporary_password_email(db: Session, email: str, temporary_password: str):
+    """Send temporary password email to user"""
+    try:
+        # Get SMTP configuration
+        smtp_config = smtp_repository.get_active_smtp_config(db)
+        if not smtp_config:
+            raise HTTPException(status_code=500, detail="SMTP not configured. Please contact administrator.")
+
+        logger.info(f"Sending temporary password email to {email}")
+
+        # Create email message
+        message = MIMEMultipart()
+        message["From"] = smtp_config.username
+        message["To"] = email
+        message["Subject"] = "CyberFort - Temporary Password"
+
+        # Email body with HTML
+        body = f"""
+        <html>
+        <body>
+        <h2>CyberFort Password Reset</h2>
+        <p>You have requested a password reset for your CyberFort account.</p>
+        <p><strong>Your temporary password is:</strong></p>
+        <p style="background-color: #f0f0f0; padding: 15px; font-family: monospace; font-size: 18px; border-radius: 5px; letter-spacing: 2px;">
+            <strong>{temporary_password}</strong>
+        </p>
+        <p><strong>Next steps:</strong></p>
+        <ol>
+            <li>Log in to CyberFort using this temporary password</li>
+            <li>For security, we recommend changing this password in your account settings</li>
+        </ol>
+        <p><em>This temporary password will work immediately and does not expire.</em></p>
+        <hr>
+        <p><small>If you did not request this password reset, please contact your administrator immediately.</small></p>
+        </body>
+        </html>
+        """
+
+        message.attach(MIMEText(body, "html"))
+
+        # Send email
+        server = smtplib.SMTP(smtp_config.smtp_server, smtp_config.smtp_port)
+        if smtp_config.use_tls:
+            server.starttls()
+        server.login(smtp_config.username, smtp_config.password)
+
+        text = message.as_string()
+        server.sendmail(smtp_config.username, email, text)
+        server.quit()
+
+    except Exception as e:
+        logger.error(f"Error sending temporary password email: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to send temporary password email. Please contact administrator.")
+
+@router.post("/forgot-password", status_code=status.HTTP_200_OK)
+def forgot_password(request: schemas.ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Send temporary password to user's email for password reset"""
+    try:
+        # Check if user exists and is active
+        db_user = user_repository.get_user_by_email(db, email=str(request.email))
+        if not db_user:
+            # For security, don't reveal if email exists or not
+            return {"message": "If the email address exists in our system, a temporary password has been sent."}
+
+        # Only allow password reset for active users (approved accounts)
+        if db_user.status != "active":
+            return {"message": "If the email address exists in our system, a temporary password has been sent."}
+
+        # Generate temporary password
+        temporary_password = generate_temporary_password()
+
+        # Update user password in database
+        hashed_temp_password = get_password_hash(temporary_password)
+        import uuid
+        updated_user = user_repository.update_user_password_hash(db, uuid.UUID(str(db_user.id)), hashed_temp_password)
+
+        if not updated_user:
+            raise HTTPException(status_code=500, detail="Failed to update password. Please try again.")
+
+        # Send temporary password via email
+        send_temporary_password_email(db, str(request.email), temporary_password)
+
+        return {"message": "If the email address exists in our system, a temporary password has been sent."}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in forgot password: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An error occurred while processing password reset request."
         )

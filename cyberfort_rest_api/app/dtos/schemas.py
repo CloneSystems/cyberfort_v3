@@ -66,6 +66,9 @@ class UserVerificationRegistration(BaseModel):
 class ResendVerificationRequest(BaseModel):
     email: EmailStr
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
 class UserUpdateInOrganisation(BaseModel):
     email: Optional[EmailStr] = None
     password: Optional[str] = None

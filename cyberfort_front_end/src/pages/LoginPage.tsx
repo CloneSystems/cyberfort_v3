@@ -10,6 +10,7 @@ export default function LoginPage() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
     const login = useAuthStore((state) => state.login)
     const { fetchCurrentUser } = useUserStore()
     const [location, setLocation] = useLocation()
@@ -21,14 +22,21 @@ export default function LoginPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setError('')
+        setLoading(true)
 
-        const success = await login(email, password)
-        if (success) {
-            // Fetch current user information after successful login
-            await fetchCurrentUser()
-            setLocation('/home')
-        } else {
-            setError('Invalid credentials')
+        try {
+            const success = await login(email, password)
+            if (success) {
+                // Fetch current user information after successful login
+                await fetchCurrentUser()
+                setLocation('/home')
+            } else {
+                setError('Invalid credentials')
+            }
+        } catch (error) {
+            setError('Login failed. Please try again.')
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -41,7 +49,9 @@ export default function LoginPage() {
                 <div className={'login-logo'}></div>
                 <input className={'login-input'} type="text" id="email" placeholder={"Email"} value={email} onChange={(e) => setEmail(e.target.value)} required />
                 <input className={'login-input'} type="password" id="password" placeholder={'Password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
-                <button className={'login-button'} type="submit">Login</button>
+                <button className={'login-button'} type="submit" disabled={loading}>
+                    {loading ? 'Logging in...' : 'Login'}
+                </button>
                 <p style={{ marginTop: '1rem', color: '#666' }}>
                     Don't have an account?{' '}
                     <a 

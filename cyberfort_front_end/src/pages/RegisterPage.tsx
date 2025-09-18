@@ -10,13 +10,10 @@ export default function RegisterPage() {
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [error, setError] = useState('')
-    
+    const [loading, setLoading] = useState(false)
+
     const [, setLocation] = useLocation()
     const [api, contextHolder] = notification.useNotification()
-    
-    const { 
-        loading 
-    } = useUserStore()
 
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -46,6 +43,8 @@ export default function RegisterPage() {
             return
         }
 
+        setLoading(true)
+
         try {
             // Call registration API with email verification
             const response = await fetch(`${cyberfort_back_end_rest_api}/auth/register-with-verification`, {
@@ -73,6 +72,8 @@ export default function RegisterPage() {
         } catch (error) {
             console.error('Registration error:', error)
             setError('Registration failed. Please try again.')
+        } finally {
+            setLoading(false)
         }
     }
 

@@ -37,13 +37,13 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 def authenticate_user(db: Session, email: str, password: str):
     user = user_repository.get_user_by_email(db, email=email)
     if not user:
-        return False
+        return {"status": "user_not_found"}
     if not verify_password(password, user.hashed_password):
-        return False
+        return {"status": "invalid_password"}
     # Check if user status is active
     if user.status != "active":
-        return False
-    return user
+        return {"status": "user_not_approved", "user_status": user.status}
+    return {"status": "success", "user": user}
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):

@@ -25,13 +25,13 @@ export default function LoginPage() {
         setLoading(true)
 
         try {
-            const success = await login(email, password)
-            if (success) {
+            const result = await login(email, password)
+            if (result.success) {
                 // Fetch current user information after successful login
                 await fetchCurrentUser()
                 setLocation('/home')
             } else {
-                setError('Invalid credentials')
+                setError(result.error || 'Login failed. Please try again.')
             }
         } catch (error) {
             setError('Login failed. Please try again.')

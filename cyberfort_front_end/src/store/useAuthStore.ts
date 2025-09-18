@@ -7,7 +7,7 @@ type AuthStore = {
     isAuthenticated: boolean
     user: { email: string, role?: string } | null
     token: string | null
-    login: (email: string, password: string) => Promise<boolean>
+    login: (email: string, password: string) => Promise<{success: boolean, error?: string}>
     logout: () => void
     getAuthHeader: () => { Authorization: string } | undefined
     getUserRole: () => string | null
@@ -59,13 +59,27 @@ const useAuthStore = create<AuthStore>()(
                                 user: { email, role: data.role },
                                 token: data.access_token
                             });
-                            return true;
+                            return {success: true};
+                        }
+                    } else {
+                        // Handle different HTTP status codes with specific error messages
+                        const errorData = await response.json();
+                        const errorMessage = errorData.detail || 'Login failed';
+
+                        if (response.status === 403) {
+                            // Account not approved or inactive
+                            return {success: false, error: errorMessage};
+                        } else if (response.status === 401) {
+                            // Invalid credentials
+                            return {success: false, error: errorMessage};
+                        } else {
+                            return {success: false, error: 'Login failed. Please try again.'};
                         }
                     }
-                    return false;
+                    return {success: false, error: 'Login failed. Please try again.'};
                 } catch (error) {
                     console.error('Login error:', error);
-                    return false;
+                    return {success: false, error: 'Network error. Please try again.'};
                 }
             },
             logout: () => {

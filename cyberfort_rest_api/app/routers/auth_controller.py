@@ -23,10 +23,35 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 
 @router.post("/token", response_model=Token)
 def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(),db: Session = Depends(get_db)):
-    user = authenticate_user(db, form_data.username, form_data.password)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Incorrect email or password",headers={"WWW-Authenticate": "Bearer"},)
+    auth_result = authenticate_user(db, form_data.username, form_data.password)
 
+    # Handle different authentication scenarios
+    if auth_result["status"] == "user_not_found" or auth_result["status"] == "invalid_password":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    elif auth_result["status"] == "user_not_approved":
+        user_status = auth_result.get("user_status", "pending_approval")
+        if user_status == "pending_approval":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Account is pending approval. Please wait for administrator approval before logging in."
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Account is not active (Status: {user_status}). Please contact administrator."
+            )
+    elif auth_result["status"] != "success":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication failed",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = auth_result["user"]
     # Create token data with user email as subject and role
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(data={"sub": user.email, "role": user.role_name},expires_delta=access_token_expires)

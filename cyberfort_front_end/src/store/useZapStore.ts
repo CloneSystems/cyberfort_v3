@@ -110,7 +110,7 @@ export interface UseZapStore {
 const useZapStore = create<UseZapStore>((set, get) => ({
     // variables
     targetUrl: '',
-    scanType: 'full',
+    scanType: 'spider',
     scanId: null,
     scanStatus: null,
     activeScanState: null,

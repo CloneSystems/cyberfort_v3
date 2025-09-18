@@ -73,6 +73,16 @@ const ZapPage = () => {
     // Handle scan type change
     const handleScanTypeChange = (value: string) => {
         setScanType(value);
+
+        // Show legal warning for full and active scans
+        if (value === 'full' || value === 'active') {
+            api.warning({
+                message: 'Legal Considerations',
+                description: `${value === 'full' ? 'Full scans' : 'Active scans'} perform security attacks against the target system. Ensure you have explicit written authorization to test this target. Unauthorized security testing is illegal and may violate terms of service or local laws.`,
+                duration: 8,
+                placement: 'topRight'
+            });
+        }
     };
 
     // Run the selected scan
@@ -84,6 +94,16 @@ const ZapPage = () => {
                 duration: 4,
             });
             return;
+        }
+
+        // Show additional legal warning before starting full or active scans
+        if (scanType === 'full' || scanType === 'active') {
+            api.warning({
+                message: 'Security Testing Warning',
+                description: `You are about to initiate a ${scanType} scan which includes penetration testing techniques. Only proceed if you have proper authorization. Unauthorized testing may be illegal.`,
+                duration: 6,
+                placement: 'topRight'
+            });
         }
 
         let success = false;
@@ -122,7 +142,7 @@ const ZapPage = () => {
     // Clear form and results
     const handleClear = async () => {
         setTargetUrl('');
-        setScanType('full');
+        setScanType('spider');
         clearResults();
         await clearAlerts();
     };

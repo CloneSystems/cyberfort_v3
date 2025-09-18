@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 import subprocess
 import json
 import xmltodict
+import requests
+import os
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -28,6 +30,49 @@ def run_nmap(command: list):
         return {"success": True, "output": json_output}
     except subprocess.CalledProcessError as e:
         return {"success": False, "error": e.stderr}
+
+
+async def process_with_llm(raw_scan_results: dict):
+    """
+    Process scan results through Ollama LLM API for human-readable analysis.
+    """
+    try:
+        prompt = f"analyse the below nmap scan results and return a human readable report. The scan results data are: {json.dumps(raw_scan_results)}"
+
+        llm_response = requests.post(
+            "http://llm:11434/api/generate",
+            json={
+                "model": "mistral:7b",
+                "prompt": prompt,
+                "stream": False
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=120  # 2 minute timeout for LLM processing
+        )
+
+        if llm_response.status_code == 200:
+            llm_data = llm_response.json()
+            return {
+                "success": raw_scan_results.get("success", True),
+                "output": llm_data.get("response", "No response from LLM"),
+                "raw_output": raw_scan_results.get("output")  # Keep raw data as backup
+            }
+        else:
+            # If LLM fails, return raw results with error info
+            return {
+                "success": raw_scan_results.get("success", True),
+                "output": "Failed to process scan results with LLM. Showing raw data instead.",
+                "raw_output": raw_scan_results.get("output"),
+                "llm_error": f"LLM API returned {llm_response.status_code}"
+            }
+    except Exception as e:
+        # If LLM fails, return raw results with error info
+        return {
+            "success": raw_scan_results.get("success", True),
+            "output": "Failed to process scan results with LLM. Showing raw data instead.",
+            "raw_output": raw_scan_results.get("output"),
+            "llm_error": str(e)
+        }
 
 
 @app.get("/")
@@ -80,6 +125,58 @@ def fast_scan(target: str):
     return run_nmap(["nmap", "-F", "-oX", "-", target])
 
 
+# LLM-enhanced endpoints
+@app.get("/scan/basic/llm")
+async def basic_scan_with_llm(target: str):
+    """Performs a basic Nmap scan with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-oX", "-", target])
+    return await process_with_llm(raw_results)
 
+@app.get("/scan/ports/llm")
+async def port_scan_with_llm(target: str, ports: str):
+    """Scans specific ports on a target with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-p", ports, "-oX", "-", target])
+    return await process_with_llm(raw_results)
 
+@app.get("/scan/all_ports/llm")
+async def all_ports_scan_with_llm(target: str):
+    """Scans all 65,535 ports on a target with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-p-", "-oX", "-", target])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/aggressive/llm")
+async def aggressive_scan_with_llm(target: str):
+    """Performs an aggressive Nmap scan (-A) with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-A", "-oX", "-", target])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/os/llm")
+async def os_scan_with_llm(target: str):
+    """Attempts to detect the operating system of the target with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-O", "-oX", "-", target])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/network/llm")
+async def network_scan_with_llm(network: str):
+    """Scans an entire network range with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-sn", "-oX", "-", network])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/stealth/llm")
+async def stealth_scan_with_llm(target: str):
+    """Performs a stealth SYN scan (-sS) with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-sS", "-oX", "-", target])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/no_ping/llm")
+async def no_ping_scan_with_llm(target: str):
+    """Scans a target without sending a ping request with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-Pn", "-oX", "-", target])
+    return await process_with_llm(raw_results)
+
+@app.get("/scan/fast/llm")
+async def fast_scan_with_llm(target: str):
+    """Performs a quick Nmap scan (-F) with LLM analysis."""
+    raw_results = run_nmap(["nmap", "-F", "-oX", "-", target])
+    return await process_with_llm(raw_results)
 

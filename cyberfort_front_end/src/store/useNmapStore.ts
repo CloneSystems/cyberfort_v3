@@ -1,55 +1,11 @@
 import {create} from 'zustand';
 import useAuthStore from "./useAuthStore.ts";
-import { nmap_rest_api_wrapper, ollama_llm_api, llm_name } from "../constants/urls.ts";
+import { nmap_rest_api_wrapper } from "../constants/urls.ts";
 
 export interface ScanResult {
     success: boolean;
     output?: any;
     error?: string;
-}
-
-// Helper function to process scan results through Ollama LLM API
-async function processWithLLM(rawScanResults: any): Promise<any> {
-    try {
-        const prompt = `analyse the below nmap scan results and return a human readable report. The scan results data are: ${JSON.stringify(rawScanResults)}`;
-
-        const ollamaResponse = await fetch(ollama_llm_api, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                model: llm_name,
-                prompt: prompt,
-                stream: false
-            })
-        });
-
-        if (!ollamaResponse.ok) {
-            throw new Error('Failed to process scan results with LLM');
-        }
-
-        const llmData = await ollamaResponse.json();
-
-        // Extract only the "response" property from the Ollama API response
-        // The API returns a complex object with multiple properties (model, created_at, response, done, etc.)
-        // but we only need the "response" property which contains the human-readable report
-        const humanReadableReport = llmData.response;
-
-        // Return only the human readable report with success status
-        return {
-            success: rawScanResults.success,
-            output: humanReadableReport
-        };
-    } catch (error) {
-        console.error('Error processing with LLM:', error);
-        // Return error message with original success status
-        return {
-            success: rawScanResults.success,
-            output: "Failed to process scan results with LLM. Showing raw data instead.",
-            error: error instanceof Error ? error.message : 'Unknown error'
-        };
-    }
 }
 
 export interface UseNmapStore {
@@ -81,7 +37,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     basicScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/basic?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/basic/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 },
@@ -96,12 +52,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing basic scan:', error);
@@ -116,7 +68,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     portScan: async (target: string, ports: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/ports?target=${encodeURIComponent(target)}&ports=${encodeURIComponent(ports)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/ports/llm?target=${encodeURIComponent(target)}&ports=${encodeURIComponent(ports)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -131,12 +83,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing port scan:', error);
@@ -151,7 +99,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     allPortsScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/all_ports?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/all_ports/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -166,12 +114,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing all ports scan:', error);
@@ -186,7 +130,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     aggressiveScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/aggressive?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/aggressive/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -201,12 +145,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing aggressive scan:', error);
@@ -221,7 +161,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     osScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/os?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/os/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -236,12 +176,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing OS scan:', error);
@@ -256,7 +192,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     networkScan: async (network: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/network?network=${encodeURIComponent(network)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/network/llm?network=${encodeURIComponent(network)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -271,12 +207,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing network scan:', error);
@@ -291,7 +223,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     stealthScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/stealth?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/stealth/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -306,12 +238,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing stealth scan:', error);
@@ -326,7 +254,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     noPingScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/no_ping?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/no_ping/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -341,12 +269,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing no ping scan:', error);
@@ -361,7 +285,7 @@ const useNmapStore = create<UseNmapStore>(set => ({
     fastScan: async (target: string) => {
         set({ loading: true, error: null });
         try {
-            const response = await fetch(`${nmap_rest_api_wrapper}/scan/fast?target=${encodeURIComponent(target)}`, {
+            const response = await fetch(`${nmap_rest_api_wrapper}/scan/fast/llm?target=${encodeURIComponent(target)}`, {
                 headers: {
                     ...useAuthStore.getState().getAuthHeader()
                 }
@@ -376,12 +300,8 @@ const useNmapStore = create<UseNmapStore>(set => ({
                 return false;
             }
 
-            const rawData = await response.json();
-
-            // Process the raw scan results through Ollama LLM
-            const processedData = await processWithLLM(rawData);
-
-            set({ scanResults: processedData, loading: false });
+            const scanResults = await response.json();
+            set({ scanResults, loading: false });
             return true;
         } catch (error) {
             console.error('Error performing fast scan:', error);

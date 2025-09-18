@@ -6,30 +6,44 @@ services:
     container_name: zap
     ports:
       - "8010:8000"
+    networks:
+      - cyberfort-network
 
   nmap:
     image: miaritisnestor/nmap
     container_name: nmap
     ports:
       - "8011:8000"
+    networks:
+      - cyberfort-network
+    depends_on:
+      - llm
 
   osv:
     image: miaritisnestor/osv
     container_name: osv
     ports:
       - "8012:8000"
+    networks:
+      - cyberfort-network
+    depends_on:
+      - llm
 
   semgrep:
     image: miaritisnestor/semgrep
     container_name: semgrep
     ports:
       - "8013:8000"
+    networks:
+      - cyberfort-network
+    depends_on:
+      - llm
 
   llm:
     image: miaritisnestor/llm
     container_name: llm
-    ports:
-      - "11434:11434"
+    networks:
+      - cyberfort-network
 
   cyberfort_db:
     image: miaritisnestor/cyberfort_db
@@ -55,6 +69,8 @@ services:
     container_name: cyberfort_frontend
     ports:
       - "5173:5173"
+    networks:
+      - cyberfort-network
 
 networks:
   cyberfort-network:

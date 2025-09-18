@@ -4,7 +4,8 @@ import {
     EditOutlined,
     HomeOutlined, LayoutOutlined,
     LockOutlined, PaperClipOutlined, ProductOutlined,
-    SettingOutlined, UsergroupAddOutlined, WifiOutlined, SecurityScanOutlined, HistoryOutlined
+    SettingOutlined, UsergroupAddOutlined, WifiOutlined, SecurityScanOutlined, HistoryOutlined,
+    SafetyOutlined, RadarChartOutlined
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import useAuthStore from '../store/useAuthStore';
@@ -44,7 +45,7 @@ export const MenuItems = () => {
         if (current_user.role_name === 'super_admin' || current_user.role_name === 'org_admin') {
             adminAreaChildren.push(
                 { key: 'admin.3', label: <Link href="/framework_management">Sources</Link>, icon: <PaperClipOutlined /> },
-                { key: 'admin.4', label: <Link href="/admin">Approvals</Link>, icon: <SecurityScanOutlined /> },
+                { key: 'admin.4', label: <Link href="/admin">Approvals</Link>, icon: <SafetyOutlined /> },
                 { key: 'admin.5', label: <Link href="/history">History</Link>, icon: <HistoryOutlined /> }
             );
         }
@@ -71,7 +72,7 @@ export const MenuItems = () => {
     items.push({
         key: 'scanners',
         label: 'Scanners',
-        icon: <SecurityScanOutlined />,
+        icon: <RadarChartOutlined />,
         children: scannerChildren,
     });
 

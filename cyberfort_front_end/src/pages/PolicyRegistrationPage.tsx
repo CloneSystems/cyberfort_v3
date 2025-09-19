@@ -387,7 +387,7 @@ const PolicyRegistrationPage = () => {
     }));
 
     const frameworkOptions = frameworks.map(framework => ({
-        label: framework.name,
+        label: framework.organisation_domain ? `${framework.name}(${framework.organisation_domain})` : framework.name,
         value: framework.id
     }));
 

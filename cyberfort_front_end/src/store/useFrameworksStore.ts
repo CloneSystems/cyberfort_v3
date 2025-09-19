@@ -8,6 +8,7 @@ export interface Framework {
     id: string;
     name: string;
     description: string;
+    organisation_domain?: string;
 }
 
 // Framework template interface

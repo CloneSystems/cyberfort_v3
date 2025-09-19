@@ -114,6 +114,7 @@ class FrameworkResponse(FrameworkBase):
     id: uuid.UUID
     created_at: datetime
     updated_at: datetime
+    organisation_domain: Optional[str] = None
 
     class Config:
         orm_mode = True

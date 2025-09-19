@@ -11,12 +11,40 @@ def get_framework(db: Session, framework_id: uuid.UUID):
 
 
 def get_frameworks(db: Session, current_user: schemas.UserBase ,skip: int = 0, limit: int = 100):
-    query = db.query(models.Framework)
+    # Join with Organizations table to get domain information
+    query = db.query(
+        models.Framework,
+        models.Organisations.domain
+    ).join(
+        models.Organisations,
+        models.Framework.organisation_id == models.Organisations.id
+    )
 
     if current_user.role_name != "super_admin":
         query = query.filter(models.Framework.organisation_id == current_user.organisation_id)
 
-    return query.offset(skip).limit(limit).all()
+    results = query.offset(skip).limit(limit).all()
+
+    # Convert to list of FrameworkResponse objects with conditional domain information
+    frameworks_with_domain = []
+    for framework, org_domain in results:
+        # Only include organisation_domain for super_admin users
+        organisation_domain = None
+        if current_user.role_name == "super_admin":
+            organisation_domain = org_domain or "no-domain"
+
+        # Create FrameworkResponse object
+        framework_response = schemas.FrameworkResponse(
+            id=framework.id,
+            name=framework.name,
+            description=framework.description,
+            created_at=framework.created_at,
+            updated_at=framework.updated_at,
+            organisation_domain=organisation_domain
+        )
+        frameworks_with_domain.append(framework_response)
+
+    return frameworks_with_domain
 
 
 def check_framework_name_exists(db: Session, name: str, organisation_id: str) -> bool:

@@ -173,7 +173,7 @@ const ObjectivesChecklistPage: React.FC = () => {
                         >
                             {frameworks.map((framework) => (
                                 <Option key={framework.id} value={framework.id}>
-                                    {framework.name}
+                                    {framework.organisation_domain ? `${framework.name}(${framework.organisation_domain})` : framework.name}
                                 </Option>
                             ))}
                         </Select>

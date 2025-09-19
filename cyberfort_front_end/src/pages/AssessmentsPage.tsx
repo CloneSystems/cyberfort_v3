@@ -40,7 +40,7 @@ const AssessmentsPage = () => {
     //Constants
     const framework_options = frameworks.map(framework => ({
         value:framework.id,
-        label: framework.name
+        label: framework.organisation_domain ? `${framework.name}(${framework.organisation_domain})` : framework.name
     }));
 
     const assessmentType_options = assessmentTypes.map(assessmentType => ({

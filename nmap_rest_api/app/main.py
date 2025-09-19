@@ -11,7 +11,7 @@ app = FastAPI()
 # Add CORS middleware with explicit configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173","http://127.0.0.1:5173","http://0.0.0.0:5173","http://213.207.153.217:5173"],  # React dev server and production
+    allow_origins=["*"],  # Temporary: allow all origins for testing
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

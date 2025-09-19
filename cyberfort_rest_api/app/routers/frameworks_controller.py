@@ -88,25 +88,38 @@ def seed_framework_template(template_id: str, db: Session = Depends(get_db), cur
         user_org = db.query(models.Organisations).filter(models.Organisations.id == current_user.organisation_id).first()
         if not user_org:
             raise HTTPException(status_code=404, detail="User organization not found")
-            
+
+        # Check if the framework template already exists for this organization
+        template_name = template_id.upper()
+        existing_framework = db.query(models.Framework).filter(
+            models.Framework.name == template_name,
+            models.Framework.organisation_id == current_user.organisation_id
+        ).first()
+
+        if existing_framework:
+            raise HTTPException(
+                status_code=400,
+                detail="This framework template already exists in your organization and cannot be seeded again."
+            )
+
         # Get assessment types
         assessment_types = {}
         for assessment_type in db.query(models.AssessmentType).all():
             assessment_types[assessment_type.type_name] = assessment_type
-            
+
         if not assessment_types:
             raise HTTPException(status_code=500, detail="Assessment types not found")
 
         # Seed the appropriate framework based on template_id
-        if template_id.upper() == "CRA":
+        if template_name == "CRA":
             framework = seed_cra_framework_for_organization(db, user_org, assessment_types)
-        elif template_id.upper() == "ISO27001":
+        elif template_name == "ISO27001":
             framework = seed_iso27001_framework_for_organization(db, user_org, assessment_types)
-        elif template_id.upper() == "NIS2":
+        elif template_name == "NIS2":
             framework = seed_nis2_framework_for_organization(db, user_org, assessment_types)
         else:
             raise HTTPException(status_code=400, detail=f"Unknown template: {template_id}")
-            
+
         return schemas.FrameworkResponse(
             id=framework.id,
             name=framework.name,
@@ -114,12 +127,12 @@ def seed_framework_template(template_id: str, db: Session = Depends(get_db), cur
             created_at=framework.created_at,
             updated_at=framework.updated_at
         )
-        
+
     except HTTPException:
         raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                            detail=f"An error occurred while seeding framework template: {str(e)}")
 
 @router.get("/{framework_id}", response_model=schemas.FrameworkResponse)

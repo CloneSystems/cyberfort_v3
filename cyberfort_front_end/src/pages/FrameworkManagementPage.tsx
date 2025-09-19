@@ -143,8 +143,8 @@ const ManageFrameworks: React.FC = () => {
             fetchFrameworks();
         } else {
             api.error({
-                message: 'Framework Template Seeding Failed',
-                description: 'Failed to seed the selected framework template. Please try again.',
+                message: 'Framework Already Exists',
+                description: 'This framework template already exists in your organization and cannot be seeded again.',
                 duration: 4,
             });
         }

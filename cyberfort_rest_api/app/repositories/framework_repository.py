@@ -238,17 +238,12 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
         print(f"Starting deletion of framework: {framework.name} (ID: {framework_id})")
         
         # Delete related data in correct dependency order
-        # Store question IDs for later deletion (after answers are deleted)
-        framework_question_ids = db.query(models.FrameworkQuestion.question_id).filter(
-            models.FrameworkQuestion.framework_id == framework_id
-        ).all()
-        question_ids = [fq.question_id for fq in framework_question_ids] if framework_question_ids else []
         
         # 1. Delete FrameworkQuestion relationships first
-        if framework_question_ids:
-            framework_questions_deleted = db.query(models.FrameworkQuestion).filter(
-                models.FrameworkQuestion.framework_id == framework_id
-            ).delete(synchronize_session=False)
+        framework_questions_deleted = db.query(models.FrameworkQuestion).filter(
+            models.FrameworkQuestion.framework_id == framework_id
+        ).delete(synchronize_session=False)
+        if framework_questions_deleted > 0:
             print(f"Deleted {framework_questions_deleted} framework question relationships")
         
         # 2. Delete Objectives FIRST (they reference chapters)
@@ -315,14 +310,9 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
             if assessments_deleted > 0:
                 print(f"Deleted {assessments_deleted} assessment records")
         
-        # 5. Now delete the Questions (safe since answers are deleted)
-        if question_ids:
-            questions_deleted = db.query(models.Question).filter(
-                models.Question.id.in_(question_ids)
-            ).delete(synchronize_session=False)
-            if questions_deleted > 0:
-                print(f"Deleted {questions_deleted} question records")
-        
+        # 5. Questions are NOT deleted because they might be shared with other frameworks
+        # Only the FrameworkQuestion relationships were deleted in step 1
+
         # 6. Finally, delete the framework itself
         db.delete(framework)
         print(f"Deleted framework: {framework.name}")

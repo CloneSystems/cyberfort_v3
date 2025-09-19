@@ -321,6 +321,10 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
             });
 
             if (!response.ok) {
+                set({
+                    error: 'This framework template already exists in your organization and cannot be seeded again.',
+                    loading: false
+                });
                 return false;
             }
 
@@ -333,7 +337,7 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
         } catch (error) {
             console.error('Error seeding framework template:', error);
             set({
-                error: error instanceof Error ? error.message : 'Failed to seed framework template',
+                error: 'This framework template already exists in your organization and cannot be seeded again.',
                 loading: false
             });
             return false;

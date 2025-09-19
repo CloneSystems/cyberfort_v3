@@ -275,7 +275,7 @@ const AssessmentsPage = () => {
             {contextHolder}
             <HeaderBar />
             <div className={'page-parent'}>
-                <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
+                <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.5']} defaultOpenKeys={['1.5']} items={MenuItems()}/>
 
                 <div className={'page-content'} ref={exportToPdfRef} style={{ marginLeft: '20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>

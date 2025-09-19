@@ -761,7 +761,7 @@ const ManageFrameworks: React.FC = () => {
             {contextHolder}
             <HeaderBar />
             <div className={'page-parent'}>
-                <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.2']} defaultOpenKeys={['1.2']} items={MenuItems()}/>
+                <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['admin.3']} defaultOpenKeys={['admin']} items={MenuItems()}/>
                 <div className="page-content">
                     {/* Add Framework from template Section */}
                     <InfoTitle 

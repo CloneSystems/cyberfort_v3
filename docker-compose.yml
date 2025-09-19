@@ -42,6 +42,8 @@ services:
   llm:
     image: miaritisnestor/llm
     container_name: llm
+    ports:
+      - "11434:11434"
     networks:
       - cyberfort-network
 

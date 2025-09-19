@@ -138,12 +138,21 @@ def get_pie_chart_data(db: Session, current_user: schemas.UserBase):
 def get_dashboard_frameworks(db: Session, current_user: schemas.UserBase, skip: int = 0, limit: int = 100):
     """
     Get frameworks for the dashboard.
-    Reuses the existing framework repository function.
+    Only returns initially seeded frameworks (like CRA) to avoid confusion with org-specific frameworks.
     """
-    query = db.query(models.Framework)
+    # Get the Clone Systems organization ID (the initial seeded organization)
+    clone_systems_org = db.query(models.Organisations).filter(
+        models.Organisations.name == "Clone Systems"
+    ).first()
 
-    if current_user.role_name != "super_admin":
-        query = query.filter(models.Framework.organisation_id == current_user.organisation_id)
+    if not clone_systems_org:
+        # Fallback: if Clone Systems doesn't exist, return empty list
+        return []
+
+    # Only return frameworks from the initial seeded organization
+    query = db.query(models.Framework).filter(
+        models.Framework.organisation_id == clone_systems_org.id
+    )
 
     frameworks = query.offset(skip).limit(limit).all()
 

@@ -171,27 +171,49 @@ def update_user(db: Session, user_id: uuid.UUID, user: schemas.UserCreate):
     return db_user
 
 def delete_user(db: Session, user_id: uuid.UUID):
+    from app.repositories.answer_repository import delete_existing_evidences
+
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
-    if db_user:
-        # First, delete all answers for assessments created by this user
+    if not db_user:
+        return False
+
+    try:
+        # Step 1: Handle History table foreign key constraints
+        # Update history records where this user is referenced as initial_user_id (set to NULL - it's nullable)
+        db.query(models.History).filter(models.History.initial_user_id == user_id).update(
+            {models.History.initial_user_id: None}
+        )
+
+        # For history records where this user is last_user_id (not nullable), we need to handle this differently
+        # We could either delete these history records or assign them to a system user
+        # For now, we'll delete the history records as they're audit trails for this user's actions
+        db.query(models.History).filter(models.History.last_user_id == user_id).delete()
+
+        # Step 2: Delete assessments and their related data (answers, evidence)
         user_assessments = db.query(models.Assessment).filter(models.Assessment.user_id == user_id).all()
         for assessment in user_assessments:
-            # Delete all evidence for answers of this assessment
-            answer_ids = db.query(models.Answer.id).filter(models.Answer.assessment_id == assessment.id).all()
-            for answer_id_tuple in answer_ids:
-                db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id_tuple[0]).delete()
-            
+            # Get all answers for this assessment
+            answers = db.query(models.Answer).filter(models.Answer.assessment_id == assessment.id).all()
+
+            # Delete evidence files and database records for each answer using the existing utility
+            for answer in answers:
+                delete_existing_evidences(answer_id=answer.id, db=db)
+
             # Delete all answers for this assessment
             db.query(models.Answer).filter(models.Answer.assessment_id == assessment.id).delete()
-            
-        # Then delete all assessments created by this user
+
+        # Step 3: Delete all assessments created by this user
         db.query(models.Assessment).filter(models.Assessment.user_id == user_id).delete()
-        
-        # Finally delete the user
+
+        # Step 4: Finally delete the user
         db.delete(db_user)
         db.commit()
         return True
-    return False
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error deleting user {user_id}: {str(e)}")
+        raise e
 
 
 def truncate_all_database_tables(db: Session):

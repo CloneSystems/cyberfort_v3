@@ -35,7 +35,7 @@ class ISO27001Seed(BaseSeed):
 
         # Parse ISO 27001 data from the markdown structure
         iso27001_data = self._parse_iso27001_data()
-        
+
         # Create conformity questions
         conformity_questions = []
         for i, item in enumerate(iso27001_data):
@@ -71,7 +71,6 @@ class ISO27001Seed(BaseSeed):
                 # Ensure the order is set correctly even if the record already existed
                 if not created and framework_question.order != i + 1:
                     framework_question.order = i + 1
-                    self.db.commit()
 
         # Create audit questions
         audit_questions = []
@@ -110,7 +109,6 @@ class ISO27001Seed(BaseSeed):
                 # Ensure the order is set correctly even if the record already existed
                 if not created and framework_question.order != audit_start_order + i:
                     framework_question.order = audit_start_order + i
-                    self.db.commit()
 
         # Create chapters and objectives
         chapters_dict = {}

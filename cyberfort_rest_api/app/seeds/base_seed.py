@@ -23,6 +23,7 @@ class BaseSeed(ABC):
     def get_or_create(self, model_class, filter_kwargs, create_kwargs=None):
         """
         Get an existing record or create a new one.
+        Note: Does NOT commit - relies on caller to manage transactions
 
         Args:
             model_class: SQLAlchemy model class
@@ -43,7 +44,6 @@ class BaseSeed(ABC):
         else:
             instance = model_class(**create_kwargs)
             self.db.add(instance)
-            self.db.commit()
-            self.db.refresh(instance)
+            self.db.flush()  # Flush instead of commit to get ID
             logger.info(f"Created {model_class.__name__}: {create_kwargs}")
             return instance, True

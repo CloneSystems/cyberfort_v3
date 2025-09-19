@@ -235,63 +235,68 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
         return False
 
     try:
-        # Check for all types of framework dependencies before deletion
-        dependencies = []
-
-        # Check for associated policies
-        policy_count = db.query(models.PolicyFrameworks).filter(
-            models.PolicyFrameworks.framework_id == framework_id
-        ).count()
-        if policy_count > 0:
-            dependencies.append(f"{policy_count} policy association(s)")
-
-        # Check for assessments
-        assessment_count = db.query(models.Assessment).filter(
-            models.Assessment.framework_id == framework_id
-        ).count()
-        if assessment_count > 0:
-            dependencies.append(f"{assessment_count} assessment(s)")
-
-        # Check for chapters (which may contain objectives)
-        chapter_count = db.query(models.Chapters).filter(
-            models.Chapters.framework_id == framework_id
-        ).count()
-        if chapter_count > 0:
-            dependencies.append(f"{chapter_count} chapter(s)")
-
-        # If any dependencies exist, prevent deletion with user-friendly message
-        if dependencies:
-            dependency_list = ", ".join(dependencies)
-            raise ValueError(f"Cannot delete framework '{framework.name}' because it has framework associations or dependencies: {dependency_list}. Please remove these dependencies first.")
-
-        print(f"Starting deletion of framework: {framework.name} (ID: {framework_id})")
+        print(f"Starting cascading deletion of framework: {framework.name} (ID: {framework_id})")
 
         # Delete related data in correct dependency order
-        
-        # 1. Delete FrameworkQuestion relationships first
+
+        # 1. First delete PolicyFramework associations - this must come before deleting policies
+        policy_frameworks_deleted = db.query(models.PolicyFrameworks).filter(
+            models.PolicyFrameworks.framework_id == framework_id
+        ).delete(synchronize_session=False)
+        if policy_frameworks_deleted > 0:
+            print(f"Deleted {policy_frameworks_deleted} policy framework associations")
+
+        # 2. Get policy IDs that were associated with this framework (before we deleted the associations)
+        # We need to get these separately since we can't rely on the associations anymore
+        # Let's get all policies that were linked to objectives in this framework
+        policies_to_delete = db.query(models.Policies.id).join(
+            models.PolicyObjectives, models.Policies.id == models.PolicyObjectives.policy_id
+        ).join(
+            models.Objectives, models.PolicyObjectives.objective_id == models.Objectives.id
+        ).join(
+            models.Chapters, models.Objectives.chapter_id == models.Chapters.id
+        ).filter(models.Chapters.framework_id == framework_id).distinct().all()
+
+        if policies_to_delete:
+            policy_ids = [policy.id for policy in policies_to_delete]
+
+            # MUST delete PolicyObjectives before deleting Policies due to foreign key constraints
+            policy_objectives_deleted = db.query(models.PolicyObjectives).filter(
+                models.PolicyObjectives.policy_id.in_(policy_ids)
+            ).delete(synchronize_session=False)
+            if policy_objectives_deleted > 0:
+                print(f"Deleted {policy_objectives_deleted} policy objective associations for policies")
+
+            # Now delete the actual Policy records (safe since policy objectives are gone)
+            policies_deleted = db.query(models.Policies).filter(
+                models.Policies.id.in_(policy_ids)
+            ).delete(synchronize_session=False)
+            if policies_deleted > 0:
+                print(f"Deleted {policies_deleted} policy records")
+
+        # 3. Delete FrameworkQuestion relationships
         framework_questions_deleted = db.query(models.FrameworkQuestion).filter(
             models.FrameworkQuestion.framework_id == framework_id
         ).delete(synchronize_session=False)
         if framework_questions_deleted > 0:
             print(f"Deleted {framework_questions_deleted} framework question relationships")
-        
-        # 2. Delete Objectives FIRST (they reference chapters)
-        # First get the objective IDs to delete (can't use join with delete)
+
+        # 4. Delete Objectives for this framework (PolicyObjectives already deleted in step 2)
         objectives_to_delete = db.query(models.Objectives.id).join(
             models.Chapters, models.Objectives.chapter_id == models.Chapters.id
         ).filter(models.Chapters.framework_id == framework_id).all()
-        
+
         if objectives_to_delete:
             objective_ids = [obj.id for obj in objectives_to_delete]
             objectives_count = len(objective_ids)
-            
-            # Delete objectives by their IDs
+
+            # 5. Delete objectives by their IDs (now safe since policy associations are gone)
             db.query(models.Objectives).filter(
                 models.Objectives.id.in_(objective_ids)
             ).delete(synchronize_session=False)
             print(f"Deleted {objectives_count} objective records")
         
-        # 3. Delete Chapters for this framework (now safe since objectives are gone)
+        # 5. Delete Chapters for this framework (now safe since objectives are gone)
         chapters_query = db.query(models.Chapters).filter(
             models.Chapters.framework_id == framework_id
         )
@@ -300,7 +305,7 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
             chapters_query.delete(synchronize_session=False)
             print(f"Deleted {chapters_count} chapter records")
         
-        # 4. Delete Answers and Evidence for assessments related to this framework
+        # 6. Delete Answers and Evidence for assessments related to this framework
         # First get assessment IDs for this framework
         assessment_ids_to_delete = db.query(models.Assessment.id).filter(
             models.Assessment.framework_id == framework_id
@@ -339,16 +344,16 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
             if assessments_deleted > 0:
                 print(f"Deleted {assessments_deleted} assessment records")
         
-        # 5. Questions are NOT deleted because they might be shared with other frameworks
-        # Only the FrameworkQuestion relationships were deleted in step 1
+        # 7. Questions are NOT deleted because they might be shared with other frameworks
+        # Only the FrameworkQuestion relationships were deleted in step 3
 
-        # 6. Finally, delete the framework itself
+        # 8. Finally, delete the framework itself
         db.delete(framework)
         print(f"Deleted framework: {framework.name}")
         
         # Commit all changes
         db.commit()
-        print("Framework deletion completed successfully")
+        print("Framework cascading deletion completed successfully")
         return True
         
     except Exception as e:

@@ -3,6 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 import uuid
+import logging
+
+logger = logging.getLogger(__name__)
 
 from ..repositories import framework_repository, question_repository, answer_repository, history_repository
 from ..dtos import schemas
@@ -19,22 +22,40 @@ def seed_cra_framework_for_organization(db: Session, organization, assessment_ty
     """Seed CRA framework for a specific organization"""
     organizations = {organization.name: organization}
     seed_instance = FrameworksSeed(db, organizations, assessment_types)
-    result = seed_instance.seed()
-    return result["frameworks"]["CRA"]
+
+    try:
+        result = seed_instance.seed()
+        db.commit()  # Single commit for entire operation
+        return result["frameworks"]["CRA"]
+    except Exception as e:
+        db.rollback()
+        raise
 
 def seed_iso27001_framework_for_organization(db: Session, organization, assessment_types):
     """Seed ISO27001 framework for a specific organization"""
     organizations = {organization.name: organization}
     seed_instance = ISO27001Seed(db, organizations, assessment_types)
-    result = seed_instance.seed()
-    return result["frameworks"]["ISO27001"]
+
+    try:
+        result = seed_instance.seed()
+        db.commit()  # Single commit for entire operation
+        return result["frameworks"]["ISO27001"]
+    except Exception as e:
+        db.rollback()
+        raise
 
 def seed_nis2_framework_for_organization(db: Session, organization, assessment_types):
     """Seed NIS2 framework for a specific organization"""
     organizations = {organization.name: organization}
     seed_instance = NIS2Seed(db, organizations, assessment_types)
-    result = seed_instance.seed()
-    return result["frameworks"]["NIS2"]
+
+    try:
+        result = seed_instance.seed()
+        db.commit()  # Single commit for entire operation
+        return result["frameworks"]["NIS2"]
+    except Exception as e:
+        db.rollback()
+        raise
 
 @router.post("/", response_model=schemas.FrameworkResponse, status_code=status.HTTP_201_CREATED)
 def create_framework(framework: schemas.FrameworkCreate, db: Session = Depends(get_db), current_user: schemas.UserBase = Depends(get_current_active_user)):
@@ -131,9 +152,15 @@ def seed_framework_template(template_id: str, db: Session = Depends(get_db), cur
     except HTTPException:
         raise
     except Exception as e:
+        # Log the full error details for debugging
+        import traceback
+        error_details = traceback.format_exc()
+        logger.error(f"Error seeding framework template {template_id}: {str(e)}")
+        logger.error(f"Full traceback: {error_details}")
+
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                           detail=f"An error occurred while seeding framework template: {str(e)}")
+                           detail=f"An error occurred while seeding framework template {template_id}: {str(e)}")
 
 @router.get("/{framework_id}", response_model=schemas.FrameworkResponse)
 def read_framework(framework_id: uuid.UUID, db: Session = Depends(get_db)):

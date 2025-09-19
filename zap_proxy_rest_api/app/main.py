@@ -20,6 +20,49 @@ app.add_middleware(
     expose_headers=["*"]
 )
 
+def cleanup_and_reset():
+    """Stop all scans, clear all data, and start a new session"""
+    cleanup_results = {
+        "actions_taken": [],
+        "errors": []
+    }
+
+    try:
+        # Stop all active scans
+        stop_all_url = f"{ZAP_BASE}/JSON/ascan/action/stopAllScans/"
+        requests.get(stop_all_url)
+        cleanup_results["actions_taken"].append("Stopped all active scans")
+
+        # Stop all spider scans
+        spider_scans_url = f"{ZAP_BASE}/JSON/spider/view/scans/"
+        spider_scans_response = requests.get(spider_scans_url).json()
+
+        for scan in spider_scans_response.get("scans", []):
+            scan_id = scan.get("id")
+            if scan_id:
+                stop_url = f"{ZAP_BASE}/JSON/spider/action/stop/?scanId={scan_id}"
+                requests.get(stop_url)
+
+        cleanup_results["actions_taken"].append("Stopped all spider scans")
+
+        # Clear all alerts
+        clear_alerts_url = f"{ZAP_BASE}/JSON/core/action/deleteAllAlerts/"
+        requests.get(clear_alerts_url)
+        cleanup_results["actions_taken"].append("Cleared all alerts")
+
+        # Start new session (clears all discovered URLs and scan data)
+        new_session_url = f"{ZAP_BASE}/JSON/core/action/newSession/"
+        requests.get(new_session_url)
+        cleanup_results["actions_taken"].append("Started new session")
+
+        # Small delay to ensure cleanup is complete
+        time.sleep(1)
+
+    except Exception as e:
+        cleanup_results["errors"].append(f"Cleanup failed: {str(e)}")
+
+    return cleanup_results
+
 @app.get("/")
 async def root():
     return {"message": "zap proxy rest api is up and running!"}
@@ -27,16 +70,28 @@ async def root():
 @app.get("/start-spider/")
 def start_spider(target_url: str):
     """ Start the Spider Scan (Crawls the website to discover links) """
+    # Clean up and reset before starting new scan
+    cleanup_results = cleanup_and_reset()
+
     spider_url = f"{ZAP_BASE}/JSON/spider/action/scan/?url={target_url}"
     response = requests.get(spider_url)
-    return response.json()
+
+    result = response.json()
+    result["cleanup_results"] = cleanup_results
+    return result
 
 @app.get("/start-active-scan/")
 def start_active_scan(target_url: str):
     """ Start the Active Scan (Actively attacks and tests vulnerabilities) """
+    # Clean up and reset before starting new scan
+    cleanup_results = cleanup_and_reset()
+
     active_scan_url = f"{ZAP_BASE}/JSON/ascan/action/scan/?url={target_url}"
     response = requests.get(active_scan_url)
-    return response.json()
+
+    result = response.json()
+    result["cleanup_results"] = cleanup_results
+    return result
 
 # @app.get("/start-full-scan/")
 # def start_full_scan(target_url: str):
@@ -52,9 +107,8 @@ def start_active_scan(target_url: str):
 @app.get("/start-full-scan/")
 def start_full_scan(target_url: str):
     """Start Full Scan (Runs both Spider and Active Scan) with proper verification"""
-    # Clear existing alerts
-    clear_url = f"{ZAP_BASE}/JSON/core/action/deleteAllAlerts/"
-    requests.get(clear_url)
+    # Clean up and reset before starting new scan
+    cleanup_results = cleanup_and_reset()
 
     # Start spider scan
     spider_url = f"{ZAP_BASE}/JSON/spider/action/scan/?url={target_url}"
@@ -85,6 +139,7 @@ def start_full_scan(target_url: str):
     return {
         "message": "Full scan started",
         "target": target_url,
+        "cleanup_results": cleanup_results,
         "spider_results": {
             "id": spider_id,
             "urls_discovered": len(discovered_urls),
@@ -173,6 +228,27 @@ def get_comprehensive_scan_results(scan_id: int, target_url: str):
             "uncategorized": len(categorized_alerts["uncategorized"])
         },
         "detailed_alerts": categorized_alerts
+    }
+
+@app.post("/run-passive-scan/")
+def run_passive_scan(target_url: str):
+    """ Run passive scan on discovered URLs """
+    # ZAP automatically runs passive scans on spidered URLs
+    # This endpoint just triggers alerts collection
+    alerts_url = f"{ZAP_BASE}/JSON/core/view/alerts/"
+    response = requests.get(alerts_url).json()
+
+    # Filter alerts for the specific target URL
+    filtered_alerts = [
+        alert for alert in response.get("alerts", [])
+        if target_url in alert.get("url", "")
+    ]
+
+    return {
+        "message": "Passive scan results retrieved",
+        "target_url": target_url,
+        "alerts": filtered_alerts,
+        "total_alerts": len(filtered_alerts)
     }
 
 @app.get("/start-api-scan/")

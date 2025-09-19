@@ -205,8 +205,33 @@ def delete_user(db: Session, user_id: uuid.UUID):
         # Step 3: Delete all assessments created by this user
         db.query(models.Assessment).filter(models.Assessment.user_id == user_id).delete()
 
-        # Step 4: Finally delete the user
+        # Step 4: Check if this is the last user in the organization
+        remaining_users_count = db.query(models.User).filter(
+            models.User.organisation_id == db_user.organisation_id,
+            models.User.id != user_id
+        ).count()
+
+        # Step 5: Delete the user
+        user_organisation_id = db_user.organisation_id
         db.delete(db_user)
+
+        # Step 6: If this was the last user, delete the organization and its frameworks
+        if remaining_users_count == 0:
+            # Delete organization frameworks and their related data using existing function
+            from app.repositories.framework_repository import delete_framework_with_relations
+
+            # Get all frameworks for this organization
+            org_frameworks = db.query(models.Framework).filter(
+                models.Framework.organisation_id == user_organisation_id
+            ).all()
+
+            # Delete each framework with its relations
+            for framework in org_frameworks:
+                delete_framework_with_relations(db, framework.id)
+
+            # Delete the organization itself
+            db.query(models.Organisations).filter(models.Organisations.id == user_organisation_id).delete()
+
         db.commit()
         return True
 

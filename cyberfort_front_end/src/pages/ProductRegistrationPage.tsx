@@ -177,6 +177,27 @@ const ProductRegistrationPage = () => {
     const filterOption = (input: string, option?: { label: string; value: string }) =>
         (option?.label ?? '').toLowerCase().includes(input.toLowerCase());
 
+    // Custom filter for criticality Select (handles nested structure and title property)
+    const filterCriticalityOption = (input: string, option?: any) => {
+        if (!option) return false;
+        // For group titles (criticality names)
+        if (option.title && typeof option.title === 'string') {
+            return option.title.toLowerCase().includes(input.toLowerCase());
+        }
+        // For option labels (criticality option values) - we need to extract text from nested options
+        if (option.options) {
+            return option.options.some((nestedOption: any) => {
+                // Extract the text content from the tooltip/span structure
+                const textContent = nestedOption.label?.props?.title ||
+                                  nestedOption.label?.props?.children?.props?.children ||
+                                  '';
+                return typeof textContent === 'string' &&
+                       textContent.toLowerCase().includes(input.toLowerCase());
+            });
+        }
+        return false;
+    };
+
     // Convert data for Select components
     const statusOptions = productStatuses.map(status => ({
         label: status.status,
@@ -398,7 +419,7 @@ const ProductRegistrationPage = () => {
                             options={criticalityOptions}
                             onChange={(value) => setCriticalityId(value)}
                             value={criticalityId}
-                            filterOption={filterOption}
+                            filterOption={filterCriticalityOption}
                             loading={loading}
                             style={{ width: '1200px', minWidth: '300px' }}
                         />

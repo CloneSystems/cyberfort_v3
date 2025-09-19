@@ -217,6 +217,10 @@ def delete_framework(framework_id: uuid.UUID, db: Session = Depends(get_db), cur
         return None
     except HTTPException:
         raise
+    except ValueError as e:
+        # Handle validation errors (like policy dependencies) as 400 Bad Request
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

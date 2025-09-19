@@ -233,10 +233,39 @@ def delete_framework_with_relations(db: Session, framework_id: uuid.UUID):
     framework = get_framework(db, framework_id)
     if not framework:
         return False
-    
+
     try:
+        # Check for all types of framework dependencies before deletion
+        dependencies = []
+
+        # Check for associated policies
+        policy_count = db.query(models.PolicyFrameworks).filter(
+            models.PolicyFrameworks.framework_id == framework_id
+        ).count()
+        if policy_count > 0:
+            dependencies.append(f"{policy_count} policy association(s)")
+
+        # Check for assessments
+        assessment_count = db.query(models.Assessment).filter(
+            models.Assessment.framework_id == framework_id
+        ).count()
+        if assessment_count > 0:
+            dependencies.append(f"{assessment_count} assessment(s)")
+
+        # Check for chapters (which may contain objectives)
+        chapter_count = db.query(models.Chapters).filter(
+            models.Chapters.framework_id == framework_id
+        ).count()
+        if chapter_count > 0:
+            dependencies.append(f"{chapter_count} chapter(s)")
+
+        # If any dependencies exist, prevent deletion with user-friendly message
+        if dependencies:
+            dependency_list = ", ".join(dependencies)
+            raise ValueError(f"Cannot delete framework '{framework.name}' because it has framework associations or dependencies: {dependency_list}. Please remove these dependencies first.")
+
         print(f"Starting deletion of framework: {framework.name} (ID: {framework_id})")
-        
+
         # Delete related data in correct dependency order
         
         # 1. Delete FrameworkQuestion relationships first

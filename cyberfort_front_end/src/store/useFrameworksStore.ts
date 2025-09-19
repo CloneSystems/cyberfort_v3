@@ -321,13 +321,34 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
             });
 
             if (!response.ok) {
-                set({
-                    error: 'This framework template already exists in your organization and cannot be seeded again.',
-                    loading: false
-                });
-                return false;
+                // Handle different HTTP status codes properly
+                if (response.status === 400) {
+                    // Framework already exists case
+                    const errorData = await response.json();
+                    set({
+                        error: errorData.detail || 'This framework template already exists in your organization and cannot be seeded again.',
+                        loading: false
+                    });
+                    return false;
+                } else if (response.status === 500) {
+                    // Server error during seeding
+                    const errorData = await response.json();
+                    set({
+                        error: errorData.detail || 'Server error occurred while seeding framework template. Please try again.',
+                        loading: false
+                    });
+                    return false;
+                } else {
+                    // Other HTTP errors
+                    set({
+                        error: `Failed to seed framework template. HTTP ${response.status}`,
+                        loading: false
+                    });
+                    return false;
+                }
             }
 
+            // Success case - framework seeded successfully
             const newFramework = await response.json();
             set(state => ({
                 frameworks: [...state.frameworks, newFramework],
@@ -335,9 +356,10 @@ const useFrameworksStore = create<FrameworksStore>((set) => ({
             }));
             return true;
         } catch (error) {
+            // Network or parsing errors
             console.error('Error seeding framework template:', error);
             set({
-                error: 'This framework template already exists in your organization and cannot be seeded again.',
+                error: error instanceof Error ? error.message : 'Network error occurred while seeding framework template. Please check your connection and try again.',
                 loading: false
             });
             return false;

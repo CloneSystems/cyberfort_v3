@@ -25,7 +25,7 @@ const ManageFrameworks: React.FC = () => {
     const {chapters, objectives, chaptersWithObjectives, createChapter, updateChapter, deleteChapter, fetchObjectives, fetchChapters, createObjective, updateObjective, deleteObjective, fetchObjectivesChecklist} = useObjectiveStore();
     const {assessmentTypes, fetchAssessmentTypes} = useAssessmentTypesStore();
 
-    const {frameworks, fetchFrameworks, createFramework, deleteFramework, frameworkTemplates, fetchFrameworkTemplates, seedFrameworkTemplate, error: frameworkError}  = useFrameworksStore();
+    const {frameworks, fetchFrameworks, createFramework, deleteFramework, frameworkTemplates, fetchFrameworkTemplates, seedFrameworkTemplate, loading: frameworkLoading, error: frameworkError}  = useFrameworksStore();
 
     //====Local State
     const [newQuestionText, setNewQuestionText] = useState<string>('');
@@ -142,9 +142,11 @@ const ManageFrameworks: React.FC = () => {
             // Refresh frameworks list
             fetchFrameworks();
         } else {
+            // Use the detailed error message from the store instead of generic message
+            const errorMessage = frameworkError || 'Unknown error occurred while seeding framework template.';
             api.error({
-                message: 'Framework Already Exists',
-                description: 'This framework template already exists in your organization and cannot be seeded again.',
+                message: 'Framework Seeding Failed',
+                description: errorMessage,
                 duration: 4,
             });
         }
@@ -783,11 +785,12 @@ const ManageFrameworks: React.FC = () => {
                             }
                             style={{ minWidth: '300px', marginRight: '10px' }}
                         />
-                        <button 
-                            className="add-button" 
+                        <button
+                            className="add-button"
                             onClick={handleSeedTemplate}
+                            disabled={frameworkLoading}
                         >
-                            Seed
+                            {frameworkLoading ? 'Seeding...' : 'Seed'}
                         </button>
                     </div>
 

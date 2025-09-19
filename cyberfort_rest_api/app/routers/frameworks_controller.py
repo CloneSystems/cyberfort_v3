@@ -39,7 +39,7 @@ def seed_iso27001_framework_for_organization(db: Session, organization, assessme
     try:
         result = seed_instance.seed()
         db.commit()  # Single commit for entire operation
-        return result["frameworks"]["ISO27001"]
+        return result["frameworks"]["ISO 27001"]
     except Exception as e:
         db.rollback()
         raise

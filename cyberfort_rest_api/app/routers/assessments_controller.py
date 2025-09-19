@@ -109,6 +109,7 @@ def fetch_assessment_answers(request: schemas.AssessmentAnswersRequest, db: Sess
 
 @router.post("/delete_assessment_answers", response_model=schemas.AssessmentResponse)
 def delete_assessment_answers(request: OnlyIdInStringFormat, db: Session = Depends(get_db)):
+    print(f"DEBUG: delete_assessment_answers controller called with request.id={request.id}")
     try:
         db_assessment = answer_repository.delete_answers_for_assessment(db, assessment_id=uuid.UUID(request.id))
         return db_assessment

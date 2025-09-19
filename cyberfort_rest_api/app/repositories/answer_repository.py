@@ -50,7 +50,6 @@ def update_answer(answer: UpdateAnswerRequest, db: Session):
         db.refresh(db_answer)
     return db_answer
 
-@db_operation
 def delete_existing_evidences(answer_id: uuid.UUID, db: Session):
     # Delete database records
     db.query(models.Evidence).filter(models.Evidence.answer_id == answer_id).delete()
@@ -207,15 +206,15 @@ def fetch_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
     return result_list
 
 
-@db_operation
-def delete_answers_for_assessment(db, assessment_id):
+def delete_answers_for_assessment(db: Session, assessment_id: uuid.UUID):
+    print(f"DEBUG: delete_answers_for_assessment called with db={db}, assessment_id={assessment_id}")
     db_assessment = assessment_repository.get_assessment(db, assessment_id=assessment_id)
     if not db_assessment:
         return None
 
     db_answers_for_assessment = db.query(models.Answer).filter(models.Answer.assessment_id == assessment_id).all()
     for db_answer in db_answers_for_assessment:
-        delete_existing_evidences(db_answer.id, db)
+        delete_existing_evidences(answer_id=db_answer.id, db=db)
         db.delete(db_answer)
 
     db.delete(db_assessment)

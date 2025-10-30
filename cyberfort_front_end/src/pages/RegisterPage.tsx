@@ -138,7 +138,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight:'100vh', padding: '0px', margin: '0px' }}>
+        <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight:'100vh', padding: '0px', margin: '0px', position: 'relative' }}>
             {contextHolder}
             <form onSubmit={handleSubmit} style={{ minWidth: '300px',width:'50%',maxWidth:'700px', padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div className={'login-logo'}></div>
@@ -208,9 +208,13 @@ export default function RegisterPage() {
                         {resendLoading ? 'Sending...' : 'Resend verification email'}
                     </a>
                 </p>
-                
+
                 {error && <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>}
             </form>
+            <div style={{position: 'absolute', bottom: '20px', display: 'flex', gap: '15px', padding: '15px 30px', background: '#999', borderRadius: '8px'}}>
+                <img src="/eu_union_logo.svg" alt="EU Union Logo" style={{height: '30px'}} />
+                <img src="/eccc_logo.svg" alt="ECCC Logo" style={{height: '30px'}} />
+            </div>
         </div>
     )
 }

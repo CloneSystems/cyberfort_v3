@@ -37,6 +37,9 @@ const PolicyRegistrationPage = () => {
     // Selected policy state
     const [selectedPolicy, setSelectedPolicy] = useState<string | null>(null);
 
+    // Filtered data state for PDF export
+    const [filteredPolicies, setFilteredPolicies] = useState(policies);
+
     // Form state
     const [policyTitle, setPolicyTitle] = useState('');
     const [policyBody, setPolicyBody] = useState('');
@@ -195,13 +198,22 @@ const PolicyRegistrationPage = () => {
         });
     };
 
+    // Handle table change (filters, sorting, pagination)
+    const handleTableChange = (pagination: any, filters: any, sorter: any, extra: any) => {
+        console.log('Table params:', pagination, filters, sorter, extra);
+        // Update filtered policies based on the current data shown in the table
+        setFilteredPolicies(extra.currentDataSource);
+    };
+
     // Handle PDF export
     const handleExportToPdf = async () => {
         try {
-            await exportPoliciesToPdf(policies, 'policies-report');
+            // Use filtered policies if available, otherwise use all policies
+            const policiesToExport = filteredPolicies.length > 0 ? filteredPolicies : policies;
+            await exportPoliciesToPdf(policiesToExport, 'policies-report');
             api.success({
                 message: 'Export Success',
-                description: 'Policies have been exported to PDF successfully.',
+                description: `${policiesToExport.length} policy(ies) have been exported to PDF successfully.`,
                 duration: 4,
             });
         } catch (error) {
@@ -221,84 +233,6 @@ const PolicyRegistrationPage = () => {
             await fetchPolicyFilePreview(filename);
         } else {
             clearFilePreview();
-        }
-    };
-
-    // Convert HTML to formatted plain text with preserved formatting
-    const convertHtmlToFormattedText = (html: string): string => {
-        // First, decode HTML entities to get proper characters
-        let processedHtml = html
-            .replace(/&lt;/g, '<')
-            .replace(/&gt;/g, '>')
-            .replace(/&amp;/g, '&')
-            .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'");
-        
-        // Identify template placeholders (text inside < > that aren't HTML tags)
-        const htmlTags = [
-            'p', 'div', 'span', 'br', 'hr', 'a', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-            'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'table', 'tr', 'td', 'th',
-            'thead', 'tbody', 'tfoot', 'blockquote', 'pre', 'code', 'sub', 'sup'
-        ];
-        
-        // Replace template placeholders with * markers
-        processedHtml = processedHtml.replace(/<([^>]+)>/g, (match, content) => {
-            const tagMatch = content.match(/^\/?\s*(\w+)(?:\s|\/|$)/);
-            if (tagMatch && htmlTags.includes(tagMatch[1].toLowerCase())) {
-                return match; // Keep HTML tags as-is
-            }
-            return `*${content}*`; // Use * markers for template placeholders
-        });
-        
-        // Convert HTML patterns to text
-        processedHtml = processedHtml
-            .replace(/<br\s*\/?>/gi, '\n')
-            .replace(/<\/p>/gi, '\n\n')
-            .replace(/<p[^>]*>/gi, '')
-            .replace(/<\/div>/gi, '\n')
-            .replace(/<div[^>]*>/gi, '')
-            .replace(/<li[^>]*>/gi, '• ')
-            .replace(/<\/li>/gi, '\n')
-            .replace(/<\/ul>/gi, '\n')
-            .replace(/<ul[^>]*>/gi, '')
-            .replace(/<\/ol>/gi, '\n')
-            .replace(/<ol[^>]*>/gi, '')
-            .replace(/<h[1-6][^>]*>/gi, '')
-            .replace(/<\/h[1-6]>/gi, '\n\n');
-        
-        // Remove all remaining HTML tags (including nested bold/italic)
-        processedHtml = processedHtml.replace(/<[^>]+>/g, '');
-        
-        // Clean up whitespace and newlines
-        processedHtml = processedHtml
-            .replace(/\n{3,}/g, '\n\n') // Replace 3+ newlines with 2
-            .replace(/[ \t]+/g, ' ')     // Replace multiple spaces/tabs with single space
-            .replace(/\n /g, '\n')       // Remove spaces at start of new lines
-            .replace(/ \n/g, '\n')       // Remove spaces at end of lines
-            .trim();
-        
-        return processedHtml;
-    };
-
-    // Handle copy formatted content to clipboard
-    const handleCopyToClipboard = async () => {
-        if (selectedFilePreview?.html_content) {
-            try {
-                const formattedText = convertHtmlToFormattedText(selectedFilePreview.html_content);
-                await navigator.clipboard.writeText(formattedText);
-                api.success({
-                    message: 'Copied to Clipboard',
-                    description: 'Policy content copied to clipboard successfully',
-                    duration: 3,
-                });
-            } catch (error) {
-                console.error('Error copying to clipboard:', error);
-                api.error({
-                    message: 'Copy Failed',
-                    description: 'Failed to copy content to clipboard',
-                    duration: 4,
-                });
-            }
         }
     };
 
@@ -431,7 +365,7 @@ const PolicyRegistrationPage = () => {
                         <Table
                             columns={PolicyGridColumns()}
                             dataSource={policies}
-                            onChange={onPolicyTableChange}
+                            onChange={handleTableChange}
                             showSorterTooltip={{ target: 'sorter-icon' }}
                             style={{marginTop:'1rem'}}
                             onRow={(record) => {
@@ -590,22 +524,13 @@ const PolicyRegistrationPage = () => {
                                     <div style={{marginTop: '2rem'}}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                             <label className={'styled-label'}>Policy Preview - {selectedFilePreview.filename}</label>
-                                            <div style={{ display: 'flex', gap: '8px' }}>
-                                                <button
-                                                    className="add-button"
-                                                    onClick={handleCopyToClipboard}
-                                                    style={{ fontSize: '12px', padding: '6px 12px' }}
-                                                >
-                                                    Copy Content
-                                                </button>
-                                                <button
-                                                    className="add-button"
-                                                    onClick={handleCopyToBody}
-                                                    style={{ fontSize: '12px', padding: '6px 12px' }}
-                                                >
-                                                    Copy to Body
-                                                </button>
-                                            </div>
+                                            <button
+                                                className="add-button"
+                                                onClick={handleCopyToBody}
+                                                style={{ fontSize: '12px', padding: '6px 12px' }}
+                                            >
+                                                Copy to Body
+                                            </button>
                                         </div>
                                         <div 
                                             style={{

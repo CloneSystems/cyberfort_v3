@@ -11,7 +11,7 @@ export default function HeaderBar() {
 
     return (
         <div className={'headerbar-parent'}>
-            <img src="/grc_logo.png" alt="GRC Logo" className="headerbar-logo-main" />
+            <img src="/cyberfort_logo.png" alt="CyberFort Logo" className="headerbar-logo-main" />
             <div className={'headerbar-user'}>
                 <UserOutlined style={{ fontSize: '40px' }} />
                 <span style={{marginLeft:'10px'}}>{current_user.email}</span>

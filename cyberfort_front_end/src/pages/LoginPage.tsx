@@ -104,7 +104,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight:'100vh', padding: '0px', margin: '0px' }}>
+        <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight:'100vh', padding: '0px', margin: '0px', position: 'relative' }}>
             {contextHolder}
             <form onSubmit={handleSubmit} style={{ minWidth: '300px',width:'50%',maxWidth:'700px', padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 {/*// Maintains aspect ratio (87px/776px ≈ 11.2%)*/}
@@ -141,6 +141,10 @@ export default function LoginPage() {
                 </p>
                 <div>{error && <p style={{ color: 'red' }}>{error}</p>}</div>
             </form>
+            <div style={{position: 'absolute', bottom: '20px', display: 'flex', gap: '15px', padding: '15px 30px', background: '#999', borderRadius: '8px'}}>
+                <img src="/eu_union_logo.svg" alt="EU Union Logo" style={{height: '30px'}} />
+                <img src="/eccc_logo.svg" alt="ECCC Logo" style={{height: '30px'}} />
+            </div>
         </div>
     )
 }

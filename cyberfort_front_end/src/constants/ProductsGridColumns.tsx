@@ -127,8 +127,12 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
                 const bCriticality = b.criticality || '';
                 return aCriticality.localeCompare(bCriticality);
             },
-            render: (text) => text || '-',
+            render: (text) => {
+                if (!text) return '-';
+                return text.length > 100 ? `${text.substring(0, 100)}...` : text;
+            },
             sortDirections: ['descend', 'ascend'],
+            width: 400,
         },
         {
             title: 'Organisation',
@@ -151,7 +155,12 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
             key: 'description',
             showSorterTooltip: { target: 'full-header' },
             sorter: (a, b) => a.description.localeCompare(b.description),
+            render: (text) => {
+                if (!text) return '-';
+                return text.length > 50 ? `${text.substring(0, 50)}...` : text;
+            },
             sortDirections: ['descend', 'ascend'],
+            width: 150,
         },
         {
             title: 'SBOM',
@@ -168,7 +177,7 @@ export const ProductsGridColumns = (): TableColumnsType<Product> => {
                 return text.length > 50 ? `${text.substring(0, 50)}...` : text;
             },
             sortDirections: ['descend', 'ascend'],
-            width: 200,
+            width: 150,
         },
     ];
 };

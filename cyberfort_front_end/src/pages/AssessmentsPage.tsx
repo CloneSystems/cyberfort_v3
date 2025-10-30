@@ -3,7 +3,7 @@
 import HeaderBar from "../components/HeaderBar.tsx";
 import {Menu, notification, Select, SelectProps} from "antd";
 import {MenuItems} from "../constants/menuItems.tsx";
-import {ChangeEvent, useEffect, useRef, useState} from "react";
+import {ChangeEvent, useEffect, useState} from "react";
 import useFrameworksStore from "../store/useFrameworksStore.ts";
 import useAssessmentTypesStore from "../store/useAssessmentTypesStore.ts";
 import useAssessmentsStore, {
@@ -17,7 +17,6 @@ import InfoTitle from "../components/InfoTitle.tsx";
 import { AssessmentsInfo } from "../constants/infoContent.tsx";
 import useUserStore from "../store/useUserStore.ts";
 import usePolicyStore from "../store/usePolicyStore.ts";
-import {exportToPdf} from "../utils/pdfUtils.ts";
 
 const AssessmentsPage = () => {
 
@@ -35,7 +34,6 @@ const AssessmentsPage = () => {
     const [currentFrameworkId, setCurrentFrameworkId] = useState<string>('');
     const [selectedAssessment, setSelectedAssessment] = useState<string | undefined>(undefined);
     const [selectedAssessmentType, setSelectedAssessmentType] = useState<string>('');
-    const [showElement, setShowElement] = useState<boolean>(true);
 
     //Constants
     const framework_options = frameworks.map(framework => ({
@@ -57,8 +55,6 @@ const AssessmentsPage = () => {
         value: policy.id,
         label: policy.title
     }));
-
-    const exportToPdfRef = useRef<HTMLDivElement>(null);
 
     //On Component Mount -> YOU SHOULD FETCH FRAMEWORKS AND ASSESSMENTS FROM BACKEND ONLY ON PAGE REFRESH. LOAD THEM FROM THE APP LAUNCH! NOT HERE
     useEffect(() => {
@@ -257,10 +253,6 @@ const AssessmentsPage = () => {
         updateAnswerLocally(questionId, undefined, undefined, actualPolicyId);
     }
 
-    const hideElements = () => {
-        setShowElement(!showElement);
-    }
-
     const clearFormFields = () => {
         setAssessmentName('');
         setCurrentFrameworkId('');
@@ -277,29 +269,24 @@ const AssessmentsPage = () => {
             <div className={'page-parent'}>
                 <Menu style={{ width: 256 }} mode="inline" defaultSelectedKeys={['1.5']} defaultOpenKeys={['1.5']} items={MenuItems()}/>
 
-                <div className={'page-content'} ref={exportToPdfRef} style={{ marginLeft: '20px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                        <InfoTitle 
-                            title="Assessment" 
-                            infoContent={AssessmentsInfo}
-                            className="page-title"
-                        />
-                        <span>
-                            <button className={'assessment-button-small'} onClick={hideElements}>Print Mode</button>
-                            <button className={'assessment-button-small'} onClick={()=>exportToPdf(exportToPdfRef.current, "assessment_report")}>Generate Report</button>
-                        </span>
-                    </div>
+                <div className={'page-content'} style={{ marginLeft: '20px' }}>
+                    <InfoTitle
+                        title="Assessment"
+                        infoContent={AssessmentsInfo}
+                        className="page-title"
+                        style={{ marginBottom: '1rem' }}
+                    />
                         <div className={'framework-controls'} style={{ marginTop: '1rem' }}>
                             <Select className='standard-dropdown' onChange={onFrameworkChange} showSearch placeholder="Framework" filterOption={filterOption} options={framework_options} value={currentFrameworkId || undefined} />
                             <Select className='standard-dropdown' onChange={onAssessmentTypeChange} showSearch placeholder="Type" filterOption={filterOption} options={assessmentType_options} value={selectedAssessmentType || undefined} />
                             <Select className='standard-dropdown' onChange={onAssessmentChange} showSearch placeholder="Assessment" filterOption={filterOption} options={assessment_options} value={selectedAssessment} disabled={assessmentDropdownIsDisabled}/>
-                            {showElement && <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />}
-                            {showElement && <div style={{ paddingBottom: '15px' }}>
+                            <input className='standard-input' type="text" placeholder={'New Assessment Name'} value={assessmentName} onChange={(e) => setAssessmentName(e.target.value)} />
+                            <div style={{ paddingBottom: '15px' }}>
                                 <button className={'assessment-button'} onClick={onCreateAssessment}>Create Assessment</button>
                                 {/*<button className={'assessment-button'} onClick={saveAssessment}>Save Assessment</button>*/}
                                 <button className={'assessment-button'} onClick={deleteAssessmentAndAnswers} style={{backgroundColor:'#98D982'}}>Delete Assessment</button>
                                 <button className={'assessment-button'} onClick={clearFormFields} style={{backgroundColor:'#ffa500'}}>Clear</button>
-                            </div>}
+                            </div>
                         </div>
                         {answers.map((answer: Answer, index) => (
                         <div className={'flex-row-wrap-space'} style={{ marginTop: '3rem', marginBottom:'5rem' }} key={answer.answer_id}>
@@ -307,8 +294,7 @@ const AssessmentsPage = () => {
                                 <h5 className={'page-title'}>
                                     <span style={{ color: 'grey' }}>Question {index + 1}: </span>
                                     [mandatory: <span style={answer.is_question_mandatory ? { color: 'red' } : { color: 'green' }}> {answer.is_question_mandatory ? 'YES' : 'NO'}</span>] |
-                                    [completed: <span style={answer.answer_value ? { color: 'green' } : { color: 'red' }}>{answer.answer_value ? 'YES' : 'NO'}</span>] |
-                                    [common in frameworks: <span style={{ color: 'grey' }}>{answer.framework_names}</span>]
+                                    [completed: <span style={answer.answer_value ? { color: 'green' } : { color: 'red' }}>{answer.answer_value ? 'YES' : 'NO'}</span>]
                                 </h5>
                                 <p style={{ fontWeight: 'bold' }}>{answer.question_text}</p>
                                 <div className={'flex-row-wrap-space'}>
@@ -354,13 +340,12 @@ const AssessmentsPage = () => {
                                     ))}
                                 </ul>
                             </div>
-                            {showElement &&
-                                <div className={'flex-column'} style={{ width: '30%' }}>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value, answer.files)}>Save Answer</button>
-                                    <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => clearAnswer(answer.question_id, answer.answer_id)}>Clear Answer</button>
-                                    <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach File(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
-                                    { (answer.files?.length ?? 0) > 0 && answer.files?.some(file => !file.lastModified) ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => downloadAnswerFilesAsZip(answer.files)}>Download File(s)</button>) : null}
-                                </div>}
+                            <div className={'flex-column'} style={{ width: '30%' }}>
+                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => saveAnswer(answer.answer_id, answer.answer_value, answer.files)}>Save Answer</button>
+                                <button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => clearAnswer(answer.question_id, answer.answer_id)}>Clear Answer</button>
+                                <label className={'assessment-button-file-upload'} style={{ marginBottom: '1rem' }}>Attach File(s) <input type="file" multiple onChange={(e) => {attachFilesToAnswer(e, answer.question_id)}} style={{display: 'none'}}/></label>
+                                { (answer.files?.length ?? 0) > 0 && answer.files?.some(file => !file.lastModified) ? (<button className={'assessment-button'} style={{ marginBottom: '1rem' }} onClick={() => downloadAnswerFilesAsZip(answer.files)}>Download File(s)</button>) : null}
+                            </div>
                         </div>
                         ))}
                 </div>

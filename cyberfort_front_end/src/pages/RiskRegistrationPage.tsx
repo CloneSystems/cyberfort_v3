@@ -33,6 +33,9 @@ const RiskRegistrationPage = () => {
     // Selected risk state
     const [selectedRisk, setSelectedRisk] = useState<string | null>(null);
 
+    // Filtered data state for PDF export
+    const [filteredRisks, setFilteredRisks] = useState(risks);
+
     // Form state
     const [productTypeId, setProductTypeId] = useState<string | undefined>(undefined);
     const [riskCategoryName, setRiskCategoryName] = useState('');
@@ -235,13 +238,22 @@ const RiskRegistrationPage = () => {
         }
     };
 
+    // Handle table change (filters, sorting, pagination)
+    const handleTableChange = (pagination: any, filters: any, sorter: any, extra: any) => {
+        console.log('Table params:', pagination, filters, sorter, extra);
+        // Update filtered risks based on the current data shown in the table
+        setFilteredRisks(extra.currentDataSource);
+    };
+
     // Handle PDF export
     const handleExportToPdf = async () => {
         try {
-            await exportRisksToPdf(risks, riskSeverities, 'risks-report');
+            // Use filtered risks if available, otherwise use all risks
+            const risksToExport = filteredRisks.length > 0 ? filteredRisks : risks;
+            await exportRisksToPdf(risksToExport, riskSeverities, 'risks-report');
             api.success({
                 message: 'Export Success',
-                description: 'Risks have been exported to PDF successfully.',
+                description: `${risksToExport.length} risk(s) have been exported to PDF successfully.`,
                 duration: 4,
             });
         } catch (error) {
@@ -296,7 +308,7 @@ const RiskRegistrationPage = () => {
                         <Table
                             columns={RisksGridColumns()}
                             dataSource={risks}
-                            onChange={onRisksTableChange}
+                            onChange={handleTableChange}
                             showSorterTooltip={{ target: 'sorter-icon' }}
                             style={{marginTop:'1rem'}}
                             onRow={(record) => {

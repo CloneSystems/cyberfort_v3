@@ -33,6 +33,9 @@ const ProductRegistrationPage = () => {
     // Selected product state
     const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
 
+    // Filtered data state for PDF export
+    const [filteredProducts, setFilteredProducts] = useState(products);
+
     // Form state
     const [productName, setProductName] = useState('');
     const [productVersion, setProductVersion] = useState('');
@@ -268,13 +271,22 @@ const ProductRegistrationPage = () => {
         return undefined;
     };
 
+    // Handle table change (filters, sorting, pagination)
+    const handleTableChange = (pagination: any, filters: any, sorter: any, extra: any) => {
+        console.log('Table params:', pagination, filters, sorter, extra);
+        // Update filtered products based on the current data shown in the table
+        setFilteredProducts(extra.currentDataSource);
+    };
+
     // Handle PDF export
     const handleExportToPdf = async () => {
         try {
-            await exportProductsToPdf(products, 'products-report');
+            // Use filtered products if available, otherwise use all products
+            const productsToExport = filteredProducts.length > 0 ? filteredProducts : products;
+            await exportProductsToPdf(productsToExport, 'products-report');
             api.success({
                 message: 'Export Success',
-                description: 'Products have been exported to PDF successfully.',
+                description: `${productsToExport.length} product(s) have been exported to PDF successfully.`,
                 duration: 4,
             });
         } catch (error) {
@@ -313,7 +325,7 @@ const ProductRegistrationPage = () => {
                         <Table
                             columns={ProductsGridColumns()}
                             dataSource={products}
-                            onChange={onProductsTableChange}
+                            onChange={handleTableChange}
                             showSorterTooltip={{ target: 'sorter-icon' }}
                             style={{marginTop:'1rem'}}
                             onRow={(record) => {

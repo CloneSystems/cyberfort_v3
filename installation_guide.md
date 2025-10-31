@@ -51,7 +51,7 @@ docker network create cyberfort-network
 
 
 Run Containers:
-docker run -d --name zap -p 8010:8000 zap
+docker run -d --name zap --network cyberfort-network -p 8010:8000 zap
 docker run -d --name nmap --network cyberfort-network -p 8011:8000 nmap
 docker run -d --name osv --network cyberfort-network -p 8012:8000 osv
 docker run -d --name semgrep --network cyberfort-network -p 8013:8000 semgrep

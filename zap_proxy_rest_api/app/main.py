@@ -2,6 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import time
 import requests
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # ZAP Proxy Configuration
 ZAP_HOST = "http://127.0.0.1"
@@ -19,6 +24,31 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"]
 )
+
+# Startup event to wait for ZAP to be ready
+@app.on_event("startup")
+async def startup_event():
+    """Wait for ZAP daemon to be ready before accepting requests"""
+    max_retries = 60  # Wait up to 2 minutes
+    retry_interval = 2  # Check every 2 seconds
+
+    logger.info("Waiting for ZAP daemon to start...")
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            response = requests.get(f"{ZAP_BASE}/JSON/core/view/version/", timeout=2)
+            if response.status_code == 200:
+                logger.info(f"ZAP daemon is ready! (attempt {attempt}/{max_retries})")
+                logger.info(f"ZAP version: {response.json()}")
+                return
+        except Exception as e:
+            if attempt < max_retries:
+                logger.info(f"ZAP not ready yet... (attempt {attempt}/{max_retries})")
+                time.sleep(retry_interval)
+            else:
+                logger.error(f"ZAP daemon failed to start after {max_retries * retry_interval} seconds")
+                logger.error(f"Last error: {str(e)}")
+                raise RuntimeError("ZAP daemon did not start in time")
 
 def cleanup_and_reset():
     """Stop all scans, clear all data, and start a new session"""
